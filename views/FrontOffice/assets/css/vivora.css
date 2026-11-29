@@ -1203,3 +1203,58 @@ html.contraste-fort .recu-don .nom-site {
     text-decoration: none;
   }
 }
+
+.lien-cloche {
+  position: relative;
+}
+
+.pastille-notifications {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 2px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #b02a37;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.liste-notifications .notification {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: #fff;
+  border-radius: 8px;
+  border-left: 5px solid #ccc;
+}
+
+.liste-notifications .notification.non-lue {
+  border-left-color: #b02a37;
+  background: #fff6f6;
+  font-weight: 500;
+}
+
+.liste-notifications .notification > i {
+  font-size: 1.3rem;
+  color: var(--vivora-principal);
+}
+
+html.contraste-fort .liste-notifications .notification {
+  background: #000 !important;
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+html.contraste-fort .liste-notifications .notification.non-lue {
+  border-left: 8px solid #ffd60a;
+}
+
+html.contraste-fort .pastille-notifications {
+  background: #ffd60a;
+  color: #000;
+}

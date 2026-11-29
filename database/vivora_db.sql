@@ -114,6 +114,15 @@ CREATE TABLE don_physique (
     CONSTRAINT fk_don_physique_don FOREIGN KEY (don_id) REFERENCES don(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE notification (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_id INT NOT NULL,
+    message VARCHAR(255) NOT NULL,
+    lu TINYINT(1) NOT NULL DEFAULT 0,
+    date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_notification_utilisateur FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, telephone, role, statut, date_inscription) VALUES
 (1, 'Vivora', 'Admin', 'admin@vivora.tn', '$2y$10$ZvGRbDH504zs4fj.mCfk7.lq4qpzmNbG5o5ZfciQRJf9R2qqmDfNe', '71000000', 'admin', 'actif', '2026-09-01 09:00:00'),
 (2, 'Ben Ali', 'Sami', 'sami.benali@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '22123456', 'utilisateur', 'actif', '2026-09-15 10:30:00'),
@@ -181,3 +190,12 @@ INSERT INTO don_physique (don_id, categorie, groupe_sanguin, date_disponibilite,
 (11, 'medicament', NULL, NULL, NULL, NULL, 3, 'Doliprane 1000 mg', DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 (12, 'service', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'infirmier', 'lundi,mercredi,samedi', 10, NULL, NULL, 'Infirmière diplômée, 5 ans en soins à domicile.', NULL),
 (13, 'autre', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'Un lot de livres en braille et de jeux de société adaptés.', 'Une loupe électronique de lecture.');
+
+INSERT INTO notification (utilisateur_id, message, lu, date_creation) VALUES
+(2, CONCAT('Votre don « 60,00 DT » du ', DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 70 DAY), '%d/%m/%Y'), ' à OrthoPlus Tunisie a été validé. Merci pour votre générosité !'), 1, DATE_SUB(NOW(), INTERVAL 68 DAY)),
+(2, CONCAT('Votre don « Sang O+ » du ', DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 40 DAY), '%d/%m/%Y'), ' à Clinique Horizon Santé a été reçu par le partenaire. Merci pour votre générosité !'), 1, DATE_SUB(NOW(), INTERVAL 38 DAY)),
+(2, CONCAT('Votre don « 100,00 DT » du ', DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 4 DAY), '%d/%m/%Y'), ' à Clinique Horizon Santé a été validé. Merci pour votre générosité !'), 0, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(3, CONCAT('Votre don « 15,00 DT » du ', DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 45 DAY), '%d/%m/%Y'), ' à Clinique Horizon Santé a été refusé.'), 1, DATE_SUB(NOW(), INTERVAL 44 DAY)),
+(3, CONCAT('Votre don « 300,00 DT » du ', DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 2 DAY), '%d/%m/%Y'), ' à Clinique Horizon Santé a été validé. Merci pour votre générosité !'), 0, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(5, CONCAT('Votre don « Doliprane 1000 mg × 3 boîtes » du ', DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 55 DAY), '%d/%m/%Y'), ' à Pharmacie du Lac Vert a été reçu par le partenaire. Merci pour votre générosité !'), 1, DATE_SUB(NOW(), INTERVAL 52 DAY)),
+(5, CONCAT('Votre don « 250,00 DT » du ', DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 10 DAY), '%d/%m/%Y'), ' à Association Pas à Pas a été validé. Merci pour votre générosité !'), 0, DATE_SUB(NOW(), INTERVAL 9 DAY));

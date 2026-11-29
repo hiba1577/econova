@@ -1,7 +1,14 @@
 <?php
+require_once __DIR__ . '/../../../controllers/NotificationController.php';
+
 $titre = $titre ?? 'Vivora';
 $pageActive = $pageActive ?? '';
 $connecte = estConnecte();
+$nbNotifications = 0;
+if ($connecte) {
+    $notificationEntete = new NotificationController();
+    $nbNotifications = $notificationEntete->compterNonLues($_SESSION['user']['id']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr" class="<?= htmlspecialchars(classesAccessibilite()) ?>" data-connecte="<?= $connecte ? '1' : '0' ?>">
@@ -65,6 +72,12 @@ $connecte = estConnecte();
             <?php if ($connecte): ?>
               <li><a href="mes-dons.php" class="<?= $pageActive === 'dons' ? 'active' : '' ?>">Mes dons</a></li>
               <li><a href="mon-profil.php" class="<?= $pageActive === 'profil' ? 'active' : '' ?>">Mon profil</a></li>
+              <li>
+                <a href="mes-notifications.php" class="lien-cloche <?= $pageActive === 'notifications' ? 'active' : '' ?>" aria-label="Notifications : <?= $nbNotifications ?> non lue(s)">
+                  <span aria-hidden="true">🔔</span><span class="d-xl-none"> Notifications</span>
+                  <?php if ($nbNotifications > 0): ?><span class="pastille-notifications" aria-hidden="true"><?= $nbNotifications > 99 ? '99+' : $nbNotifications ?></span><?php endif; ?>
+                </a>
+              </li>
               <?php if (estAdmin()): ?>
                 <li><a href="../BackOffice/dashboard.php">Back office</a></li>
               <?php endif; ?>
