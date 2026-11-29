@@ -91,6 +91,7 @@
   <script src="assets/js/main.js"></script>
   <script src="assets/js/validation.js"></script>
   <script src="assets/js/lecture-vocale.js"></script>
+  <script src="assets/js/carrousel.js"></script>
 
 </body>
 

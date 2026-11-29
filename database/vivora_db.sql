@@ -122,7 +122,8 @@ INSERT INTO publicite (partenaire_id, titre, description, image, lien, date_debu
 (1, 'Marche solidaire du dimanche', 'Une marche adaptée de 3 km ouverte à tous, avec accompagnateurs.', 'pub1.jpg', 'https://www.example.com/marche', DATE_SUB(CURDATE(), INTERVAL 10 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'active'),
 (2, 'Bilan de santé à prix réduit', 'Un bilan complet dans un cabinet accessible, sur rendez-vous.', 'pub2.jpg', 'https://www.example.com/bilan', DATE_SUB(CURDATE(), INTERVAL 5 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'active'),
 (3, 'Livraison gratuite de médicaments', 'Livraison gratuite pour les personnes de plus de 65 ans.', 'pub3.jpg', 'https://www.example.com/livraison', DATE_SUB(CURDATE(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 20 DAY), 'active'),
-(4, 'Nouveau fauteuil de sport', 'Découvrez le fauteuil de sport léger de BienEtre Sport.', 'pub4.jpg', 'https://www.example.com/fauteuil', DATE_SUB(CURDATE(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), 'inactive');
+(4, 'Nouveau fauteuil de sport', 'Découvrez le fauteuil de sport léger de BienEtre Sport.', 'pub4.jpg', 'https://www.example.com/fauteuil', DATE_SUB(CURDATE(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), 'inactive'),
+(5, 'Fauteuil électrique à l''essai', 'Essayez gratuitement pendant une semaine un fauteuil électrique OrthoPlus.', 'pub5.jpg', 'https://www.example.com/essai-fauteuil', DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), 'active');
 
 INSERT INTO don (utilisateur_id, partenaire_id, montant, date_don, moyen_paiement, message, statut) VALUES
 (2, 1, 50.00, '2026-10-05 10:00:00', 'carte', 'Bon courage pour la marche !', 'valide'),

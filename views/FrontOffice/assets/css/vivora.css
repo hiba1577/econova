@@ -850,3 +850,51 @@ html.contraste-fort .badge-sponsor {
   background: #fff;
   color: #000;
 }
+
+.carrousel-publicites .swiper {
+  padding: 4px 4px 48px;
+}
+
+.carrousel-publicites .swiper-slide {
+  height: auto;
+}
+
+.carrousel-publicites .swiper-button-prev,
+.carrousel-publicites .swiper-button-next {
+  color: #fff;
+  background: var(--vivora-fonce);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  top: 40%;
+}
+
+.carrousel-publicites .swiper-button-prev::after,
+.carrousel-publicites .swiper-button-next::after {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.carrousel-publicites .swiper-pagination-bullet {
+  width: 12px;
+  height: 12px;
+}
+
+.carrousel-publicites .swiper-pagination-bullet-active {
+  background: var(--vivora-principal);
+}
+
+html.contraste-fort .carrousel-publicites .swiper-button-prev,
+html.contraste-fort .carrousel-publicites .swiper-button-next {
+  background: #ffd60a;
+  color: #000;
+}
+
+html.contraste-fort .carrousel-publicites .swiper-pagination-bullet {
+  background: #fff;
+  opacity: 1;
+}
+
+html.contraste-fort .carrousel-publicites .swiper-pagination-bullet-active {
+  background: #ffd60a;
+}

@@ -75,28 +75,60 @@ include __DIR__ . '/includes/header.php';
       </div>
 
       <div class="container">
-        <div class="row gy-4">
-          <?php if (empty($publicites)): ?>
-            <p class="text-center">Aucune offre en cours pour le moment.</p>
-          <?php endif; ?>
-          <?php foreach ($publicites as $pub): ?>
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-              <div class="carte-publicite h-100">
-                <?php if (!empty($pub['image'])): ?>
-                  <img src="../../uploads/<?= htmlspecialchars($pub['image']) ?>" alt="<?= htmlspecialchars($pub['titre']) ?>" class="img-fluid">
-                <?php endif; ?>
-                <div class="p-4">
-                  <span class="badge badge-vivora mb-2"><?= htmlspecialchars($pub['partenaire_nom']) ?></span>
-                  <h3><?= htmlspecialchars($pub['titre']) ?></h3>
-                  <p><?= htmlspecialchars($pub['description'] ?? '') ?></p>
-                  <p class="small text-muted">Jusqu'au <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?></p>
-                  <a href="<?= htmlspecialchars($pub['lien']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-vivora btn-sm">En savoir plus</a>
-                  <a href="partenaire-detail.php?id=<?= (int) $pub['partenaire_id'] ?>" class="btn btn-outline-vivora btn-sm">Voir le partenaire</a>
-                </div>
-              </div>
+        <?php if (empty($publicites)): ?>
+          <p class="text-center">Aucune offre en cours pour le moment.</p>
+        <?php else: ?>
+          <div class="carrousel-publicites" role="region" aria-roledescription="carrousel" aria-label="Offres de nos partenaires">
+            <div class="d-flex justify-content-end mb-2">
+              <button type="button" class="btn btn-outline-vivora btn-sm" data-carrousel="pause" aria-pressed="false">
+                <span aria-hidden="true">⏸</span> <span data-carrousel-texte>Mettre en pause le défilement</span>
+              </button>
             </div>
-          <?php endforeach; ?>
-        </div>
+            <div class="swiper init-swiper">
+              <script type="application/json" class="swiper-config">
+                {
+                  "rewind": true,
+                  "speed": 600,
+                  "autoplay": { "delay": 6000, "pauseOnMouseEnter": true, "disableOnInteraction": false },
+                  "slidesPerView": 1,
+                  "spaceBetween": 24,
+                  "pagination": { "el": ".swiper-pagination", "clickable": true },
+                  "navigation": { "nextEl": ".swiper-button-next", "prevEl": ".swiper-button-prev" },
+                  "a11y": {
+                    "prevSlideMessage": "Offre précédente",
+                    "nextSlideMessage": "Offre suivante",
+                    "paginationBulletMessage": "Aller à l'offre {{index}}",
+                    "slideLabelMessage": "Offre {{index}} sur {{slidesLength}}"
+                  },
+                  "breakpoints": { "768": { "slidesPerView": 2 }, "1200": { "slidesPerView": 3 } }
+                }
+              </script>
+              <div class="swiper-wrapper">
+                <?php foreach ($publicites as $pub): ?>
+                  <div class="swiper-slide">
+                    <div class="carte-publicite h-100">
+                      <?php if (!empty($pub['image'])): ?>
+                        <img src="../../uploads/<?= htmlspecialchars($pub['image']) ?>" alt="<?= htmlspecialchars($pub['titre']) ?>" class="img-fluid">
+                      <?php endif; ?>
+                      <div class="p-4">
+                        <span class="badge badge-vivora mb-2"><?= htmlspecialchars($pub['partenaire_nom']) ?></span>
+                        <?php $niveau = $pub['niveau_sponsor']; include __DIR__ . '/includes/badge-sponsor.php'; ?>
+                        <h3><?= htmlspecialchars($pub['titre']) ?></h3>
+                        <p><?= htmlspecialchars($pub['description'] ?? '') ?></p>
+                        <p class="small text-muted">Jusqu'au <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?></p>
+                        <a href="<?= htmlspecialchars($pub['lien']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-vivora btn-sm">En savoir plus<span class="visually-hidden"> (nouvel onglet)</span></a>
+                        <a href="partenaire-detail.php?id=<?= (int) $pub['partenaire_id'] ?>" class="btn btn-outline-vivora btn-sm">Voir le partenaire</a>
+                      </div>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+              <div class="swiper-pagination"></div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
     </section>
 

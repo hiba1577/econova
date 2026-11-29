@@ -33,7 +33,7 @@ class PubliciteController
 
     public function readPublicitesActives($partenaireId = null)
     {
-        $sql = 'SELECT pu.*, pa.nom AS partenaire_nom, pa.type AS partenaire_type
+        $sql = 'SELECT pu.*, pa.nom AS partenaire_nom, pa.type AS partenaire_type, pa.niveau_sponsor
                 FROM publicite pu
                 INNER JOIN partenaire pa ON pa.id = pu.partenaire_id
                 WHERE pu.statut = :statut AND pa.statut = :statut_partenaire
@@ -43,7 +43,7 @@ class PubliciteController
             $sql .= ' AND pu.partenaire_id = :partenaire_id';
             $params['partenaire_id'] = $partenaireId;
         }
-        $sql .= ' ORDER BY pu.date_fin';
+        $sql .= " ORDER BY FIELD(pa.niveau_sponsor, 'or', 'argent', 'bronze', 'aucun'), pu.date_fin";
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
