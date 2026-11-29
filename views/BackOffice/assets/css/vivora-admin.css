@@ -325,3 +325,12 @@ html.contraste-fort .small-box {
 .lien-profil-entete {
   text-decoration: none;
 }
+
+.zone-graphique {
+  position: relative;
+  height: 260px;
+}
+
+.zone-graphique canvas {
+  max-width: 100%;
+}

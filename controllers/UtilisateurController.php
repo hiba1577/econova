@@ -345,7 +345,52 @@ class UtilisateurController
         }
     }
 
-    const ENTETE_CSV = ['ID', 'Nom', 'Prénom', 'E-mail', 'Téléphone', 'Rôle', 'Statut', 'E-mail vérifié', 'Inscription', 'Dernière connexion'];
+    // Inscriptions de chacun des $nombre derniers mois (un mois sans inscription vaut 0)
+    public function inscriptionsParMois($nombre)
+    {
+        $noms = ['', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+        $mois = [];
+        for ($i = $nombre - 1; $i >= 0; $i--) {
+            $date = new DateTime('first day of this month');
+            $date->modify('-' . $i . ' month');
+            $mois[$date->format('Y-m')] = ['libelle' => $noms[(int) $date->format('n')] . ' ' . $date->format('Y'), 'total' => 0];
+        }
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT DATE_FORMAT(date_inscription, \'%Y-%m\') AS mois, COUNT(*) AS total
+                                   FROM utilisateur WHERE date_inscription >= :debut GROUP BY mois');
+            $query->execute(['debut' => array_key_first($mois) . '-01']);
+            foreach ($query->fetchAll() as $ligne) {
+                if (isset($mois[$ligne['mois']])) {
+                    $mois[$ligne['mois']]['total'] = (int) $ligne['total'];
+                }
+            }
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+        }
+        return array_values($mois);
+    }
+
+    // Trois groupes sans recouvrement : actifs vérifiés, bloqués, actifs non vérifiés
+    public function repartitionComptes()
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT
+                SUM(statut = :actif1 AND email_verifie = 1) AS actifs,
+                SUM(statut = :bloque) AS bloques,
+                SUM(statut = :actif2 AND email_verifie = 0) AS non_verifies
+                FROM utilisateur');
+            $query->execute(['actif1' => 'actif', 'bloque' => 'bloque', 'actif2' => 'actif']);
+            $r = $query->fetch();
+            return ['actifs' => (int) $r['actifs'], 'bloques' => (int) $r['bloques'], 'non_verifies' => (int) $r['non_verifies']];
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return ['actifs' => 0, 'bloques' => 0, 'non_verifies' => 0];
+        }
+    }
+
+    const ENTETE_CSV =['ID', 'Nom', 'Prénom', 'E-mail', 'Téléphone', 'Rôle', 'Statut', 'E-mail vérifié', 'Inscription', 'Dernière connexion'];
 
     // Une ligne du fichier CSV (jamais le mot de passe, même haché)
     public function ligneCsv($u)
