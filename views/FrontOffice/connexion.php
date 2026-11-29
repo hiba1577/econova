@@ -9,6 +9,7 @@ if (estConnecte()) {
 
 $erreurs = [];
 $email = '';
+$renvoyerLien = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierFormulaire();
@@ -29,6 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erreurs['general'] = 'E-mail ou mot de passe incorrect.';
         } elseif ($utilisateur['statut'] === 'bloque') {
             $erreurs['general'] = 'Votre compte est bloqué. Contactez l\'administrateur de Vivora.';
+        } elseif (!$utilisateur['email_verifie']) {
+            $erreurs['general'] = 'Votre adresse e-mail n\'est pas encore vérifiée. Cliquez sur le lien d\'activation reçu par e-mail, ou demandez un nouveau lien.';
+            $renvoyerLien = true;
         } else {
             session_regenerate_id(true);
             $_SESSION['user'] = [
@@ -59,6 +63,14 @@ include __DIR__ . '/includes/header.php';
       <div class="container">
         <div class="row justify-content-center">
           <div class="col-lg-5 col-md-8">
+            <?php if ($renvoyerLien): ?>
+              <form method="post" action="renvoyer-verification.php" class="alert alert-warning d-flex flex-wrap align-items-center gap-2" novalidate>
+                <?= champJeton() ?>
+                <input type="hidden" name="email" value="<?= htmlspecialchars($email) ?>">
+                <span><i class="bi bi-envelope-exclamation" aria-hidden="true"></i> Vous n'avez pas reçu le lien ?</span>
+                <button type="submit" class="btn btn-sm btn-vivora">Renvoyer le lien</button>
+              </form>
+            <?php endif; ?>
             <form method="post" action="connexion.php" class="formulaire-vivora" novalidate>
               <?= champJeton() ?>
               <?php if (isset($erreurs['general'])): ?>

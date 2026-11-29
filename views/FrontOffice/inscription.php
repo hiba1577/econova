@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
+require_once __DIR__ . '/includes/verification-email.php';
 
 if (estConnecte()) {
     header('Location: mon-profil.php');
@@ -29,7 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         $id = $utilisateurController->Create($utilisateur);
         if ($id) {
-            $_SESSION['message'] = 'Compte créé avec succès. Vous pouvez maintenant vous connecter.';
+            envoyerLienVerification($id, $utilisateur->getEmail(), $utilisateur->getPrenom());
+            $_SESSION['message'] = 'Compte créé ! Un e-mail avec un lien d\'activation vient d\'être envoyé à ' . $utilisateur->getEmail() . '. Cliquez sur ce lien (valable 24 heures) avant de vous connecter.';
             header('Location: connexion.php');
             exit;
         }

@@ -22,7 +22,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             password_hash($_POST['mot_de_passe'], PASSWORD_DEFAULT),
             trim($_POST['telephone']),
             $_POST['role'],
-            $_POST['statut']
+            $_POST['statut'],
+            null,
+            1
         );
         $id = $utilisateurController->Create($utilisateur);
         if ($id) {

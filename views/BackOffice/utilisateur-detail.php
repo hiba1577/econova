@@ -34,6 +34,7 @@ include __DIR__ . '/includes/header.php';
                   <dt class="col-sm-4">Rôle</dt><dd class="col-sm-8"><span class="badge <?= $utilisateur['role'] === 'admin' ? 'text-bg-dark' : 'text-bg-secondary' ?>"><?= htmlspecialchars($utilisateur['role']) ?></span></dd>
                   <dt class="col-sm-4">Statut</dt><dd class="col-sm-8"><span class="badge <?= $utilisateur['statut'] === 'actif' ? 'text-bg-success' : 'text-bg-danger' ?>"><?= $utilisateur['statut'] === 'actif' ? 'Actif' : 'Bloqué' ?></span></dd>
                   <dt class="col-sm-4">Inscription</dt><dd class="col-sm-8"><?= htmlspecialchars(date('d/m/Y H:i', strtotime($utilisateur['date_inscription']))) ?></dd>
+                  <dt class="col-sm-4">E-mail vérifié</dt><dd class="col-sm-8"><?= $utilisateur['email_verifie'] ? '<span class="badge text-bg-success">Oui</span>' : '<span class="badge text-bg-warning">Non, en attente d\'activation</span>' ?></dd>
                 </dl>
               </div>
               <div class="card-footer d-flex flex-wrap gap-2">

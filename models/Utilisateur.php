@@ -11,8 +11,9 @@ class Utilisateur
     private $role;
     private $statut;
     private $dateInscription;
+    private $emailVerifie;
 
-    public function __construct($id, $nom, $prenom, $email, $motDePasse, $telephone, $role = 'utilisateur', $statut = 'actif', $dateInscription = null)
+    public function __construct($id, $nom, $prenom, $email, $motDePasse, $telephone, $role = 'utilisateur', $statut = 'actif', $dateInscription = null, $emailVerifie = 0)
     {
         $this->id = $id;
         $this->nom = $nom;
@@ -23,6 +24,7 @@ class Utilisateur
         $this->role = $role;
         $this->statut = $statut;
         $this->dateInscription = $dateInscription;
+        $this->emailVerifie = $emailVerifie;
     }
 
     public function getId()
@@ -113,5 +115,15 @@ class Utilisateur
     public function setDateInscription($dateInscription)
     {
         $this->dateInscription = $dateInscription;
+    }
+
+    public function getEmailVerifie()
+    {
+        return $this->emailVerifie;
+    }
+
+    public function setEmailVerifie($emailVerifie)
+    {
+        $this->emailVerifie = $emailVerifie;
     }
 }

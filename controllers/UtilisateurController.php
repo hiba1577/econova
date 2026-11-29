@@ -45,8 +45,8 @@ class UtilisateurController
     // Le mot de passe arrive déjà haché par la vue
     public function Create(Utilisateur $utilisateur)
     {
-        $sql = 'INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, telephone, role, statut)
-                VALUES (:nom, :prenom, :email, :mot_de_passe, :telephone, :role, :statut)';
+        $sql = 'INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, telephone, role, statut, email_verifie)
+                VALUES (:nom, :prenom, :email, :mot_de_passe, :telephone, :role, :statut, :email_verifie)';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -57,7 +57,8 @@ class UtilisateurController
                 'mot_de_passe' => $utilisateur->getMotDePasse(),
                 'telephone' => $utilisateur->getTelephone(),
                 'role' => $utilisateur->getRole(),
-                'statut' => $utilisateur->getStatut()
+                'statut' => $utilisateur->getStatut(),
+                'email_verifie' => $utilisateur->getEmailVerifie()
             ]);
             return $db->lastInsertId();
         } catch (Exception $e) {
@@ -126,10 +127,24 @@ class UtilisateurController
         }
     }
 
-    // Après un lien « mot de passe oublié » : nouveau mot de passe
+    // Après un lien « mot de passe oublié » : nouveau mot de passe, et l'adresse est prouvée
     public function reinitialiserMotDePasse($id, $motDePasse)
     {
+        $this->marquerEmailVerifie($id);
         return $this->changerMotDePasse($id, $motDePasse);
+    }
+
+    public function marquerEmailVerifie($id)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('UPDATE utilisateur SET email_verifie = 1 WHERE id = :id');
+            $query->execute(['id' => $id]);
+            return true;
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
     }
 
     public function changerStatut($id, $statut)
