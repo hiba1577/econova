@@ -112,6 +112,13 @@ function verifierChamp(champ) {
     } else if (debut && dateValide(debut.value) && valeur <= debut.value) {
       message = 'La date de fin doit être après la date de début.';
     }
+  } else if (regle === 'dateapres') {
+    var avant = document.getElementById(champ.dataset.champ);
+    if (!dateValide(valeur)) {
+      message = 'Date invalide.';
+    } else if (avant && dateValide(avant.value) && valeur < avant.value) {
+      message = 'La date de fin doit être après la date de début.';
+    }
   } else if (regle === 'url') {
     try {
       var url = new URL(valeur);

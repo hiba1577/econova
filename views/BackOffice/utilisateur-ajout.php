@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
+require_once __DIR__ . '/../../controllers/JournalController.php';
 
 exigerAdmin();
 
@@ -28,6 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         $id = $utilisateurController->Create($utilisateur);
         if ($id) {
+            $journalController = new JournalController();
+            $journalController->ajouter('ajout', $id, 'Compte créé : ' . $journalController->decrire($_POST) . ', rôle ' . $_POST['role']);
             $_SESSION['message'] = 'L\'utilisateur a été ajouté.';
             header('Location: utilisateur-detail.php?id=' . $id);
             exit;

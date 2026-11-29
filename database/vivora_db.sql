@@ -62,6 +62,17 @@ CREATE TABLE historique_connexion (
     CONSTRAINT fk_historique_utilisateur FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE journal_admin (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id INT DEFAULT NULL,
+    action VARCHAR(30) NOT NULL,
+    cible_id INT DEFAULT NULL,
+    details VARCHAR(255) NOT NULL,
+    date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_journal_date (date_action),
+    CONSTRAINT fk_journal_admin FOREIGN KEY (admin_id) REFERENCES utilisateur(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, telephone, role, statut, date_inscription, email_verifie) VALUES
 (1, 'Vivora', 'Admin', 'admin@vivora.tn', '$2y$10$ZvGRbDH504zs4fj.mCfk7.lq4qpzmNbG5o5ZfciQRJf9R2qqmDfNe', '71000000', 'admin', 'actif', DATE_SUB(NOW(), INTERVAL 175 DAY), 1),
 (2, 'Ben Ali', 'Sami', 'sami.benali@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '22123456', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 160 DAY), 1),
@@ -96,3 +107,14 @@ INSERT INTO historique_connexion (utilisateur_id, date_connexion, ip, navigateur
 (3, DATE_SUB(NOW(), INTERVAL 4 DAY), '197.0.33.150', 'Edge sur Windows'),
 (5, DATE_SUB(NOW(), INTERVAL 7 DAY), '41.230.88.12', 'Chrome sur Android'),
 (5, DATE_SUB(NOW(), INTERVAL 1 DAY), '41.230.88.12', 'Chrome sur Mac');
+
+INSERT INTO journal_admin (admin_id, action, cible_id, details, date_action) VALUES
+(1, 'ajout', 7, 'Compte créé : Leila Hammami (leila.hammami@exemple.tn), rôle utilisateur', DATE_SUB(NOW(), INTERVAL 150 DAY)),
+(1, 'modification', 3, 'Compte modifié : Amira Trabelsi (amira.trabelsi@vivora.tn)', DATE_SUB(NOW(), INTERVAL 90 DAY)),
+(1, 'blocage', 4, 'Compte bloqué : Youssef Gharbi (youssef.gharbi@vivora.tn)', DATE_SUB(NOW(), INTERVAL 40 DAY)),
+(1, 'role', 9, 'Rendu administrateur : Ines Chaabane (ines.chaabane@exemple.tn)', DATE_SUB(NOW(), INTERVAL 25 DAY)),
+(1, 'role', 9, 'Rôle admin retiré : Ines Chaabane (ines.chaabane@exemple.tn)', DATE_SUB(NOW(), INTERVAL 24 DAY)),
+(1, 'blocage', 10, 'Compte bloqué : Walid Dridi (walid.dridi@exemple.tn)', DATE_SUB(NOW(), INTERVAL 15 DAY)),
+(1, 'deblocage', 10, 'Compte réactivé : Walid Dridi (walid.dridi@exemple.tn)', DATE_SUB(NOW(), INTERVAL 14 DAY)),
+(1, 'suppression', NULL, 'Compte supprimé : Test Doublon (doublon@exemple.tn)', DATE_SUB(NOW(), INTERVAL 8 DAY)),
+(1, 'modification', 2, 'Compte modifié : Sami Ben Ali (sami.benali@vivora.tn)', DATE_SUB(NOW(), INTERVAL 3 DAY));

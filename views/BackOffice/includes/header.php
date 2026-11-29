@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../avatar.php';
 $titre = $titre ?? 'Back office';
 $menu = $menu ?? '';
-$groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout'], true);
+$groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout', 'journal'], true);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -81,6 +81,9 @@ $groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout'], tru
               </li>
               <li class="nav-item">
                 <a href="utilisateur-ajout.php" class="nav-link <?= $menu === 'utilisateur-ajout' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Ajouter un utilisateur</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="journal.php" class="nav-link <?= $menu === 'journal' ? 'active' : '' ?>"><i class="nav-icon bi bi-journal-text" aria-hidden="true"></i><p>Journal d'audit</p></a>
               </li>
             </ul>
           </li>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
+require_once __DIR__ . '/../../controllers/JournalController.php';
 
 exigerAdmin();
 
@@ -45,6 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $donnees['statut']
         );
         $utilisateurController->Update($modifie, $id);
+        $journalController = new JournalController();
+        $journalController->ajouter('modification', $id, 'Compte modifié : ' . $journalController->decrire($donnees) . ($changerMdp ? ', mot de passe changé' : ''));
         if ($moiMeme) {
             $_SESSION['user']['nom'] = $modifie->getNom();
             $_SESSION['user']['prenom'] = $modifie->getPrenom();
