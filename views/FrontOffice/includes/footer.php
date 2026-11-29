@@ -62,6 +62,27 @@
 
   <div id="preloader"></div>
 
+  <div class="barre-accessibilite" id="barre-accessibilite">
+    <button type="button" class="bouton-accessibilite" aria-expanded="false" aria-controls="panneau-accessibilite" aria-label="Options d'accessibilité">
+      <span aria-hidden="true">♿</span>
+    </button>
+    <div class="panneau-accessibilite" id="panneau-accessibilite" role="group" aria-labelledby="titre-accessibilite" hidden>
+      <h2 class="h6" id="titre-accessibilite">Accessibilité</h2>
+      <div class="ligne-taille" role="group" aria-label="Taille du texte">
+        <button type="button" data-action="moins" aria-label="Réduire la taille du texte">A−</button>
+        <span data-taille aria-live="polite">Normal</span>
+        <button type="button" data-action="plus" aria-label="Agrandir la taille du texte">A+</button>
+      </div>
+      <button type="button" class="option-accessibilite" data-option="contraste_fort" aria-pressed="false"><i class="bi bi-circle-half" aria-hidden="true"></i> Contraste fort</button>
+      <button type="button" class="option-accessibilite" data-option="lecture_facile" aria-pressed="false"><i class="bi bi-book" aria-hidden="true"></i> Lecture facile</button>
+      <button type="button" class="option-accessibilite" data-option="police_dyslexie" aria-pressed="false"><i class="bi bi-fonts" aria-hidden="true"></i> Police dyslexie</button>
+      <button type="button" class="option-accessibilite" data-option="surligner_liens" aria-pressed="false"><i class="bi bi-link-45deg" aria-hidden="true"></i> Surligner les liens</button>
+      <button type="button" class="option-accessibilite" data-option="grand_curseur" aria-pressed="false"><i class="bi bi-cursor" aria-hidden="true"></i> Curseur agrandi</button>
+      <button type="button" class="reinitialiser-accessibilite" data-action="reinitialiser"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Réinitialiser</button>
+      <p class="statut-accessibilite" data-statut aria-live="polite"><?= $connecte ? 'Vos choix sont enregistrés dans votre profil.' : 'Vos choix sont gardés sur cet appareil.' ?></p>
+    </div>
+  </div>
+
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="assets/vendor/aos/aos.js"></script>
   <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>

@@ -4,10 +4,13 @@ $pageActive = $pageActive ?? '';
 $connecte = estConnecte();
 ?>
 <!DOCTYPE html>
-<html lang="fr" class="<?= htmlspecialchars(classesAccessibilite()) ?>">
+<html lang="fr" class="<?= htmlspecialchars(classesAccessibilite()) ?>" data-connecte="<?= $connecte ? '1' : '0' ?>">
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <?php if ($connecte): ?>
+    <meta name="jeton" content="<?= creerJeton() ?>">
+  <?php endif; ?>
   <title><?= htmlspecialchars($titre) ?> - Vivora</title>
   <meta name="description" content="Vivora : la santé et le bien-être accessibles à tous">
   <link href="assets/img/favicon.png" rel="icon">
@@ -23,6 +26,7 @@ $connecte = estConnecte();
   <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
   <link href="assets/css/vivora.css" rel="stylesheet">
+  <script src="assets/js/accessibilite.js"></script>
 </head>
 
 <body class="<?= $pageActive === 'accueil' ? 'index-page' : 'starter-page-page' ?>">

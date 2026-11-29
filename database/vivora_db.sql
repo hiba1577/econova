@@ -23,6 +23,9 @@ CREATE TABLE profil_accessibilite (
     taille_texte ENUM('normal','grand','tres-grand') NOT NULL DEFAULT 'normal',
     contraste_fort TINYINT(1) NOT NULL DEFAULT 0,
     lecture_facile TINYINT(1) NOT NULL DEFAULT 0,
+    police_dyslexie TINYINT(1) NOT NULL DEFAULT 0,
+    surligner_liens TINYINT(1) NOT NULL DEFAULT 0,
+    grand_curseur TINYINT(1) NOT NULL DEFAULT 0,
     CONSTRAINT fk_profil_utilisateur FOREIGN KEY (user_id) REFERENCES utilisateur(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

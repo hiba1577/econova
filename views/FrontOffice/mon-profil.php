@@ -194,9 +194,21 @@ include __DIR__ . '/includes/header.php';
                 <input class="form-check-input" type="checkbox" id="contraste_fort" name="contraste_fort" value="1" <?= !empty($valeursProfil['contraste_fort']) ? 'checked' : '' ?>>
                 <label class="form-check-label" for="contraste_fort">Contraste fort</label>
               </div>
-              <div class="form-check mb-3">
+              <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="lecture_facile" name="lecture_facile" value="1" <?= !empty($valeursProfil['lecture_facile']) ? 'checked' : '' ?>>
                 <label class="form-check-label" for="lecture_facile">Lecture facile</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="police_dyslexie" name="police_dyslexie" value="1" <?= !empty($valeursProfil['police_dyslexie']) ? 'checked' : '' ?>>
+                <label class="form-check-label" for="police_dyslexie">Police adaptée à la dyslexie</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="surligner_liens" name="surligner_liens" value="1" <?= !empty($valeursProfil['surligner_liens']) ? 'checked' : '' ?>>
+                <label class="form-check-label" for="surligner_liens">Surligner les liens</label>
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="grand_curseur" name="grand_curseur" value="1" <?= !empty($valeursProfil['grand_curseur']) ? 'checked' : '' ?>>
+                <label class="form-check-label" for="grand_curseur">Curseur agrandi</label>
               </div>
               <button type="submit" class="btn btn-vivora">Enregistrer mon profil</button>
             </form>

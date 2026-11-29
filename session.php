@@ -27,7 +27,10 @@ function majAccessibilite($profil)
     $_SESSION['accessibilite'] = [
         'taille_texte' => $profil ? $profil['taille_texte'] : 'normal',
         'contraste_fort' => $profil ? (int) $profil['contraste_fort'] : 0,
-        'lecture_facile' => $profil ? (int) $profil['lecture_facile'] : 0
+        'lecture_facile' => $profil ? (int) $profil['lecture_facile'] : 0,
+        'police_dyslexie' => $profil ? (int) $profil['police_dyslexie'] : 0,
+        'surligner_liens' => $profil ? (int) $profil['surligner_liens'] : 0,
+        'grand_curseur' => $profil ? (int) $profil['grand_curseur'] : 0
     ];
 }
 
@@ -49,6 +52,15 @@ function classesAccessibilite()
     }
     if ($a['lecture_facile']) {
         $classes[] = 'lecture-facile';
+    }
+    if (!empty($a['police_dyslexie'])) {
+        $classes[] = 'police-dyslexie';
+    }
+    if (!empty($a['surligner_liens'])) {
+        $classes[] = 'surligner-liens';
+    }
+    if (!empty($a['grand_curseur'])) {
+        $classes[] = 'grand-curseur';
     }
     return implode(' ', $classes);
 }

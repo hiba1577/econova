@@ -167,6 +167,18 @@ include __DIR__ . '/includes/header.php';
                     <input class="form-check-input" type="checkbox" id="lecture_facile" name="lecture_facile" value="1" <?= !empty($valeurs['lecture_facile']) ? 'checked' : '' ?>>
                     <label class="form-check-label" for="lecture_facile">Lecture facile</label>
                   </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="police_dyslexie" name="police_dyslexie" value="1" <?= !empty($valeurs['police_dyslexie']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="police_dyslexie">Police adaptée à la dyslexie</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="surligner_liens" name="surligner_liens" value="1" <?= !empty($valeurs['surligner_liens']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="surligner_liens">Surligner les liens</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="grand_curseur" name="grand_curseur" value="1" <?= !empty($valeurs['grand_curseur']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="grand_curseur">Curseur agrandi</label>
+                  </div>
                 </div>
               </div>
               <div class="d-flex gap-2">
