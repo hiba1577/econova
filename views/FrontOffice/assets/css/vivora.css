@@ -1006,3 +1006,62 @@ html.lecture-facile .etiquette-urgent {
     transform: scale(1.08);
   }
 }
+
+.liste-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.badge-donateur {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 14px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--vivora-pale);
+}
+
+.badge-donateur .icone-badge {
+  font-size: 2.4rem;
+  line-height: 1.1;
+}
+
+.badge-donateur.obtenu {
+  background: var(--vivora-pale);
+  border-color: var(--vivora-principal);
+}
+
+.badge-donateur.verrouille .icone-badge {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.badge-donateur.verrouille {
+  color: #5c5c5c;
+}
+
+.badge-donateur .etat-badge {
+  font-weight: 600;
+}
+
+.badge-donateur.obtenu .etat-badge {
+  color: var(--vivora-principal);
+}
+
+html.contraste-fort .badge-donateur {
+  background: #000 !important;
+  color: #fff;
+  border-color: #fff;
+}
+
+html.contraste-fort .badge-donateur.obtenu {
+  border: 3px solid #ffd60a;
+}
+
+html.contraste-fort .badge-donateur.obtenu .etat-badge {
+  color: #ffd60a;
+}

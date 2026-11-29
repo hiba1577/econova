@@ -2,11 +2,13 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
+require_once __DIR__ . '/../../controllers/DonController.php';
 
 exigerConnexion();
 
 $utilisateurController = new UtilisateurController();
 $profilController = new ProfilAccessibiliteController();
+$donController = new DonController();
 $id = $_SESSION['user']['id'];
 $utilisateur = $utilisateurController->getUtilisateurById($id);
 
@@ -17,6 +19,9 @@ if (!$utilisateur) {
 }
 
 $profil = $profilController->getProfilByUserId($id);
+$statsDonateur = $donController->statistiquesDonateur($id);
+$badges = $donController->badges($statsDonateur);
+$prochainBadge = $donController->prochainBadge($statsDonateur);
 $valeurs = $utilisateur;
 $valeursProfil = $profil ? $profil : ['besoin_visuel' => 0, 'besoin_moteur' => 0, 'besoin_auditif' => 0, 'taille_texte' => 'normal', 'contraste_fort' => 0, 'lecture_facile' => 0];
 $erreursInfos = [];
@@ -102,6 +107,8 @@ include __DIR__ . '/includes/header.php';
 
     <section class="section">
       <div class="container">
+        <?php include __DIR__ . '/includes/badges.php'; ?>
+
         <div class="row gy-4">
 
           <div class="col-lg-6">

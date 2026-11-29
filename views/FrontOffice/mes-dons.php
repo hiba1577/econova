@@ -6,6 +6,9 @@ exigerConnexion();
 
 $donController = new DonController();
 $dons = $donController->readDonsByUtilisateur($_SESSION['user']['id']);
+$statsDonateur = $donController->statistiquesDonateur($_SESSION['user']['id']);
+$badges = $donController->badges($statsDonateur);
+$prochainBadge = $donController->prochainBadge($statsDonateur);
 
 $total = 0;
 $nbPhysiques = 0;
@@ -41,6 +44,8 @@ include __DIR__ . '/includes/header.php';
           </p>
           <a href="faire-don.php" class="btn btn-vivora"><i class="bi bi-plus-circle" aria-hidden="true"></i> Faire un nouveau don</a>
         </div>
+
+        <?php include __DIR__ . '/includes/badges.php'; ?>
 
         <?php if (empty($dons)): ?>
           <p class="text-center">Vous n'avez pas encore fait de don.</p>

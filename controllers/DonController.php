@@ -8,6 +8,13 @@ class DonController
     const COLONNES_PHYSIQUE = 'dp.categorie, dp.groupe_sanguin, dp.type_equipement, dp.etat, dp.quantite,
                 dp.nom_medicament, dp.domaine_service, dp.heures_par_mois, dp.description';
 
+    // Niveaux de donateur : nombre de dons validés OU total des dons financiers validés
+    const NIVEAUX_DONATEUR = [
+        'bronze' => ['icone' => '🥉', 'nom' => 'Bronze', 'dons' => 1, 'montant' => null, 'description' => 'Premier don validé'],
+        'argent' => ['icone' => '🥈', 'nom' => 'Argent', 'dons' => 5, 'montant' => 200, 'description' => '5 dons ou 200 DT'],
+        'or' => ['icone' => '🥇', 'nom' => 'Or', 'dons' => 10, 'montant' => 500, 'description' => '10 dons ou 500 DT']
+    ];
+
     public function readDon($statut = '', $partenaireId = '', $type = '', $categorie = '', $campagneId = '')
     {
         $sql = 'SELECT d.*, u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom, u.email AS utilisateur_email,
@@ -295,6 +302,84 @@ class DonController
             echo 'Error ' . $e->getMessage();
             return [];
         }
+    }
+
+    // Un don compte s'il est accepté : financier « validé », physique « validé » ou « reçu »
+    public function statistiquesDonateur($utilisateurId)
+    {
+        $sql = 'SELECT
+                COALESCE(SUM(CASE WHEN d.statut = :valide1 OR (d.type_don = :physique1 AND d.statut = :recu1) THEN 1 ELSE 0 END), 0) AS nombre,
+                COALESCE(SUM(CASE WHEN d.type_don = :financier AND d.statut = :valide2 THEN d.montant ELSE 0 END), 0) AS total,
+                COALESCE(SUM(CASE WHEN dp.categorie = :sang AND d.statut IN (:valide3, :recu2) THEN 1 ELSE 0 END), 0) AS dons_sang,
+                COALESCE(SUM(CASE WHEN dp.categorie = :service AND d.statut IN (:valide4, :recu3) THEN 1 ELSE 0 END), 0) AS dons_service
+                FROM don d
+                LEFT JOIN don_physique dp ON dp.don_id = d.id
+                WHERE d.utilisateur_id = :utilisateur_id';
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute([
+                'valide1' => 'valide', 'valide2' => 'valide', 'valide3' => 'valide', 'valide4' => 'valide',
+                'recu1' => 'recu', 'recu2' => 'recu', 'recu3' => 'recu',
+                'physique1' => 'physique', 'financier' => 'financier',
+                'sang' => 'sang', 'service' => 'service',
+                'utilisateur_id' => $utilisateurId
+            ]);
+            $stats = $query->fetch();
+            return [
+                'nombre' => (int) $stats['nombre'],
+                'total' => (float) $stats['total'],
+                'dons_sang' => (int) $stats['dons_sang'],
+                'dons_service' => (int) $stats['dons_service']
+            ];
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return ['nombre' => 0, 'total' => 0, 'dons_sang' => 0, 'dons_service' => 0];
+        }
+    }
+
+    private function niveauAtteint($niveau, $stats)
+    {
+        return $stats['nombre'] >= $niveau['dons'] || ($niveau['montant'] !== null && $stats['total'] >= $niveau['montant']);
+    }
+
+    public function badges($stats)
+    {
+        $badges = [];
+        foreach (self::NIVEAUX_DONATEUR as $cle => $niveau) {
+            $badges[$cle] = [
+                'icone' => $niveau['icone'],
+                'nom' => $niveau['nom'],
+                'description' => $niveau['description'],
+                'obtenu' => $this->niveauAtteint($niveau, $stats)
+            ];
+        }
+        $badges['sang'] = ['icone' => '🩸', 'nom' => 'Donneur de sang', 'description' => 'Un don de sang validé', 'obtenu' => $stats['dons_sang'] > 0];
+        $badges['benevole'] = ['icone' => '🤝', 'nom' => 'Bénévole', 'description' => 'Un service bénévole validé', 'obtenu' => $stats['dons_service'] > 0];
+        return $badges;
+    }
+
+    // Le prochain niveau (Bronze, Argent ou Or) et la progression en %, ou null si Or est atteint
+    public function prochainBadge($stats)
+    {
+        foreach (self::NIVEAUX_DONATEUR as $niveau) {
+            if ($this->niveauAtteint($niveau, $stats)) {
+                continue;
+            }
+            $progression = $stats['nombre'] / $niveau['dons'];
+            $manque = ($niveau['dons'] - $stats['nombre']) . ' don(s)';
+            if ($niveau['montant'] !== null) {
+                $progression = max($progression, $stats['total'] / $niveau['montant']);
+                $manque .= ' ou ' . number_format($niveau['montant'] - $stats['total'], 2, ',', ' ') . ' DT';
+            }
+            return [
+                'icone' => $niveau['icone'],
+                'nom' => $niveau['nom'],
+                'progression' => (int) min(99, floor($progression * 100)),
+                'texte' => 'Encore ' . $manque . ' pour le badge ' . $niveau['nom'] . '.'
+            ];
+        }
+        return null;
     }
 
     public function detail($d)
