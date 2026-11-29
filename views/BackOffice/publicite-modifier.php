@@ -122,7 +122,7 @@ include __DIR__ . '/includes/header.php';
               </div>
             </div>
             <div class="card-footer d-flex gap-2">
-              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg"></i> Enregistrer</button>
+              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
               <a href="publicites-liste.php" class="btn btn-outline-secondary">Annuler</a>
             </div>
           </form>

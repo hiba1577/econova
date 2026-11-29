@@ -209,7 +209,7 @@ include __DIR__ . '/includes/header.php';
               </div>
 
               <div class="bloc-don" data-si-nom="type_don" data-si-valeur="financier">
-                <h3 class="mb-3"><i class="bi bi-cash-coin"></i> Don financier</h3>
+                <h3 class="mb-3"><i class="bi bi-cash-coin" aria-hidden="true"></i> Don financier</h3>
                 <div class="mb-3">
                   <label for="montant" class="form-label">Montant (DT)</label>
                   <input type="text" id="montant" name="montant" class="form-control" data-regle="montant" inputmode="decimal" value="<?= htmlspecialchars($valeurs['montant'] ?? '') ?>">
@@ -253,7 +253,7 @@ include __DIR__ . '/includes/header.php';
                 </fieldset>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="sang">
-                  <h3 class="mb-3"><i class="bi bi-droplet-fill"></i> Don de sang</h3>
+                  <h3 class="mb-3"><i class="bi bi-droplet-fill" aria-hidden="true"></i> Don de sang</h3>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="groupe_sanguin" class="form-label">Groupe sanguin</label>
@@ -289,7 +289,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="equipement">
-                  <h3 class="mb-3"><i class="bi bi-person-wheelchair"></i> Équipement médical</h3>
+                  <h3 class="mb-3"><i class="bi bi-person-wheelchair" aria-hidden="true"></i> Équipement médical</h3>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="type_equipement" class="form-label">Type d'équipement</label>
@@ -337,7 +337,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="medicament">
-                  <h3 class="mb-3"><i class="bi bi-capsule"></i> Médicaments</h3>
+                  <h3 class="mb-3"><i class="bi bi-capsule" aria-hidden="true"></i> Médicaments</h3>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="nom_medicament" class="form-label">Nom du médicament</label>
@@ -364,7 +364,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="service">
-                  <h3 class="mb-3"><i class="bi bi-heart-pulse"></i> Service de santé bénévole</h3>
+                  <h3 class="mb-3"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Service de santé bénévole</h3>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="domaine_service" class="form-label">Domaine</label>
@@ -401,7 +401,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="autre">
-                  <h3 class="mb-3"><i class="bi bi-box-seam"></i> Autre don</h3>
+                  <h3 class="mb-3"><i class="bi bi-box-seam" aria-hidden="true"></i> Autre don</h3>
                   <div class="mb-3">
                     <label for="description_autre" class="form-label">Description du don</label>
                     <textarea id="description_autre" name="description_autre" class="form-control" rows="3" data-regle="texte" data-min="10" data-max="500"><?= htmlspecialchars($valeurs['description_autre'] ?? '') ?></textarea>
@@ -418,7 +418,7 @@ include __DIR__ . '/includes/header.php';
               </div>
 
               <div class="text-center mt-4">
-                <button type="submit" class="btn btn-vivora btn-lg"><i class="bi bi-heart"></i> Valider mon don</button>
+                <button type="submit" class="btn btn-vivora btn-lg"><i class="bi bi-heart" aria-hidden="true"></i> Valider mon don</button>
               </div>
             </form>
           <?php endif; ?>

@@ -24,22 +24,22 @@ include __DIR__ . '/includes/header.php';
           <div class="col-md-4">
             <div class="small-box text-bg-vivora">
               <div class="inner"><h3><?= (int) $compteurs['visuel'] ?></h3><p>Besoin visuel</p></div>
-              <i class="small-box-icon bi bi-eye"></i>
-              <a href="utilisateurs-par-besoin.php?besoin=visuel" class="small-box-footer link-light link-underline-opacity-0">Filtrer <i class="bi bi-funnel"></i></a>
+              <i class="small-box-icon bi bi-eye" aria-hidden="true"></i>
+              <a href="utilisateurs-par-besoin.php?besoin=visuel" class="small-box-footer link-light link-underline-opacity-0">Filtrer <i class="bi bi-funnel" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-md-4">
             <div class="small-box text-bg-info">
               <div class="inner"><h3><?= (int) $compteurs['moteur'] ?></h3><p>Besoin moteur</p></div>
-              <i class="small-box-icon bi bi-person-wheelchair"></i>
-              <a href="utilisateurs-par-besoin.php?besoin=moteur" class="small-box-footer link-light link-underline-opacity-0">Filtrer <i class="bi bi-funnel"></i></a>
+              <i class="small-box-icon bi bi-person-wheelchair" aria-hidden="true"></i>
+              <a href="utilisateurs-par-besoin.php?besoin=moteur" class="small-box-footer link-light link-underline-opacity-0">Filtrer <i class="bi bi-funnel" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-md-4">
             <div class="small-box text-bg-secondary">
               <div class="inner"><h3><?= (int) $compteurs['auditif'] ?></h3><p>Besoin auditif</p></div>
-              <i class="small-box-icon bi bi-ear"></i>
-              <a href="utilisateurs-par-besoin.php?besoin=auditif" class="small-box-footer link-light link-underline-opacity-0">Filtrer <i class="bi bi-funnel"></i></a>
+              <i class="small-box-icon bi bi-ear" aria-hidden="true"></i>
+              <a href="utilisateurs-par-besoin.php?besoin=auditif" class="small-box-footer link-light link-underline-opacity-0">Filtrer <i class="bi bi-funnel" aria-hidden="true"></i></a>
             </div>
           </div>
         </div>
@@ -80,13 +80,13 @@ include __DIR__ . '/includes/header.php';
                   <tr>
                     <td><?= htmlspecialchars($u['nom'] . ' ' . $u['prenom']) ?></td>
                     <td><?= htmlspecialchars($u['email']) ?></td>
-                    <td><?= $u['besoin_visuel'] ? '<i class="bi bi-check-circle-fill text-success"></i>' : '-' ?></td>
-                    <td><?= $u['besoin_moteur'] ? '<i class="bi bi-check-circle-fill text-success"></i>' : '-' ?></td>
-                    <td><?= $u['besoin_auditif'] ? '<i class="bi bi-check-circle-fill text-success"></i>' : '-' ?></td>
+                    <td><?= $u['besoin_visuel'] ? '<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>' : '-' ?></td>
+                    <td><?= $u['besoin_moteur'] ? '<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>' : '-' ?></td>
+                    <td><?= $u['besoin_auditif'] ? '<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>' : '-' ?></td>
                     <td><?= htmlspecialchars($tailles[$u['taille_texte']]) ?></td>
                     <td><?= $u['contraste_fort'] ? 'Oui' : 'Non' ?></td>
                     <td><?= $u['lecture_facile'] ? 'Oui' : 'Non' ?></td>
-                    <td><a href="utilisateur-detail.php?id=<?= (int) $u['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    <td><a href="utilisateur-detail.php?id=<?= (int) $u['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
                   </tr>
                 <?php endforeach; ?>
               </tbody>

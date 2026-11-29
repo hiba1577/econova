@@ -32,17 +32,17 @@ include __DIR__ . '/includes/header.php';
               <?php if (!empty($partenaire['logo'])): ?>
                 <img src="../../uploads/<?= htmlspecialchars($partenaire['logo']) ?>" alt="Logo <?= htmlspecialchars($partenaire['nom']) ?>" class="logo-partenaire grand mb-3">
               <?php else: ?>
-                <span class="logo-partenaire logo-vide grand mb-3"><i class="bi bi-building-heart"></i></span>
+                <span class="logo-partenaire logo-vide grand mb-3"><i class="bi bi-building-heart" aria-hidden="true"></i></span>
               <?php endif; ?>
               <h2 class="h4"><?= htmlspecialchars($partenaire['nom']) ?></h2>
               <span class="badge badge-vivora mb-3"><?= htmlspecialchars(ucfirst($partenaire['type'])) ?></span>
               <ul class="list-unstyled text-start mt-3">
-                <li class="mb-2"><i class="bi bi-geo-alt"></i> <?= htmlspecialchars($partenaire['adresse']) ?></li>
-                <li class="mb-2"><i class="bi bi-envelope"></i> <?= htmlspecialchars($partenaire['email']) ?></li>
-                <li class="mb-2"><i class="bi bi-telephone"></i> <?= htmlspecialchars($partenaire['telephone']) ?></li>
-                <li class="mb-2"><i class="bi bi-calendar-check"></i> Partenaire depuis le <?= htmlspecialchars(date('d/m/Y', strtotime($partenaire['date_debut']))) ?></li>
+                <li class="mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($partenaire['adresse']) ?></li>
+                <li class="mb-2"><i class="bi bi-envelope" aria-hidden="true"></i> <?= htmlspecialchars($partenaire['email']) ?></li>
+                <li class="mb-2"><i class="bi bi-telephone" aria-hidden="true"></i> <?= htmlspecialchars($partenaire['telephone']) ?></li>
+                <li class="mb-2"><i class="bi bi-calendar-check" aria-hidden="true"></i> Partenaire depuis le <?= htmlspecialchars(date('d/m/Y', strtotime($partenaire['date_debut']))) ?></li>
               </ul>
-              <a href="faire-don.php?partenaire=<?= (int) $partenaire['id'] ?>" class="btn btn-vivora btn-lg w-100"><i class="bi bi-heart"></i> Faire un don</a>
+              <a href="faire-don.php?partenaire=<?= (int) $partenaire['id'] ?>" class="btn btn-vivora btn-lg w-100"><i class="bi bi-heart" aria-hidden="true"></i> Faire un don</a>
             </div>
           </div>
 

@@ -182,7 +182,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
               </div>
               <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg"></i> Enregistrer</button>
+                <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
                 <a href="utilisateur-detail.php?id=<?= $id ?>" class="btn btn-outline-secondary">Annuler</a>
               </div>
             </div>

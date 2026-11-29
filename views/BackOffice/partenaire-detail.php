@@ -58,11 +58,11 @@ include __DIR__ . '/includes/header.php';
                 </dl>
               </div>
               <div class="card-footer d-flex gap-2">
-                <a href="partenaire-modifier.php?id=<?= $id ?>" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Modifier</a>
+                <a href="partenaire-modifier.php?id=<?= $id ?>" class="btn btn-sm btn-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>
                 <form method="post" action="partenaire-supprimer.php" onsubmit="return confirm('Supprimer ce partenaire ? Ses publicités et ses dons seront aussi supprimés.');">
                   <?= champJeton() ?>
                   <input type="hidden" name="id" value="<?= $id ?>">
-                  <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+                  <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash" aria-hidden="true"></i> Supprimer</button>
                 </form>
                 <a href="partenaires-liste.php" class="btn btn-sm btn-outline-secondary ms-auto">Retour</a>
               </div>
@@ -73,7 +73,7 @@ include __DIR__ . '/includes/header.php';
             <div class="card mb-4">
               <div class="card-header">
                 <h3 class="card-title">Publicités (<?= count($publicites) ?>)</h3>
-                <div class="card-tools"><a href="publicite-ajout.php?partenaire=<?= $id ?>" class="btn btn-sm btn-vivora"><i class="bi bi-plus-lg"></i> Ajouter</a></div>
+                <div class="card-tools"><a href="publicite-ajout.php?partenaire=<?= $id ?>" class="btn btn-sm btn-vivora"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter</a></div>
               </div>
               <div class="card-body p-0 table-responsive">
                 <table class="table table-striped mb-0">
@@ -87,7 +87,7 @@ include __DIR__ . '/includes/header.php';
                         <td><?= htmlspecialchars($pub['titre']) ?></td>
                         <td><?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_debut']))) ?> - <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?></td>
                         <td><span class="badge <?= $pub['statut'] === 'active' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($pub['statut'])) ?></span></td>
-                        <td><a href="publicite-modifier.php?id=<?= (int) $pub['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a></td>
+                        <td><a href="publicite-modifier.php?id=<?= (int) $pub['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
                       </tr>
                     <?php endforeach; ?>
                   </tbody>

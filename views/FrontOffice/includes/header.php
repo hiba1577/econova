@@ -31,6 +31,8 @@ $connecte = estConnecte();
 
 <body class="<?= $pageActive === 'accueil' ? 'index-page' : 'starter-page-page' ?>">
 
+  <a href="#contenu" class="lien-evitement">Aller au contenu</a>
+
   <header id="header" class="header sticky-top">
 
     <div class="topbar d-flex align-items-center">
@@ -41,9 +43,9 @@ $connecte = estConnecte();
         </div>
         <div class="social-links d-none d-md-flex align-items-center">
           <?php if ($connecte): ?>
-            <span class="text-white me-2"><i class="bi bi-person-circle"></i> <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></span>
+            <span class="text-white me-2"><i class="bi bi-person-circle" aria-hidden="true"></i> <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></span>
           <?php else: ?>
-            <span class="text-white me-2"><i class="bi bi-universal-access"></i> Santé et bien-être inclusif</span>
+            <span class="text-white me-2"><i class="bi bi-universal-access" aria-hidden="true"></i> Santé et bien-être inclusif</span>
           <?php endif; ?>
         </div>
       </div>
@@ -71,7 +73,7 @@ $connecte = estConnecte();
               <li><a href="inscription.php" class="<?= $pageActive === 'inscription' ? 'active' : '' ?>">Inscription</a></li>
             <?php endif; ?>
           </ul>
-          <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+          <i class="mobile-nav-toggle d-xl-none bi bi-list" role="button" tabindex="0" aria-label="Ouvrir ou fermer le menu"></i>
         </nav>
 
         <?php if ($connecte): ?>
@@ -84,7 +86,7 @@ $connecte = estConnecte();
 
   </header>
 
-  <main class="main">
+  <main class="main" id="contenu" tabindex="-1">
 
     <?php if (isset($sousTitre)): ?>
       <div class="page-title" data-aos="fade">

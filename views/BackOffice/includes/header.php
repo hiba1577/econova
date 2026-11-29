@@ -17,13 +17,14 @@ $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire'], tru
   <link rel="stylesheet" href="assets/css/vivora-admin.css">
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="skip-links"><a href="#contenu" class="lien-evitement">Aller au contenu</a></div>
 <div class="app-wrapper">
 
   <nav class="app-header navbar navbar-expand bg-body">
     <div class="container-fluid">
       <ul class="navbar-nav">
         <li class="nav-item">
-          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Menu"><i class="bi bi-list"></i></a>
+          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Menu"><i class="bi bi-list" aria-hidden="true"></i></a>
         </li>
         <li class="nav-item d-none d-md-block"><a href="dashboard.php" class="nav-link">Tableau de bord</a></li>
         <li class="nav-item d-none d-md-block"><a href="../FrontOffice/index.php" class="nav-link">Voir le site</a></li>
@@ -64,7 +65,7 @@ $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire'], tru
         <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="navigation" data-accordion="false">
           <li class="nav-item">
             <a href="dashboard.php" class="nav-link <?= $menu === 'dashboard' ? 'active' : '' ?>">
-              <i class="nav-icon bi bi-speedometer"></i>
+              <i class="nav-icon bi bi-speedometer" aria-hidden="true"></i>
               <p>Tableau de bord</p>
             </a>
           </li>
@@ -73,57 +74,57 @@ $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire'], tru
 
           <li class="nav-item <?= $groupeUtilisateurs ? 'menu-open' : '' ?>">
             <a href="#" class="nav-link <?= $groupeUtilisateurs ? 'active' : '' ?>">
-              <i class="nav-icon bi bi-people"></i>
-              <p>Utilisateurs <i class="nav-arrow bi bi-chevron-right"></i></p>
+              <i class="nav-icon bi bi-people" aria-hidden="true"></i>
+              <p>Utilisateurs <i class="nav-arrow bi bi-chevron-right" aria-hidden="true"></i></p>
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="utilisateurs-liste.php" class="nav-link <?= $menu === 'utilisateurs' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Liste des utilisateurs</p></a>
+                <a href="utilisateurs-liste.php" class="nav-link <?= $menu === 'utilisateurs' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Liste des utilisateurs</p></a>
               </li>
               <li class="nav-item">
-                <a href="utilisateur-ajout.php" class="nav-link <?= $menu === 'utilisateur-ajout' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Ajouter un utilisateur</p></a>
+                <a href="utilisateur-ajout.php" class="nav-link <?= $menu === 'utilisateur-ajout' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Ajouter un utilisateur</p></a>
               </li>
               <li class="nav-item">
-                <a href="utilisateurs-par-besoin.php" class="nav-link <?= $menu === 'par-besoin' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Utilisateurs par besoin</p></a>
+                <a href="utilisateurs-par-besoin.php" class="nav-link <?= $menu === 'par-besoin' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Utilisateurs par besoin</p></a>
               </li>
             </ul>
           </li>
 
           <li class="nav-item <?= $groupePartenariats ? 'menu-open' : '' ?>">
             <a href="#" class="nav-link <?= $groupePartenariats ? 'active' : '' ?>">
-              <i class="nav-icon bi bi-building"></i>
-              <p>Partenariats <i class="nav-arrow bi bi-chevron-right"></i></p>
+              <i class="nav-icon bi bi-building" aria-hidden="true"></i>
+              <p>Partenariats <i class="nav-arrow bi bi-chevron-right" aria-hidden="true"></i></p>
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="partenaires-liste.php" class="nav-link <?= $menu === 'partenaires' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Partenaires</p></a>
+                <a href="partenaires-liste.php" class="nav-link <?= $menu === 'partenaires' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Partenaires</p></a>
               </li>
               <li class="nav-item">
-                <a href="partenaire-ajout.php" class="nav-link <?= $menu === 'partenaire-ajout' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Ajouter un partenaire</p></a>
+                <a href="partenaire-ajout.php" class="nav-link <?= $menu === 'partenaire-ajout' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Ajouter un partenaire</p></a>
               </li>
               <li class="nav-item">
-                <a href="publicites-liste.php" class="nav-link <?= $menu === 'publicites' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Publicités</p></a>
+                <a href="publicites-liste.php" class="nav-link <?= $menu === 'publicites' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Publicités</p></a>
               </li>
               <li class="nav-item">
-                <a href="publicite-ajout.php" class="nav-link <?= $menu === 'publicite-ajout' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Ajouter une publicité</p></a>
+                <a href="publicite-ajout.php" class="nav-link <?= $menu === 'publicite-ajout' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Ajouter une publicité</p></a>
               </li>
             </ul>
           </li>
 
           <li class="nav-item <?= $groupeDons ? 'menu-open' : '' ?>">
             <a href="#" class="nav-link <?= $groupeDons ? 'active' : '' ?>">
-              <i class="nav-icon bi bi-heart"></i>
-              <p>Dons <i class="nav-arrow bi bi-chevron-right"></i></p>
+              <i class="nav-icon bi bi-heart" aria-hidden="true"></i>
+              <p>Dons <i class="nav-arrow bi bi-chevron-right" aria-hidden="true"></i></p>
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="dons-liste.php" class="nav-link <?= $menu === 'dons' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Liste des dons</p></a>
+                <a href="dons-liste.php" class="nav-link <?= $menu === 'dons' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Liste des dons</p></a>
               </li>
               <li class="nav-item">
-                <a href="dons-liste.php?type=physique" class="nav-link <?= $menu === 'dons-physiques' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Dons physiques</p></a>
+                <a href="dons-liste.php?type=physique" class="nav-link <?= $menu === 'dons-physiques' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Dons physiques</p></a>
               </li>
               <li class="nav-item">
-                <a href="dons-par-partenaire.php" class="nav-link <?= $menu === 'dons-partenaire' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Dons par partenaire</p></a>
+                <a href="dons-par-partenaire.php" class="nav-link <?= $menu === 'dons-partenaire' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Dons par partenaire</p></a>
               </li>
             </ul>
           </li>
@@ -132,7 +133,7 @@ $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire'], tru
     </div>
   </aside>
 
-  <main class="app-main">
+  <main class="app-main" id="contenu" tabindex="-1">
     <div class="app-content-header">
       <div class="container-fluid">
         <div class="row">

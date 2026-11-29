@@ -121,7 +121,7 @@ include __DIR__ . '/includes/header.php';
                       <input type="hidden" name="id" value="<?= $id ?>">
                       <input type="hidden" name="statut" value="<?= $nouveau ?>">
                       <input type="hidden" name="retour" value="detail">
-                      <button type="submit" class="btn btn-sm <?= $a[1] ?>"><i class="bi <?= $a[2] ?>"></i> <?= $a[0] ?></button>
+                      <button type="submit" class="btn btn-sm <?= $a[1] ?>"><i class="bi <?= $a[2] ?>" aria-hidden="true"></i> <?= $a[0] ?></button>
                     </form>
                   <?php endif; ?>
                 <?php endforeach; ?>
@@ -136,8 +136,8 @@ include __DIR__ . '/includes/header.php';
               <div class="card-body">
                 <?php if ($don['utilisateur_nom'] !== null): ?>
                   <p class="mb-1"><strong><?= htmlspecialchars($don['utilisateur_prenom'] . ' ' . $don['utilisateur_nom']) ?></strong></p>
-                  <p class="mb-1"><i class="bi bi-envelope"></i> <?= htmlspecialchars($don['utilisateur_email']) ?></p>
-                  <p class="mb-2"><i class="bi bi-telephone"></i> <?= htmlspecialchars($don['utilisateur_telephone']) ?></p>
+                  <p class="mb-1"><i class="bi bi-envelope" aria-hidden="true"></i> <?= htmlspecialchars($don['utilisateur_email']) ?></p>
+                  <p class="mb-2"><i class="bi bi-telephone" aria-hidden="true"></i> <?= htmlspecialchars($don['utilisateur_telephone']) ?></p>
                   <a href="utilisateur-detail.php?id=<?= (int) $don['utilisateur_id'] ?>" class="btn btn-sm btn-outline-secondary">Voir l'utilisateur</a>
                 <?php else: ?>
                   <p class="mb-0"><em>Compte supprimé</em></p>
@@ -148,7 +148,7 @@ include __DIR__ . '/includes/header.php';
               <div class="card-header"><h3 class="card-title">Partenaire</h3></div>
               <div class="card-body">
                 <p class="mb-1"><strong><?= htmlspecialchars($don['partenaire_nom']) ?></strong> (<?= htmlspecialchars($don['partenaire_type']) ?>)</p>
-                <p class="mb-2"><i class="bi bi-geo-alt"></i> <?= htmlspecialchars($don['partenaire_adresse']) ?></p>
+                <p class="mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($don['partenaire_adresse']) ?></p>
                 <a href="partenaire-detail.php?id=<?= (int) $don['partenaire_id'] ?>" class="btn btn-sm btn-outline-secondary">Voir le partenaire</a>
               </div>
             </div>

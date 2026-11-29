@@ -93,7 +93,24 @@ function enregistrerPreferences(p, zoneStatut) {
 // Appliquer tout de suite les choix d'un visiteur, avant l'affichage de la page
 appliquerPreferences(lirePreferences());
 
+// Les éléments role="button" qui ne sont pas de vrais boutons s'activent aussi avec Entrée et Espace
+document.addEventListener('keydown', function (e) {
+  var cible = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && cible.getAttribute && cible.getAttribute('role') === 'button' && cible.tagName !== 'BUTTON') {
+    e.preventDefault();
+    cible.click();
+  }
+});
+
 document.addEventListener('DOMContentLoaded', function () {
+  var menu = document.querySelector('.mobile-nav-toggle');
+  if (menu) {
+    menu.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('click', function () {
+      menu.setAttribute('aria-expanded', document.body.classList.contains('mobile-nav-active') ? 'true' : 'false');
+    });
+  }
+
   var barre = document.getElementById('barre-accessibilite');
   if (!barre) {
     return;

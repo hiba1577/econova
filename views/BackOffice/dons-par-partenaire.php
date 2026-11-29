@@ -23,15 +23,15 @@ include __DIR__ . '/includes/header.php';
           <div class="col-md-6">
             <div class="small-box text-bg-success">
               <div class="inner"><h3><?= htmlspecialchars(number_format($totalGeneral, 2, ',', ' ')) ?> <sup class="fs-5">DT</sup></h3><p>Total des dons validés</p></div>
-              <i class="small-box-icon bi bi-cash-coin"></i>
-              <a href="dons-liste.php?statut=valide" class="small-box-footer link-light link-underline-opacity-0">Voir les dons validés <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-cash-coin" aria-hidden="true"></i>
+              <a href="dons-liste.php?statut=valide" class="small-box-footer link-light link-underline-opacity-0">Voir les dons validés <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-md-6">
             <div class="small-box text-bg-warning">
               <div class="inner"><h3><?= htmlspecialchars(number_format($totalAttente, 2, ',', ' ')) ?> <sup class="fs-5">DT</sup></h3><p>Montant en attente de validation</p></div>
-              <i class="small-box-icon bi bi-hourglass-split"></i>
-              <a href="dons-liste.php?statut=en_attente" class="small-box-footer link-dark link-underline-opacity-0">Traiter les dons <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-hourglass-split" aria-hidden="true"></i>
+              <a href="dons-liste.php?statut=en_attente" class="small-box-footer link-dark link-underline-opacity-0">Traiter les dons <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
         </div>

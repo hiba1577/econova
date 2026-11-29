@@ -107,7 +107,7 @@ include __DIR__ . '/includes/header.php';
               </div>
             </div>
             <div class="card-footer d-flex gap-2">
-              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg"></i> Ajouter</button>
+              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg" aria-hidden="true"></i> Ajouter</button>
               <a href="partenaires-liste.php" class="btn btn-outline-secondary">Annuler</a>
             </div>
           </form>

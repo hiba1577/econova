@@ -240,6 +240,7 @@ html.contraste-fort .hero img {
 html.contraste-fort a {
   color: #ffd60a;
   text-decoration: underline;
+  transition: none;
 }
 
 html.contraste-fort .text-muted,
@@ -671,4 +672,46 @@ html.grand-curseur [role="button"] {
   .lecture-vocale {
     display: none !important;
   }
+}
+
+.lien-evitement {
+  position: absolute;
+  left: 10px;
+  top: -60px;
+  z-index: 100000;
+  padding: 10px 18px;
+  background: #123B3A;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 0 0 8px 8px;
+  text-decoration: underline;
+  transition: none;
+}
+
+.lien-evitement:focus {
+  top: 0;
+  outline: 3px solid #E07A5F;
+}
+
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+[tabindex]:not([tabindex="-1"]):focus-visible,
+[role="button"]:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline: 3px solid #E07A5F !important;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+html.contraste-fort a:focus-visible,
+html.contraste-fort button:focus-visible,
+html.contraste-fort input:focus-visible,
+html.contraste-fort select:focus-visible,
+html.contraste-fort textarea:focus-visible,
+html.contraste-fort [tabindex]:focus-visible,
+html.contraste-fort .btn:focus-visible {
+  outline: 3px solid #ffd60a !important;
 }

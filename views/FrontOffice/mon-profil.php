@@ -108,7 +108,7 @@ include __DIR__ . '/includes/header.php';
             <form method="post" action="mon-profil.php" class="formulaire-vivora h-100" novalidate>
               <?= champJeton() ?>
               <input type="hidden" name="action" value="infos">
-              <h3 class="mb-3"><i class="bi bi-person"></i> Mes informations</h3>
+              <h3 class="mb-3"><i class="bi bi-person" aria-hidden="true"></i> Mes informations</h3>
               <div class="row">
                 <div class="col-md-6 mb-3">
                   <label for="nom" class="form-label">Nom</label>
@@ -140,7 +140,7 @@ include __DIR__ . '/includes/header.php';
             <form method="post" action="mon-profil.php" class="formulaire-vivora h-100" novalidate>
               <?= champJeton() ?>
               <input type="hidden" name="action" value="motdepasse">
-              <h3 class="mb-3"><i class="bi bi-key"></i> Changer mon mot de passe</h3>
+              <h3 class="mb-3"><i class="bi bi-key" aria-hidden="true"></i> Changer mon mot de passe</h3>
               <div class="mb-3">
                 <label for="ancien_mot_de_passe" class="form-label">Ancien mot de passe</label>
                 <input type="password" id="ancien_mot_de_passe" name="ancien_mot_de_passe" class="form-control" data-regle="requis">
@@ -165,7 +165,7 @@ include __DIR__ . '/includes/header.php';
             <form method="post" action="mon-profil.php" class="formulaire-vivora h-100" novalidate>
               <?= champJeton() ?>
               <input type="hidden" name="action" value="accessibilite">
-              <h3 class="mb-3"><i class="bi bi-universal-access"></i> Mon profil d'accessibilité</h3>
+              <h3 class="mb-3"><i class="bi bi-universal-access" aria-hidden="true"></i> Mon profil d'accessibilité</h3>
               <div class="mb-3">
                 <span class="form-label d-block">Mes besoins</span>
                 <div class="form-check form-check-inline">
@@ -218,7 +218,7 @@ include __DIR__ . '/includes/header.php';
             <form method="post" action="mon-profil.php" class="formulaire-vivora zone-danger h-100" novalidate onsubmit="return confirm('Voulez-vous vraiment supprimer votre compte ? Cette action est définitive.');">
               <?= champJeton() ?>
               <input type="hidden" name="action" value="supprimer">
-              <h3 class="mb-3"><i class="bi bi-trash"></i> Supprimer mon compte</h3>
+              <h3 class="mb-3"><i class="bi bi-trash" aria-hidden="true"></i> Supprimer mon compte</h3>
               <?php if (isset($erreursSuppression['general'])): ?>
                 <div class="alert alert-danger"><?= htmlspecialchars($erreursSuppression['general']) ?></div>
               <?php endif; ?>

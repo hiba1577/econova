@@ -51,29 +51,29 @@ include __DIR__ . '/includes/header.php';
                 </dl>
               </div>
               <div class="card-footer d-flex flex-wrap gap-2">
-                <a href="utilisateur-modifier.php?id=<?= $id ?>" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Modifier</a>
+                <a href="utilisateur-modifier.php?id=<?= $id ?>" class="btn btn-sm btn-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>
                 <?php if (!$moiMeme): ?>
                   <form method="post" action="utilisateur-statut.php">
                     <?= champJeton() ?>
                     <input type="hidden" name="id" value="<?= $id ?>">
                     <?php if ($utilisateur['statut'] === 'actif'): ?>
                       <input type="hidden" name="statut" value="bloque">
-                      <button type="submit" class="btn btn-sm btn-warning"><i class="bi bi-lock"></i> Bloquer</button>
+                      <button type="submit" class="btn btn-sm btn-warning"><i class="bi bi-lock" aria-hidden="true"></i> Bloquer</button>
                     <?php else: ?>
                       <input type="hidden" name="statut" value="actif">
-                      <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-unlock"></i> Réactiver</button>
+                      <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-unlock" aria-hidden="true"></i> Réactiver</button>
                     <?php endif; ?>
                   </form>
                   <form method="post" action="utilisateur-role.php">
                     <?= champJeton() ?>
                     <input type="hidden" name="id" value="<?= $id ?>">
                     <input type="hidden" name="role" value="<?= $utilisateur['role'] === 'admin' ? 'utilisateur' : 'admin' ?>">
-                    <button type="submit" class="btn btn-sm btn-dark"><i class="bi bi-shield"></i> <?= $utilisateur['role'] === 'admin' ? 'Retirer le rôle admin' : 'Rendre admin' ?></button>
+                    <button type="submit" class="btn btn-sm btn-dark"><i class="bi bi-shield" aria-hidden="true"></i> <?= $utilisateur['role'] === 'admin' ? 'Retirer le rôle admin' : 'Rendre admin' ?></button>
                   </form>
                   <form method="post" action="utilisateur-supprimer.php" onsubmit="return confirm('Supprimer cet utilisateur et son profil ?');">
                     <?= champJeton() ?>
                     <input type="hidden" name="id" value="<?= $id ?>">
-                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Supprimer</button>
+                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash" aria-hidden="true"></i> Supprimer</button>
                   </form>
                 <?php endif; ?>
                 <a href="utilisateurs-liste.php" class="btn btn-sm btn-outline-secondary ms-auto">Retour à la liste</a>

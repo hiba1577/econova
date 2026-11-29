@@ -38,7 +38,7 @@ include __DIR__ . '/includes/header.php';
                   <?php if (!empty($p['logo'])): ?>
                     <img src="../../uploads/<?= htmlspecialchars($p['logo']) ?>" alt="Logo <?= htmlspecialchars($p['nom']) ?>" class="logo-partenaire me-3">
                   <?php else: ?>
-                    <span class="logo-partenaire logo-vide me-3"><i class="bi bi-building-heart"></i></span>
+                    <span class="logo-partenaire logo-vide me-3"><i class="bi bi-building-heart" aria-hidden="true"></i></span>
                   <?php endif; ?>
                   <div>
                     <h3 class="h5 mb-1"><?= htmlspecialchars($p['nom']) ?></h3>
@@ -46,7 +46,7 @@ include __DIR__ . '/includes/header.php';
                   </div>
                 </div>
                 <p><?= htmlspecialchars(mb_strimwidth($p['description'] ?? '', 0, 140, '...')) ?></p>
-                <p class="small mb-3"><i class="bi bi-geo-alt"></i> <?= htmlspecialchars($p['adresse']) ?></p>
+                <p class="small mb-3"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($p['adresse']) ?></p>
                 <a href="partenaire-detail.php?id=<?= (int) $p['id'] ?>" class="btn btn-outline-vivora btn-sm">Voir la fiche</a>
                 <a href="faire-don.php?partenaire=<?= (int) $p['id'] ?>" class="btn btn-vivora btn-sm">Faire un don</a>
               </div>

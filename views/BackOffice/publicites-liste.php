@@ -46,8 +46,8 @@ include __DIR__ . '/includes/header.php';
                 </select>
               </div>
               <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-vivora w-100"><i class="bi bi-funnel"></i> Filtrer</button>
-                <a href="publicites-liste.php" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+                <button type="submit" class="btn btn-vivora w-100"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrer</button>
+                <a href="publicites-liste.php" class="btn btn-outline-secondary" title="Effacer les filtres" aria-label="Effacer les filtres"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
               </div>
             </form>
           </div>
@@ -56,7 +56,7 @@ include __DIR__ . '/includes/header.php';
         <div class="card mb-4">
           <div class="card-header">
             <h3 class="card-title"><?= count($publicites) ?> publicité(s)</h3>
-            <div class="card-tools"><a href="publicite-ajout.php" class="btn btn-sm btn-vivora"><i class="bi bi-plus-lg"></i> Ajouter</a></div>
+            <div class="card-tools"><a href="publicite-ajout.php" class="btn btn-sm btn-vivora"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter</a></div>
           </div>
           <div class="card-body p-0 table-responsive">
             <table class="table table-hover table-striped align-middle mb-0">
@@ -80,7 +80,7 @@ include __DIR__ . '/includes/header.php';
                       <?php if (!empty($pub['image'])): ?>
                         <img src="../../uploads/<?= htmlspecialchars($pub['image']) ?>" alt="" class="vignette">
                       <?php else: ?>
-                        <i class="bi bi-image fs-4 text-secondary"></i>
+                        <i class="bi bi-image fs-4 text-secondary" aria-hidden="true"></i>
                       <?php endif; ?>
                     </td>
                     <td>
@@ -100,17 +100,17 @@ include __DIR__ . '/includes/header.php';
                         <input type="hidden" name="id" value="<?= (int) $pub['id'] ?>">
                         <?php if ($pub['statut'] === 'active'): ?>
                           <input type="hidden" name="statut" value="inactive">
-                          <button type="submit" class="btn btn-sm btn-outline-warning" title="Désactiver"><i class="bi bi-pause-circle"></i></button>
+                          <button type="submit" class="btn btn-sm btn-outline-warning" title="Désactiver" aria-label="Désactiver"><i class="bi bi-pause-circle" aria-hidden="true"></i></button>
                         <?php else: ?>
                           <input type="hidden" name="statut" value="active">
-                          <button type="submit" class="btn btn-sm btn-outline-success" title="Activer"><i class="bi bi-play-circle"></i></button>
+                          <button type="submit" class="btn btn-sm btn-outline-success" title="Activer" aria-label="Activer"><i class="bi bi-play-circle" aria-hidden="true"></i></button>
                         <?php endif; ?>
                       </form>
-                      <a href="publicite-modifier.php?id=<?= (int) $pub['id'] ?>" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="bi bi-pencil"></i></a>
+                      <a href="publicite-modifier.php?id=<?= (int) $pub['id'] ?>" class="btn btn-sm btn-outline-primary" title="Modifier" aria-label="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                       <form method="post" action="publicite-supprimer.php" class="d-inline" onsubmit="return confirm('Supprimer cette publicité ?');">
                         <?= champJeton() ?>
                         <input type="hidden" name="id" value="<?= (int) $pub['id'] ?>">
-                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer" aria-label="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
                       </form>
                     </td>
                   </tr>

@@ -43,8 +43,8 @@ include __DIR__ . '/includes/header.php';
                 <h3><?= (int) $nbUtilisateurs ?></h3>
                 <p>Utilisateurs inscrits</p>
               </div>
-              <i class="small-box-icon bi bi-people-fill"></i>
-              <a href="utilisateurs-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir la liste <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-people-fill" aria-hidden="true"></i>
+              <a href="utilisateurs-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir la liste <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-lg-4 col-md-6">
@@ -53,8 +53,8 @@ include __DIR__ . '/includes/header.php';
                 <h3><?= (int) $nbBloques ?></h3>
                 <p>Comptes bloqués</p>
               </div>
-              <i class="small-box-icon bi bi-person-lock"></i>
-              <a href="utilisateurs-liste.php?statut=bloque" class="small-box-footer link-light link-underline-opacity-0">Voir les comptes <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-person-lock" aria-hidden="true"></i>
+              <a href="utilisateurs-liste.php?statut=bloque" class="small-box-footer link-light link-underline-opacity-0">Voir les comptes <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-lg-4 col-md-6">
@@ -63,8 +63,8 @@ include __DIR__ . '/includes/header.php';
                 <h3><?= (int) $nbPartenaires ?></h3>
                 <p>Partenaires</p>
               </div>
-              <i class="small-box-icon bi bi-building"></i>
-              <a href="partenaires-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les partenaires <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-building" aria-hidden="true"></i>
+              <a href="partenaires-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les partenaires <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-lg-4 col-md-6">
@@ -73,8 +73,8 @@ include __DIR__ . '/includes/header.php';
                 <h3><?= (int) $nbPublicites ?></h3>
                 <p>Publicités actives</p>
               </div>
-              <i class="small-box-icon bi bi-megaphone"></i>
-              <a href="publicites-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les publicités <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-megaphone" aria-hidden="true"></i>
+              <a href="publicites-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les publicités <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-lg-4 col-md-6">
@@ -83,8 +83,8 @@ include __DIR__ . '/includes/header.php';
                 <h3><?= htmlspecialchars(number_format($totalDons, 2, ',', ' ')) ?> <sup class="fs-5">DT</sup></h3>
                 <p>Total des dons financiers validés</p>
               </div>
-              <i class="small-box-icon bi bi-cash-coin"></i>
-              <a href="dons-par-partenaire.php" class="small-box-footer link-light link-underline-opacity-0">Dons par partenaire <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-cash-coin" aria-hidden="true"></i>
+              <a href="dons-par-partenaire.php" class="small-box-footer link-light link-underline-opacity-0">Dons par partenaire <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-lg-4 col-md-6">
@@ -93,8 +93,8 @@ include __DIR__ . '/includes/header.php';
                 <h3><?= (int) $nbEnAttente ?></h3>
                 <p>Dons en attente</p>
               </div>
-              <i class="small-box-icon bi bi-hourglass-split"></i>
-              <a href="dons-liste.php?statut=en_attente" class="small-box-footer link-dark link-underline-opacity-0">Traiter les dons <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-hourglass-split" aria-hidden="true"></i>
+              <a href="dons-liste.php?statut=en_attente" class="small-box-footer link-dark link-underline-opacity-0">Traiter les dons <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
           <div class="col-lg-4 col-md-6">
@@ -103,8 +103,8 @@ include __DIR__ . '/includes/header.php';
                 <h3><?= (int) $nbPhysiques ?></h3>
                 <p>Dons physiques</p>
               </div>
-              <i class="small-box-icon bi bi-box2-heart"></i>
-              <a href="dons-liste.php?type=physique" class="small-box-footer link-light link-underline-opacity-0">Voir les dons physiques <i class="bi bi-arrow-right-circle"></i></a>
+              <i class="small-box-icon bi bi-box2-heart" aria-hidden="true"></i>
+              <a href="dons-liste.php?type=physique" class="small-box-footer link-light link-underline-opacity-0">Voir les dons physiques <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
         </div>
@@ -144,9 +144,9 @@ include __DIR__ . '/includes/header.php';
               <div class="card-header"><h3 class="card-title">Besoins d'accessibilité</h3></div>
               <div class="card-body">
                 <ul class="list-group list-group-flush">
-                  <li class="list-group-item d-flex justify-content-between"><span><i class="bi bi-eye"></i> Visuel</span><span class="badge text-bg-vivora"><?= (int) $besoins['visuel'] ?></span></li>
-                  <li class="list-group-item d-flex justify-content-between"><span><i class="bi bi-person-wheelchair"></i> Moteur</span><span class="badge text-bg-vivora"><?= (int) $besoins['moteur'] ?></span></li>
-                  <li class="list-group-item d-flex justify-content-between"><span><i class="bi bi-ear"></i> Auditif</span><span class="badge text-bg-vivora"><?= (int) $besoins['auditif'] ?></span></li>
+                  <li class="list-group-item d-flex justify-content-between"><span><i class="bi bi-eye" aria-hidden="true"></i> Visuel</span><span class="badge text-bg-vivora"><?= (int) $besoins['visuel'] ?></span></li>
+                  <li class="list-group-item d-flex justify-content-between"><span><i class="bi bi-person-wheelchair" aria-hidden="true"></i> Moteur</span><span class="badge text-bg-vivora"><?= (int) $besoins['moteur'] ?></span></li>
+                  <li class="list-group-item d-flex justify-content-between"><span><i class="bi bi-ear" aria-hidden="true"></i> Auditif</span><span class="badge text-bg-vivora"><?= (int) $besoins['auditif'] ?></span></li>
                 </ul>
                 <a href="utilisateurs-par-besoin.php" class="btn btn-outline-vivora btn-sm mt-3">Voir le détail</a>
               </div>

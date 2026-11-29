@@ -39,7 +39,7 @@ include __DIR__ . '/includes/header.php';
             Total de vos dons financiers validés : <strong><?= htmlspecialchars(number_format($total, 2, ',', ' ')) ?> DT</strong><br>
             Dons physiques : <strong><?= $nbPhysiques ?></strong>
           </p>
-          <a href="faire-don.php" class="btn btn-vivora"><i class="bi bi-plus-circle"></i> Faire un nouveau don</a>
+          <a href="faire-don.php" class="btn btn-vivora"><i class="bi bi-plus-circle" aria-hidden="true"></i> Faire un nouveau don</a>
         </div>
 
         <?php if (empty($dons)): ?>
