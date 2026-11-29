@@ -163,6 +163,21 @@ class PartenaireController
         }
     }
 
+    // Besoin moteur : rampe et ascenseur ; besoin auditif : langue des signes
+    public function correspondAuProfil($p, $profil)
+    {
+        if (!$profil || (!$profil['besoin_moteur'] && !$profil['besoin_auditif'])) {
+            return false;
+        }
+        if ($profil['besoin_moteur'] && (!$p['rampe_acces'] || !$p['ascenseur'])) {
+            return false;
+        }
+        if ($profil['besoin_auditif'] && !$p['langue_des_signes']) {
+            return false;
+        }
+        return true;
+    }
+
     public function uploadLogo($fichier)
     {
         if (!isset($fichier) || $fichier['error'] === UPLOAD_ERR_NO_FILE) {

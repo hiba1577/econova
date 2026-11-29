@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
+require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
 
 $types = ['association' => 'Associations', 'clinique' => 'Cliniques', 'pharmacie' => 'Pharmacies', 'sponsor' => 'Sponsors'];
 $type = $_GET['type'] ?? '';
@@ -11,6 +12,23 @@ if (!isset($types[$type])) {
 $partenaireController = new PartenaireController();
 $fauteuil = ($_GET['fauteuil'] ?? '') === '1';
 $partenaires = $partenaireController->readPartenairesActifs($type, $fauteuil);
+
+// Mettre en avant les partenaires adaptés aux besoins de l'utilisateur connecté
+$profil = false;
+$adaptes = [];
+if (estConnecte()) {
+    $profilController = new ProfilAccessibiliteController();
+    $profil = $profilController->getProfilByUserId($_SESSION['user']['id']);
+    foreach ($partenaires as $p) {
+        if ($partenaireController->correspondAuProfil($p, $profil)) {
+            $adaptes[] = $p['id'];
+        }
+    }
+    usort($partenaires, function ($a, $b) use ($adaptes) {
+        return (int) in_array($b['id'], $adaptes) - (int) in_array($a['id'], $adaptes);
+    });
+}
+$besoinsUtiles = $profil && ($profil['besoin_moteur'] || $profil['besoin_auditif']);
 
 $titre = 'Nos partenaires';
 $sousTitre = 'Associations, cliniques, pharmacies et sponsors engagés pour l\'inclusion';
@@ -36,13 +54,30 @@ include __DIR__ . '/includes/header.php';
           <?php endif; ?>
         </div>
 
+        <?php if (estConnecte()): ?>
+          <div class="bandeau-besoins mb-4" role="status">
+            <i class="bi bi-universal-access" aria-hidden="true"></i>
+            <?php if (!$besoinsUtiles): ?>
+              Indiquez un besoin moteur ou auditif dans <a href="mon-profil.php">Mon profil</a> pour voir les partenaires adaptés à vos besoins.
+            <?php elseif (empty($adaptes)): ?>
+              Aucun partenaire de cette liste ne correspond encore à vos besoins.
+            <?php else: ?>
+              <strong><?= count($adaptes) ?> partenaire(s) adapté(s) à vos besoins</strong>
+              (<?= $profil['besoin_moteur'] ? 'rampe d\'accès et ascenseur' : '' ?><?= $profil['besoin_moteur'] && $profil['besoin_auditif'] ? ', ' : '' ?><?= $profil['besoin_auditif'] ? 'accueil en langue des signes' : '' ?>) : ils sont affichés en premier.
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+
         <div class="row gy-4">
           <?php if (empty($partenaires)): ?>
             <p class="text-center">Aucun partenaire ne correspond à ces critères.</p>
           <?php endif; ?>
           <?php foreach ($partenaires as $p): ?>
             <div class="col-lg-4 col-md-6">
-              <div class="carte-partenaire h-100">
+              <div class="carte-partenaire h-100 <?= in_array($p['id'], $adaptes) ? 'adapte' : '' ?>">
+                <?php if (in_array($p['id'], $adaptes)): ?>
+                  <span class="badge badge-adapte mb-2"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Adapté à vos besoins</span>
+                <?php endif; ?>
                 <div class="d-flex align-items-center mb-3">
                   <?php if (!empty($p['logo'])): ?>
                     <img src="../../uploads/<?= htmlspecialchars($p['logo']) ?>" alt="Logo <?= htmlspecialchars($p['nom']) ?>" class="logo-partenaire me-3">
