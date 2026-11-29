@@ -19,7 +19,19 @@ function texteDesZones(ids) {
 }
 
 function decouperPhrases(texte) {
-  var phrases = texte.split(/(?<=[.!?:])\s+/);
+  var phrases = [];
+  texte.split(/(?<=[.!?:])\s+/).forEach(function (phrase) {
+    // Une phrase trop longue est coupée au dernier espace avant 200 caractères
+    while (phrase.length > 200) {
+      var coupure = phrase.lastIndexOf(' ', 200);
+      if (coupure <= 0) {
+        coupure = 200;
+      }
+      phrases.push(phrase.slice(0, coupure));
+      phrase = phrase.slice(coupure).trim();
+    }
+    phrases.push(phrase);
+  });
   var blocs = [];
   var courant = '';
   phrases.forEach(function (phrase) {
