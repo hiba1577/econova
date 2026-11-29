@@ -26,25 +26,67 @@ Le projet est écrit en PHP 8 avec PDO et MySQL, en architecture MVC simple, san
 | Page | Rôle |
 |------|------|
 | `index.php` | Accueil |
-| `inscription.php` | Création d'un compte (rôle toujours `utilisateur`). Message « Compte créé avec succès », puis connexion |
-| `connexion.php` | Connexion. Un compte bloqué est refusé. L'admin va au Back office, l'utilisateur à l'accueil |
-| `deconnexion.php` | Déconnexion (avec jeton) |
-| `mon-profil.php` | Modifier ses informations, changer son mot de passe (l'ancien est exigé), supprimer son compte |
+| `inscription.php` | Création d'un compte (rôle toujours `utilisateur`), indicateur de force du mot de passe, puis envoi du lien d'activation |
+| `verifier-email.php` | Lien d'activation reçu par e-mail (valable 24 h, une seule fois) |
+| `renvoyer-verification.php` | Bouton « Renvoyer le lien » (POST + jeton) |
+| `connexion.php` | Connexion : compte bloqué ou e-mail non vérifié refusé, protection contre la force brute (captcha après 3 échecs, blocage après 5), case « Se souvenir de moi ». L'admin va au Back office |
+| `mot-de-passe-oublie.php` | Demande d'un lien de réinitialisation (message toujours identique) |
+| `reinitialiser-mdp.php` | Nouveau mot de passe avec le lien reçu (valable 1 h, une seule fois) |
+| `deconnexion.php` | Déconnexion (avec jeton) : supprime aussi le jeton « se souvenir de moi » de l'appareil |
+| `mon-profil.php` | Onglet « Mon compte » : photo de profil, informations, mot de passe, suppression du compte. Onglet « Sécurité du compte » : 10 dernières connexions et « Déconnecter mes autres appareils » |
 
 ### Back office (rôle admin)
 
 | Page | Rôle |
 |------|------|
-| `dashboard.php` | Nombre d'utilisateurs, comptes actifs, comptes bloqués, derniers inscrits |
-| `utilisateurs-liste.php` | Liste avec recherche, filtre par rôle et statut, tri, boutons d'action |
-| `utilisateur-ajout.php` | Ajouter un utilisateur |
+| `dashboard.php` | Nombre d'utilisateurs, comptes actifs, bloqués et non vérifiés, graphique des inscriptions par mois (6 mois) et de la répartition des comptes, derniers inscrits |
+| `utilisateurs-liste.php` | Liste avec recherche en direct (AJAX), filtres (rôle, statut, e-mail non vérifié), tri, pagination de 10, actions groupées, export CSV |
+| `utilisateurs-recherche.php` | Répond en JSON à la recherche en direct (lignes du tableau et pagination) |
+| `utilisateurs-groupe.php` | Actions groupées : bloquer, débloquer ou supprimer plusieurs comptes (POST + CSRF) |
+| `utilisateurs-export.php` | Export CSV avec les filtres appliqués (sans les mots de passe) |
+| `journal.php` | Journal d'audit des actions des admins, filtre par action et par période |
+| `utilisateur-ajout.php` | Ajouter un utilisateur (déjà vérifié) |
 | `utilisateur-modifier.php` | Modifier un utilisateur (mot de passe facultatif) |
-| `utilisateur-detail.php` | Fiche d'un utilisateur |
+| `utilisateur-detail.php` | Fiche d'un utilisateur avec sa photo et son historique de connexion |
 | `utilisateur-supprimer.php` | Supprimer (POST + CSRF) |
 | `utilisateur-statut.php` | Bloquer / débloquer (POST + CSRF) |
 | `utilisateur-role.php` | Rendre admin / retirer le rôle admin (POST + CSRF) |
 
-Chaque action affiche un message de succès (vert) ou d'erreur (rouge).
+Chaque action affiche un message de succès (vert) ou d'erreur (rouge). Chaque action d'un admin sur un compte
+(ajout, modification, suppression, blocage, déblocage, rôle, export) est inscrite dans le journal d'audit.
+
+## Sécurité du compte (fonctionnalités avancées)
+
+| Fonctionnalité | Fonctionnement |
+|----------------|----------------|
+| Mot de passe oublié | Table `reinitialisation_mdp`. Le jeton est créé avec `bin2hex(random_bytes(32))` ; la base ne garde que `hash('sha256', $jeton)`. Valable 1 heure, une seule fois ; une nouvelle demande annule l'ancienne. Le message est toujours le même, que l'adresse ait un compte ou non. Le changement supprime aussi les jetons « se souvenir de moi ». |
+| Vérification de l'e-mail | Colonne `email_verifie` et table `verification_email` (même système, 24 h). Tant que l'adresse n'est pas vérifiée, la connexion est refusée avec un bouton « Renvoyer le lien ». Les comptes de test et ceux créés par l'admin sont déjà vérifiés. |
+| Force brute | Table `tentative_connexion`. Après 5 échecs en 15 minutes pour un même e-mail **ou** une même IP, la connexion est bloquée 15 minutes (« Trop de tentatives, réessayez dans X minutes »). Dès 3 échecs, une addition aléatoire (gardée en session, utilisable une seule fois) est demandée et vérifiée en PHP. |
+| Se souvenir de moi | Table `jeton_connexion`, méthode sélecteur:validateur (seul le hash du validateur est en base). Cookie `HttpOnly`, `SameSite=Lax`, 30 jours. Si la session a expiré, `session.php` reconnecte l'utilisateur avec `session_regenerate_id` et remplace le jeton. La déconnexion supprime le jeton et le cookie ; changer son mot de passe supprime tous ses jetons. |
+| Historique des connexions | Table `historique_connexion` : date, IP et navigateur simplifié (« Edge sur Windows », « Chrome sur Android »...). Visible dans Mon profil (10 dernières) et sur le détail admin. |
+| Force du mot de passe | `assets/js/mot-de-passe.js` : barre de rouge à vert (faible, moyen, fort, très fort), règles cochées au fur et à mesure, bouton 👁 pour afficher ou masquer. |
+| Photo de profil | Colonne `photo`, dossier `uploads/profils/` (un `.htaccess` y interdit l'exécution de scripts). PHP : type réel avec `finfo` (jpg, png, webp), `getimagesize`, 2 Mo max, nom généré, ancienne photo supprimée. JS : extension, taille et aperçu. Sans photo : avatar avec les initiales. |
+| Gestion admin | Recherche en direct (fetch + JSON), pagination de 10, actions groupées (jamais son propre compte ni le dernier admin), export CSV, journal d'audit `journal_admin`. |
+
+## Envoi des e-mails (PHPMailer) et mode démo
+
+- PHPMailer 7.2.0 est copié dans `lib/PHPMailer` (Composer n'était pas disponible) et utilisé par `controllers/EmailController.php`.
+- Les réglages SMTP sont dans `config-mail.php`, qui est dans `.gitignore` : les identifiants ne vont jamais sur GitHub.
+  `config-mail.exemple.php` sert de modèle.
+- **Mode démo** : tant que `config-mail.php` n'existe pas (ou que `'actif'` vaut `false`), aucun e-mail n'est envoyé
+  et le lien (activation ou réinitialisation) s'affiche dans une alerte jaune « Mode démo ». Pratique pour tester et pour la démonstration.
+  En mode démo, l'alerte n'apparaît que si le compte existe : à ne pas utiliser en production.
+- Les liens des e-mails utilisent `url_site` de la configuration, jamais l'en-tête `Host` de la requête (sinon un attaquant
+  pourrait faire envoyer un lien vers son propre site).
+
+### Configurer Gmail pour envoyer de vrais e-mails
+
+1. Sur le compte Google qui enverra les e-mails, activer la **validation en deux étapes**.
+2. Ouvrir https://myaccount.google.com/apppasswords, créer un mot de passe d'application (nom : « Vivora ») et copier les 16 lettres.
+3. Copier `config-mail.exemple.php` en `config-mail.php` et remplir : `'actif' => true`, `'utilisateur'` et `'expediteur'` = l'adresse Gmail,
+   `'mot_de_passe'` = le mot de passe d'application (sans espaces). Garder `smtp.gmail.com`, le port `587` et `'tls'`.
+4. Vérifier que l'extension `openssl` est activée dans `C:\xampp\php\php.ini` (c'est le cas par défaut dans XAMPP).
+5. Tester « Mot de passe oublié » avec un compte dont l'adresse est réelle.
 
 ## Rôles et règles métier
 
@@ -66,6 +108,11 @@ Chaque action affiche un message de succès (vert) ou d'erreur (rouge).
 - Requêtes préparées PDO partout. Le tri passe par une liste blanche. Les `id` sont convertis en entier.
 - `htmlspecialchars` à chaque affichage (protection XSS).
 - Un jeton CSRF dans tous les formulaires POST. Suppression, blocage et changement de rôle se font uniquement en POST.
+- Jetons des e-mails et validateur « se souvenir de moi » : seulement leur hash SHA-256 en base, comparaison avec `hash_equals`.
+- Pages avec un jeton dans l'adresse : en-tête `Referrer-Policy: no-referrer`.
+- Recherche AJAX réservée à l'admin ; le HTML renvoyé passe par `htmlspecialchars` comme la page.
+- Export CSV sans mots de passe ; les cellules qui commencent par `=`, `+`, `-` ou `@` sont neutralisées.
+- Chart.js est chargé depuis cdnjs avec `integrity` (SRI).
 
 ### Fonctions de `session.php`
 
@@ -79,8 +126,9 @@ Chaque action affiche un message de succès (vert) ou d'erreur (rouge).
 | `champJeton()` | Affiche le champ caché du jeton dans un formulaire |
 | `verifierFormulaire()` | Refuse la requête (403) si ce n'est pas un POST avec un jeton valide |
 | `fermerSession()` | Vide et détruit la session |
+| `ouvrirSession($utilisateur)` | Après une connexion réussie (formulaire ou cookie) : `session_regenerate_id`, remplit `$_SESSION['user']` et enregistre la connexion dans l'historique |
 
-L'utilisateur connecté est dans `$_SESSION['user']` : `id`, `nom`, `prenom`, `email`, `role`.
+L'utilisateur connecté est dans `$_SESSION['user']` : `id`, `nom`, `prenom`, `email`, `role`, `photo`.
 
 ## Validation des saisies
 
@@ -96,6 +144,10 @@ L'utilisateur connecté est dans `$_SESSION['user']` : `id`, `nom`, `prenom`, `e
 | Téléphone | 8 chiffres |
 | Mot de passe | au moins 8 caractères, une majuscule et un chiffre, confirmation identique |
 | Rôle, statut | valeurs autorisées seulement |
+| Captcha | nombre entier, égal à l'addition affichée |
+| Photo de profil | jpg, png ou webp (type réel vérifié), 2 Mo maximum |
+| Actions groupées | action en liste blanche, au moins une case cochée |
+| Journal (filtre) | dates valides, date de fin après la date de début |
 
 ## Installation avec XAMPP
 
@@ -104,7 +156,10 @@ L'utilisateur connecté est dans `$_SESSION['user']` : `id`, `nom`, `prenom`, `e
 2. Démarrer **Apache** et **MySQL** dans le panneau XAMPP.
 3. Ouvrir http://localhost/phpmyadmin, onglet **Importer**, choisir `database/vivora_db.sql` puis **Exécuter**.
    Attention : le script commence par `DROP DATABASE vivora_db` et efface les tables des autres modules.
-4. Ouvrir http://localhost/vivora/
+   En ligne de commande : `mysql -u root --default-character-set=utf8mb4 < database/vivora_db.sql`
+   (sans `--default-character-set`, les accents sont abîmés sous Windows). Les dates des données de test
+   sont calculées par rapport au jour de l'import (inscriptions sur 6 mois, historique, journal).
+4. Ouvrir http://localhost/vivora/ (sans configuration des e-mails, le site est en mode démo).
 
 La connexion à la base est dans `config.php` (hôte `localhost`, base `vivora_db`, utilisateur `root`, sans mot de passe).
 
@@ -113,10 +168,14 @@ La connexion à la base est dans `config.php` (hôte `localhost`, base `vivora_d
 | Rôle | E-mail | Mot de passe | Remarque |
 |------|--------|--------------|----------|
 | Admin | admin@vivora.tn | Admin123! | accès au Back office |
-| Utilisateur | sami.benali@vivora.tn | Vivora123 | |
+| Utilisateur | sami.benali@vivora.tn | Vivora123 | historique de connexion rempli (Firefox, Android, iPhone) |
 | Utilisateur | amira.trabelsi@vivora.tn | Vivora123 | |
 | Utilisateur | youssef.gharbi@vivora.tn | Vivora123 | **compte bloqué** |
 | Utilisateur | nour.mansouri@vivora.tn | Vivora123 | |
+| Utilisateur | karim.jaziri@exemple.tn | Vivora123 | **e-mail non vérifié** (connexion refusée, « Renvoyer le lien ») |
+
+Ces comptes sont vérifiés, sauf Karim Jaziri et Fares Belhaj. La base contient aussi 11 autres comptes
+`...@exemple.tn` (mot de passe `Vivora123`) inscrits sur les 6 derniers mois, pour la pagination et le graphique.
 
 ## Tests réalisés
 
@@ -134,6 +193,18 @@ Tests faits sur http://localhost/vivora/ (49 vérifications, toutes réussies) :
 - XSS (`<script>` dans le nom et la recherche) refusé ou affiché échappé ;
 - expiration de la session après 30 minutes ;
 - aucune erreur PHP dans `C:\xampp\apache\logs\error.log` ni dans les pages.
+
+Fonctionnalités avancées (requêtes `curl` et tests dans Edge sans interface, piloté par script) :
+
+- mot de passe oublié de bout en bout, message identique pour une adresse inconnue, lien réutilisé ou expiré refusé ;
+- vérification de l'e-mail : connexion refusée avant, « Renvoyer le lien », lien expiré (24 h) ;
+- force brute : captcha au 3e échec, blocage au 5e (par e-mail et par IP), décompte des minutes, déblocage après 15 minutes ;
+- « se souvenir de moi » après une vraie expiration de session (fichier de session vieilli), cookie falsifié, compte bloqué,
+  déconnexion, changement de mot de passe ;
+- historique des connexions et « Déconnecter mes autres appareils » ;
+- photo : `.php`, faux PNG, double extension, plus de 2 Mo refusés ; jpg, png et webp acceptés ; `.php` jamais exécuté dans `uploads/profils/` ;
+- recherche AJAX, pagination, actions groupées (son compte ignoré même avec une requête forgée), export CSV, journal et ses filtres ;
+- CSRF (sans jeton ou faux jeton : 403) et XSS (`<script>` et `<img onerror>` échappés, y compris dans le JSON).
 
 ## Organisation Git
 
@@ -153,24 +224,33 @@ Tests faits sur http://localhost/vivora/ (49 vérifications, toutes réussies) :
 ```
 vivora/
 ├── config.php                  classe config, getConnexion()
-├── session.php                 sessions, CSRF, rôles, en-têtes de sécurité
+├── config-mail.exemple.php     modèle des réglages SMTP (copier en config-mail.php, ignoré par Git)
+├── session.php                 sessions, CSRF, rôles, « se souvenir de moi », en-têtes de sécurité
 ├── index.php                   redirige vers le Front office
 ├── controllers/
-│   └── UtilisateurController.php
+│   ├── UtilisateurController.php
+│   ├── ConnexionController.php     tentatives, « se souvenir de moi », historique
+│   ├── JetonController.php         jetons des e-mails (réinitialisation, vérification)
+│   ├── EmailController.php         envoi avec PHPMailer, mode démo
+│   └── JournalController.php       journal d'audit
 ├── models/
-│   └── Utilisateur.php
+│   ├── Utilisateur.php
+│   └── JournalAdmin.php
+├── lib/PHPMailer/              bibliothèque PHPMailer (src, licence, traduction française)
 ├── views/
 │   ├── erreur-403.php
+│   ├── avatar.php              photo de profil ou avatar avec les initiales
 │   ├── FrontOffice/
-│   │   ├── includes/header.php, footer.php
-│   │   ├── assets/             template Medilab + css/vivora.css + js/validation.js
-│   │   └── index.php, inscription.php, connexion.php, deconnexion.php, mon-profil.php
+│   │   ├── includes/header.php, footer.php, verification-email.php
+│   │   ├── assets/             template Medilab + css/vivora.css + js/validation.js, mot-de-passe.js, photo.js
+│   │   └── index.php, inscription.php, connexion.php, mot-de-passe-oublie.php, reinitialiser-mdp.php, ...
 │   └── BackOffice/
-│       ├── includes/header.php, footer.php
-│       ├── assets/             template AdminLTE + css/vivora-admin.css + js/validation.js
-│       └── dashboard.php, utilisateurs-liste.php, utilisateur-*.php
+│       ├── includes/header.php, footer.php, filtres-utilisateurs.php, lignes-utilisateurs.php, ...
+│       ├── assets/             template AdminLTE + css/vivora-admin.css + js/validation.js, recherche-utilisateurs.js,
+│       │                       actions-groupees.js, mot-de-passe.js, graphiques.js
+│       └── dashboard.php, utilisateurs-liste.php, journal.php, utilisateur-*.php, utilisateurs-*.php
 ├── docs/explication-code.md    explication de chaque fichier et questions de tuteur
-├── uploads/                    fichiers envoyés (vide)
+├── uploads/profils/            photos de profil (un .htaccess bloque les scripts)
 └── database/vivora_db.sql      base de données et comptes de test
 ```
 
@@ -242,3 +322,20 @@ Ce module a été réalisé avec l'aide de **Claude** (Claude Code, modèle Clau
   `password_hash` et `session_regenerate_id`.
 - Pourquoi valider deux fois : en JavaScript pour le confort, et en PHP pour la sécurité.
 - Qu'un code généré doit être testé et relu : une méthode vide ne produit aucune erreur visible.
+
+### Fonctionnalités avancées (sécurité du compte et gestion admin)
+
+Les fonctionnalités avancées (mot de passe oublié, vérification de l'e-mail, protection contre la force brute,
+« se souvenir de moi », historique des connexions, force du mot de passe, photo de profil, recherche AJAX, pagination,
+actions groupées, export CSV, journal d'audit, graphiques) ont aussi été réalisées avec **Claude** (Claude Code, Claude Opus 5.5).
+
+- **Hiba** a écrit le cahier des charges : la liste des fonctionnalités, les règles (jeton haché, 1 h et 24 h de validité,
+  5 échecs en 15 minutes, captcha à 3 échecs, cookie de 30 jours, 2 Mo pour la photo, 10 utilisateurs par page),
+  les contraintes de sécurité, le style MVC du cours et les règles Git.
+- **Claude** a écrit tout le code de ces fonctionnalités, les données de test, ce README et `docs/explication-code.md`.
+  PHPMailer n'a pas été écrit par Claude : c'est la bibliothèque officielle (version 7.2.0), copiée dans `lib/PHPMailer`.
+  Claude a écrit et lancé les tests (`curl` et un navigateur Edge sans interface piloté par script) et corrigé les bugs trouvés,
+  par exemple la recherche AJAX qui plantait parce que la fonction d'avatar n'était pas chargée, ou le bouton 👁 décalé
+  quand un message d'erreur s'affichait.
+- **Ce qui reste à faire par Hiba** : tester elle-même chaque fonctionnalité, configurer un vrai compte Gmail si elle veut
+  montrer l'envoi réel, relire le code avec `docs/explication-code.md` et s'entraîner avec les questions de tuteur.
