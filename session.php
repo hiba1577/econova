@@ -43,6 +43,8 @@ function ouvrirSession($utilisateur)
         'email' => $utilisateur['email'],
         'role' => $utilisateur['role']
     ];
+    $connexionController = new ConnexionController();
+    $connexionController->enregistrerConnexion($utilisateur['id'], $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '');
 }
 
 function estConnecte()

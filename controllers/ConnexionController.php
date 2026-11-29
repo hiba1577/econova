@@ -87,6 +87,72 @@ class ConnexionController
         return $ligne;
     }
 
+    public function compterJetons($utilisateurId)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT COUNT(*) FROM jeton_connexion WHERE utilisateur_id = :utilisateur_id AND expire_le > NOW()');
+            $query->execute(['utilisateur_id' => $utilisateurId]);
+            return (int) $query->fetchColumn();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return 0;
+        }
+    }
+
+    // Historique : une ligne par connexion réussie (date, IP, navigateur simplifié)
+    public function enregistrerConnexion($utilisateurId, $ip, $userAgent)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('INSERT INTO historique_connexion (utilisateur_id, ip, navigateur) VALUES (:utilisateur_id, :ip, :navigateur)');
+            $query->execute(['utilisateur_id' => $utilisateurId, 'ip' => mb_substr($ip, 0, 45), 'navigateur' => $this->navigateurSimplifie($userAgent)]);
+            return true;
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+    }
+
+    public function readHistorique($utilisateurId, $limite)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT * FROM historique_connexion WHERE utilisateur_id = :utilisateur_id ORDER BY date_connexion DESC, id DESC LIMIT :limite');
+            $query->bindValue('utilisateur_id', $utilisateurId, PDO::PARAM_INT);
+            $query->bindValue('limite', (int) $limite, PDO::PARAM_INT);
+            $query->execute();
+            return $query->fetchAll();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return [];
+        }
+    }
+
+    // « Mozilla/5.0 (Windows NT 10.0...) ... Edg/131 » devient « Edge sur Windows »
+    public function navigateurSimplifie($userAgent)
+    {
+        $ua = (string) $userAgent;
+        $navigateurs = ['Edg/' => 'Edge', 'OPR/' => 'Opera', 'Firefox/' => 'Firefox', 'Chrome/' => 'Chrome', 'Safari/' => 'Safari'];
+        $systemes = ['Android' => 'Android', 'iPhone' => 'iPhone', 'iPad' => 'iPad', 'Windows' => 'Windows', 'Mac OS X' => 'Mac', 'Linux' => 'Linux'];
+        $navigateur = 'Navigateur inconnu';
+        foreach ($navigateurs as $cle => $nom) {
+            if (strpos($ua, $cle) !== false) {
+                $navigateur = $nom;
+                break;
+            }
+        }
+        if ($navigateur === 'Navigateur inconnu' && stripos($ua, 'curl') !== false) {
+            $navigateur = 'curl';
+        }
+        foreach ($systemes as $cle => $nom) {
+            if (strpos($ua, $cle) !== false) {
+                return $navigateur . ' sur ' . $nom;
+            }
+        }
+        return $navigateur;
+    }
+
     // Déconnexion : supprimer le jeton de cet appareil et le cookie
     public function oublierCetAppareil()
     {

@@ -14,6 +14,8 @@ if (!$utilisateur) {
     exit;
 }
 $moiMeme = $id === (int) $_SESSION['user']['id'];
+$connexionController = new ConnexionController();
+$historique = $connexionController->readHistorique($id, 10);
 
 $titre = 'Détail de l\'utilisateur';
 $menu = 'utilisateurs';
@@ -64,6 +66,28 @@ include __DIR__ . '/includes/header.php';
                   </form>
                 <?php endif; ?>
                 <a href="utilisateurs-liste.php" class="btn btn-sm btn-outline-secondary ms-auto">Retour à la liste</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card mb-4">
+              <div class="card-header"><h3 class="card-title"><i class="bi bi-clock-history" aria-hidden="true"></i> Historique de connexion</h3></div>
+              <div class="card-body p-0">
+                <table class="table table-sm table-striped mb-0">
+                  <thead><tr><th scope="col">Date</th><th scope="col">Navigateur</th><th scope="col">IP</th></tr></thead>
+                  <tbody>
+                    <?php if (empty($historique)): ?>
+                      <tr><td colspan="3" class="text-center">Jamais connecté.</td></tr>
+                    <?php endif; ?>
+                    <?php foreach ($historique as $h): ?>
+                      <tr>
+                        <td class="text-nowrap"><?= htmlspecialchars(date('d/m/Y H:i', strtotime($h['date_connexion']))) ?></td>
+                        <td><?= htmlspecialchars($h['navigateur']) ?></td>
+                        <td><?= htmlspecialchars($h['ip']) ?></td>
+                      </tr>
+                    <?php endforeach; ?>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>

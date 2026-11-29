@@ -80,16 +80,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
     }
+
+    if ($action === 'deconnecter_appareils') {
+        // Garde cet appareil, supprime les jetons « se souvenir de moi » des autres
+        $connexionController = new ConnexionController();
+        $nombre = $connexionController->supprimerJetonsUtilisateur($id, $connexionController->selecteurCourant());
+        $_SESSION['message'] = $nombre > 0 ? $nombre . ' autre(s) appareil(s) déconnecté(s).' : 'Aucun autre appareil n\'était mémorisé.';
+        header('Location: mon-profil.php?onglet=securite');
+        exit;
+    }
 }
 
+$connexionController = new ConnexionController();
+$historique = $connexionController->readHistorique($id, 10);
+$appareils = $connexionController->compterJetons($id);
+$ongletSecurite = ($_GET['onglet'] ?? '') === 'securite';
+
 $titre = 'Mon profil';
-$sousTitre = 'Mes informations et mon mot de passe';
+$sousTitre = 'Mes informations, mon mot de passe et la sécurité de mon compte';
 $pageActive = 'profil';
 include __DIR__ . '/includes/header.php';
 ?>
 
     <section class="section">
       <div class="container">
+        <ul class="nav nav-tabs mb-4 onglets-profil" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <?= $ongletSecurite ? '' : 'active' ?>" id="onglet-compte-tab" data-bs-toggle="tab" data-bs-target="#onglet-compte" type="button" role="tab" aria-controls="onglet-compte" aria-selected="<?= $ongletSecurite ? 'false' : 'true' ?>"><i class="bi bi-person" aria-hidden="true"></i> Mon compte</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <?= $ongletSecurite ? 'active' : '' ?>" id="onglet-securite-tab" data-bs-toggle="tab" data-bs-target="#onglet-securite" type="button" role="tab" aria-controls="onglet-securite" aria-selected="<?= $ongletSecurite ? 'true' : 'false' ?>"><i class="bi bi-shield-lock" aria-hidden="true"></i> Sécurité du compte</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+        <div class="tab-pane fade <?= $ongletSecurite ? '' : 'show active' ?>" id="onglet-compte" role="tabpanel" aria-labelledby="onglet-compte-tab" tabindex="0">
         <div class="row gy-4">
 
           <div class="col-lg-6">
@@ -171,6 +196,47 @@ include __DIR__ . '/includes/header.php';
             </form>
           </div>
 
+        </div>
+        </div>
+
+        <div class="tab-pane fade <?= $ongletSecurite ? 'show active' : '' ?>" id="onglet-securite" role="tabpanel" aria-labelledby="onglet-securite-tab" tabindex="0">
+          <div class="row gy-4">
+            <div class="col-lg-8">
+              <div class="formulaire-vivora h-100">
+                <h3 class="mb-3"><i class="bi bi-clock-history" aria-hidden="true"></i> Mes 10 dernières connexions</h3>
+                <?php if (empty($historique)): ?>
+                  <p>Aucune connexion enregistrée.</p>
+                <?php else: ?>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle tableau-vivora mb-0">
+                      <thead><tr><th scope="col">Date</th><th scope="col">Navigateur</th><th scope="col">Adresse IP</th></tr></thead>
+                      <tbody>
+                        <?php foreach ($historique as $i => $h): ?>
+                          <tr>
+                            <td><?= htmlspecialchars(date('d/m/Y à H:i', strtotime($h['date_connexion']))) ?><?= $i === 0 ? ' <span class="badge text-bg-success">Actuelle</span>' : '' ?></td>
+                            <td><?= htmlspecialchars($h['navigateur']) ?></td>
+                            <td><?= htmlspecialchars($h['ip']) ?></td>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="small mt-2 mb-0">Une connexion que vous ne reconnaissez pas ? Changez votre mot de passe tout de suite.</p>
+                <?php endif; ?>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <form method="post" action="mon-profil.php" class="formulaire-vivora zone-danger h-100" novalidate>
+                <?= champJeton() ?>
+                <input type="hidden" name="action" value="deconnecter_appareils">
+                <h3 class="mb-3"><i class="bi bi-laptop" aria-hidden="true"></i> Appareils mémorisés</h3>
+                <p><strong><?= $appareils ?></strong> appareil(s) avec « Se souvenir de moi » actif.</p>
+                <p class="small">Ce bouton déconnecte tous vos autres appareils (ordinateur d'un ami, téléphone perdu...). Cet appareil reste connecté.</p>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnecter mes autres appareils</button>
+              </form>
+            </div>
+          </div>
+        </div>
         </div>
       </div>
     </section>
