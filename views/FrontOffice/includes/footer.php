@@ -69,6 +69,7 @@
   <script src="assets/js/main.js"></script>
   <script src="assets/js/validation.js"></script>
   <script src="assets/js/mot-de-passe.js"></script>
+  <script src="assets/js/photo.js"></script>
 
 </body>
 

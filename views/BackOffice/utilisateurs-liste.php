@@ -94,7 +94,7 @@ include __DIR__ . '/includes/header.php';
                 <?php foreach ($utilisateurs as $u): ?>
                   <tr>
                     <td><?= (int) $u['id'] ?></td>
-                    <td><?= htmlspecialchars($u['nom'] . ' ' . $u['prenom']) ?></td>
+                    <td class="text-nowrap"><?= afficherAvatar($u['prenom'], $u['nom'], $u['photo'], 'petit') ?> <?= htmlspecialchars($u['nom'] . ' ' . $u['prenom']) ?></td>
                     <td><?= htmlspecialchars($u['email']) ?></td>
                     <td><?= htmlspecialchars($u['telephone']) ?></td>
                     <td><span class="badge <?= $u['role'] === 'admin' ? 'text-bg-dark' : 'text-bg-secondary' ?>"><?= htmlspecialchars($u['role']) ?></span></td>

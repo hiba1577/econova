@@ -12,7 +12,8 @@ CREATE TABLE utilisateur (
     role ENUM('utilisateur','admin') NOT NULL DEFAULT 'utilisateur',
     statut ENUM('actif','bloque') NOT NULL DEFAULT 'actif',
     date_inscription DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    email_verifie TINYINT(1) NOT NULL DEFAULT 0
+    email_verifie TINYINT(1) NOT NULL DEFAULT 0,
+    photo VARCHAR(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE reinitialisation_mdp (

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../avatar.php';
 $titre = $titre ?? 'Back office';
 $menu = $menu ?? '';
 $groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout'], true);
@@ -29,12 +30,12 @@ $groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout'], tru
       <ul class="navbar-nav ms-auto">
         <li class="nav-item dropdown user-menu">
           <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-            <img src="assets/img/avatar.png" class="user-image rounded-circle shadow" alt="Avatar">
+            <?= afficherAvatar($_SESSION['user']['prenom'], $_SESSION['user']['nom'], $_SESSION['user']['photo'] ?? null, 'mini') ?>
             <span class="d-none d-md-inline"><?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></span>
           </a>
           <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
             <li class="user-header text-bg-vivora">
-              <img src="assets/img/avatar.png" class="rounded-circle shadow" alt="Avatar">
+              <?= afficherAvatar($_SESSION['user']['prenom'], $_SESSION['user']['nom'], $_SESSION['user']['photo'] ?? null, 'grand') ?>
               <p>
                 <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?>
                 <small><?= htmlspecialchars($_SESSION['user']['email']) ?></small>

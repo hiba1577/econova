@@ -12,8 +12,9 @@ class Utilisateur
     private $statut;
     private $dateInscription;
     private $emailVerifie;
+    private $photo;
 
-    public function __construct($id, $nom, $prenom, $email, $motDePasse, $telephone, $role = 'utilisateur', $statut = 'actif', $dateInscription = null, $emailVerifie = 0)
+    public function __construct($id, $nom, $prenom, $email, $motDePasse, $telephone, $role = 'utilisateur', $statut = 'actif', $dateInscription = null, $emailVerifie = 0, $photo = null)
     {
         $this->id = $id;
         $this->nom = $nom;
@@ -25,6 +26,7 @@ class Utilisateur
         $this->statut = $statut;
         $this->dateInscription = $dateInscription;
         $this->emailVerifie = $emailVerifie;
+        $this->photo = $photo;
     }
 
     public function getId()
@@ -125,5 +127,15 @@ class Utilisateur
     public function setEmailVerifie($emailVerifie)
     {
         $this->emailVerifie = $emailVerifie;
+    }
+
+    public function getPhoto()
+    {
+        return $this->photo;
+    }
+
+    public function setPhoto($photo)
+    {
+        $this->photo = $photo;
     }
 }

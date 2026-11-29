@@ -18,10 +18,32 @@ $valeurs = $utilisateur;
 $erreursInfos = [];
 $erreursMdp = [];
 $erreursSuppression = [];
+$erreursPhoto = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierFormulaire();
     $action = $_POST['action'] ?? '';
+
+    if ($action === 'photo') {
+        $upload = $utilisateurController->uploadPhoto($_FILES['photo'] ?? null);
+        if ($upload['erreur']) {
+            $erreursPhoto['photo'] = $upload['erreur'];
+        } else {
+            $utilisateurController->changerPhoto($id, $upload['nom']);
+            $_SESSION['user']['photo'] = $upload['nom'];
+            $_SESSION['message'] = 'Votre photo de profil a été mise à jour.';
+            header('Location: mon-profil.php');
+            exit;
+        }
+    }
+
+    if ($action === 'retirer_photo') {
+        $utilisateurController->changerPhoto($id, null);
+        $_SESSION['user']['photo'] = null;
+        $_SESSION['message'] = 'Votre photo de profil a été retirée.';
+        header('Location: mon-profil.php');
+        exit;
+    }
 
     if ($action === 'infos') {
         $valeurs = array_merge($utilisateur, $_POST);
@@ -116,6 +138,34 @@ include __DIR__ . '/includes/header.php';
         <div class="tab-content">
         <div class="tab-pane fade <?= $ongletSecurite ? '' : 'show active' ?>" id="onglet-compte" role="tabpanel" aria-labelledby="onglet-compte-tab" tabindex="0">
         <div class="row gy-4">
+
+          <div class="col-12">
+            <div class="formulaire-vivora bloc-photo">
+              <div class="d-flex flex-wrap align-items-center gap-4">
+                <div class="text-center">
+                  <div class="apercu-photo" id="apercu-photo"><?= afficherAvatar($utilisateur['prenom'], $utilisateur['nom'], $utilisateur['photo'], 'grand') ?></div>
+                  <?php if (!empty($utilisateur['photo'])): ?>
+                    <form method="post" action="mon-profil.php" class="mt-2" novalidate>
+                      <?= champJeton() ?>
+                      <input type="hidden" name="action" value="retirer_photo">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Retirer ma photo</button>
+                    </form>
+                  <?php endif; ?>
+                </div>
+                <form method="post" action="mon-profil.php" enctype="multipart/form-data" class="flex-grow-1" novalidate>
+                  <?= champJeton() ?>
+                  <input type="hidden" name="action" value="photo">
+                  <h3 class="mb-3"><i class="bi bi-camera" aria-hidden="true"></i> Ma photo de profil</h3>
+                  <div class="mb-3">
+                    <label for="photo" class="form-label">Choisir une image (jpg, png ou webp, 2 Mo maximum)</label>
+                    <input type="file" id="photo" name="photo" class="form-control" accept=".jpg,.jpeg,.png,.webp" data-regle="image" data-apercu="apercu-photo">
+                    <div class="erreur-champ"><?= htmlspecialchars($erreursPhoto['photo'] ?? '') ?></div>
+                  </div>
+                  <button type="submit" class="btn btn-vivora"><i class="bi bi-upload" aria-hidden="true"></i> Enregistrer la photo</button>
+                </form>
+              </div>
+            </div>
+          </div>
 
           <div class="col-lg-6">
             <form method="post" action="mon-profil.php" class="formulaire-vivora h-100" novalidate>

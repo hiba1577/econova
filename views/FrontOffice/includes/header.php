@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../avatar.php';
 $titre = $titre ?? 'Vivora';
 $pageActive = $pageActive ?? '';
 $connecte = estConnecte();
@@ -37,7 +38,7 @@ $connecte = estConnecte();
         </div>
         <div class="social-links d-none d-md-flex align-items-center">
           <?php if ($connecte): ?>
-            <span class="text-white me-2"><i class="bi bi-person-circle"></i> <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></span>
+            <a href="mon-profil.php" class="text-white me-2 lien-profil-entete"><?= afficherAvatar($_SESSION['user']['prenom'], $_SESSION['user']['nom'], $_SESSION['user']['photo'] ?? null, 'mini') ?> <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></a>
           <?php else: ?>
             <span class="text-white me-2"><i class="bi bi-universal-access"></i> Santé et bien-être inclusif</span>
           <?php endif; ?>

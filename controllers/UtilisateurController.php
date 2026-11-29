@@ -127,6 +127,53 @@ class UtilisateurController
         }
     }
 
+    const DOSSIER_PHOTOS = __DIR__ . '/../uploads/profils/';
+
+    // Contrôle complet d'une photo envoyée : erreur d'envoi, taille, type réel (finfo), vraie image
+    public function uploadPhoto($fichier)
+    {
+        if (!isset($fichier['error']) || is_array($fichier['error']) || $fichier['error'] === UPLOAD_ERR_NO_FILE) {
+            return ['nom' => null, 'erreur' => 'Veuillez choisir une image.'];
+        }
+        if ($fichier['error'] === UPLOAD_ERR_INI_SIZE || $fichier['error'] === UPLOAD_ERR_FORM_SIZE || $fichier['size'] > 2 * 1024 * 1024) {
+            return ['nom' => null, 'erreur' => 'L\'image ne doit pas dépasser 2 Mo.'];
+        }
+        if ($fichier['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($fichier['tmp_name'])) {
+            return ['nom' => null, 'erreur' => 'Erreur lors de l\'envoi du fichier.'];
+        }
+        $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $extension = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($fichier['tmp_name']);
+        if (!isset($types[$mime]) || !in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) || getimagesize($fichier['tmp_name']) === false) {
+            return ['nom' => null, 'erreur' => 'Seules les images jpg, png ou webp sont acceptées.'];
+        }
+        // Nom généré : on ne garde jamais le nom choisi par l'utilisateur
+        $nom = 'profil_' . bin2hex(random_bytes(8)) . '.' . $types[$mime];
+        if (!move_uploaded_file($fichier['tmp_name'], self::DOSSIER_PHOTOS . $nom)) {
+            return ['nom' => null, 'erreur' => 'Impossible d\'enregistrer l\'image.'];
+        }
+        return ['nom' => $nom, 'erreur' => null];
+    }
+
+    // Enregistre la nouvelle photo (ou null pour la retirer) et supprime l'ancien fichier
+    public function changerPhoto($id, $nouvelle)
+    {
+        $utilisateur = $this->getUtilisateurById($id);
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('UPDATE utilisateur SET photo = :photo WHERE id = :id');
+            $query->execute(['id' => $id, 'photo' => $nouvelle]);
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+        $ancienne = $utilisateur ? $utilisateur['photo'] : null;
+        if ($ancienne && basename($ancienne) === $ancienne && is_file(self::DOSSIER_PHOTOS . $ancienne)) {
+            unlink(self::DOSSIER_PHOTOS . $ancienne);
+        }
+        return true;
+    }
+
     // Après un lien « mot de passe oublié » : nouveau mot de passe, et l'adresse est prouvée
     public function reinitialiserMotDePasse($id, $motDePasse)
     {

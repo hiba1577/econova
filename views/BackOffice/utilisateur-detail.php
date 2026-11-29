@@ -26,7 +26,7 @@ include __DIR__ . '/includes/header.php';
           <div class="col-lg-8">
             <div class="card card-vivora mb-4">
               <div class="card-header">
-                <h3 class="card-title"><?= htmlspecialchars($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?></h3>
+                <h3 class="card-title d-flex align-items-center gap-3"><?= afficherAvatar($utilisateur['prenom'], $utilisateur['nom'], $utilisateur['photo'], 'grand') ?> <?= htmlspecialchars($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?></h3>
               </div>
               <div class="card-body">
                 <dl class="row mb-0">
