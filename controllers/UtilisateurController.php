@@ -126,6 +126,12 @@ class UtilisateurController
         }
     }
 
+    // Après un lien « mot de passe oublié » : nouveau mot de passe
+    public function reinitialiserMotDePasse($id, $motDePasse)
+    {
+        return $this->changerMotDePasse($id, $motDePasse);
+    }
+
     public function changerStatut($id, $statut)
     {
         $db = config::getConnexion();

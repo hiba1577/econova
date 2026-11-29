@@ -73,6 +73,7 @@ include __DIR__ . '/includes/header.php';
                 <label for="mot_de_passe" class="form-label">Mot de passe</label>
                 <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="requis">
                 <div class="erreur-champ"><?= htmlspecialchars($erreurs['mot_de_passe'] ?? '') ?></div>
+                <p class="small mt-1 mb-0"><a href="mot-de-passe-oublie.php">Mot de passe oublié ?</a></p>
               </div>
               <div class="text-center">
                 <button type="submit" class="btn btn-vivora btn-lg w-100">Se connecter</button>
