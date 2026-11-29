@@ -360,6 +360,35 @@ class DonController
         }
     }
 
+    // Total des dons financiers validés pour chacun des $nombre derniers mois (mois sans don = 0)
+    public function donsParMois($nombre)
+    {
+        $noms = ['', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+        $mois = [];
+        for ($i = $nombre - 1; $i >= 0; $i--) {
+            $date = new DateTime('first day of this month');
+            $date->modify('-' . $i . ' month');
+            $mois[$date->format('Y-m')] = ['libelle' => $noms[(int) $date->format('n')] . ' ' . $date->format('Y'), 'total' => 0];
+        }
+        $sql = 'SELECT DATE_FORMAT(date_don, \'%Y-%m\') AS mois, SUM(montant) AS total
+                FROM don
+                WHERE type_don = :financier AND statut = :valide AND date_don >= :debut
+                GROUP BY mois';
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['financier' => 'financier', 'valide' => 'valide', 'debut' => array_key_first($mois) . '-01']);
+            foreach ($query->fetchAll() as $ligne) {
+                if (isset($mois[$ligne['mois']])) {
+                    $mois[$ligne['mois']]['total'] = (float) $ligne['total'];
+                }
+            }
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+        }
+        return array_values($mois);
+    }
+
     // Numéro de reçu : VIV-ANNÉE-ID (ex. VIV-2026-00018)
     public function numeroRecu($don)
     {

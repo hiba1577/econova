@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 require_once __DIR__ . '/../../controllers/PubliciteController.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
+require_once __DIR__ . '/../../controllers/CampagneController.php';
 
 exigerAdmin();
 
@@ -24,6 +25,62 @@ $donPhysiqueController = new DonPhysiqueController();
 $nbPhysiques = $donController->compterPhysiques();
 $statistiquesPhysiques = $donPhysiqueController->statistiquesParCategorie();
 $publicitesBientotExpirees = $publiciteController->bientotExpirees(7);
+
+// Données des graphiques (Chart.js) : un graphique = des libellés et des valeurs
+$campagneController = new CampagneController();
+$mois = $donController->donsParMois(6);
+$top = array_slice(array_filter($donController->donsParPartenaire(), function ($p) {
+    return $p['total_valide'] > 0;
+}), 0, 5);
+$campagnes = $campagneController->readCampagne();
+$publicitesTaux = $publiciteController->readPublicite('', '', 'taux');
+
+$graphiques = [
+    'mois' => [
+        'titre' => 'Dons financiers validés par mois',
+        'libelles' => array_column($mois, 'libelle'),
+        'valeurs' => array_column($mois, 'total'),
+        'unite' => 'DT', 'decimales' => 2, 'horizontal' => false, 'max' => null,
+        'colonne' => 'col-lg-8', 'colonneLibelle' => 'Mois', 'colonneValeur' => 'Total validé'
+    ],
+    'categories' => [
+        'titre' => 'Dons physiques par catégorie',
+        'libelles' => array_column($statistiquesPhysiques, 'libelle'),
+        'valeurs' => array_column($statistiquesPhysiques, 'nombre'),
+        'unite' => 'don(s)', 'decimales' => 0, 'horizontal' => true, 'max' => null,
+        'colonne' => 'col-lg-4', 'colonneLibelle' => 'Catégorie', 'colonneValeur' => 'Nombre'
+    ],
+    'partenaires' => [
+        'titre' => 'Top 5 des partenaires qui reçoivent le plus',
+        'libelles' => array_column($top, 'nom'),
+        'valeurs' => array_map('floatval', array_column($top, 'total_valide')),
+        'unite' => 'DT', 'decimales' => 2, 'horizontal' => true, 'max' => null,
+        'colonne' => 'col-lg-6', 'colonneLibelle' => 'Partenaire', 'colonneValeur' => 'Dons financiers validés'
+    ],
+    'campagnes' => [
+        'titre' => 'Progression des campagnes',
+        'libelles' => array_column($campagnes, 'titre'),
+        'valeurs' => array_map([$campagneController, 'progression'], $campagnes),
+        'unite' => '%', 'decimales' => 0, 'horizontal' => true, 'max' => 100,
+        'colonne' => 'col-lg-6', 'colonneLibelle' => 'Campagne', 'colonneValeur' => 'Objectif atteint'
+    ],
+    'publicites' => [
+        'titre' => 'Taux de clic des publicités',
+        'libelles' => array_column($publicitesTaux, 'titre'),
+        'valeurs' => array_map('floatval', array_column($publicitesTaux, 'taux_clic')),
+        'unite' => '%', 'decimales' => 1, 'horizontal' => true, 'max' => null,
+        'colonne' => 'col-12', 'colonneLibelle' => 'Publicité', 'colonneValeur' => 'Taux de clic'
+    ]
+];
+// Une phrase de résumé pour les lecteurs d'écran : la plus grande valeur
+foreach ($graphiques as $cle => $g) {
+    $resume = 'aucune donnée';
+    if (!empty($g['valeurs'])) {
+        $index = array_search(max($g['valeurs']), $g['valeurs']);
+        $resume = 'valeur la plus haute : ' . $g['libelles'][$index] . ' (' . number_format($g['valeurs'][$index], $g['decimales'], ',', ' ') . ' ' . $g['unite'] . '). Détail dans le tableau sous le graphique.';
+    }
+    $graphiques[$cle]['resume'] = $resume;
+}
 
 $statuts = [
     'en_attente' => ['En attente', 'text-bg-warning'],
@@ -191,5 +248,16 @@ include __DIR__ . '/includes/header.php';
             </div>
           </div>
         </div>
+
+        <h2 class="h5 mb-3"><i class="bi bi-bar-chart" aria-hidden="true"></i> Statistiques</h2>
+        <div class="row">
+          <?php foreach ($graphiques as $cle => $g): ?>
+            <?php include __DIR__ . '/includes/carte-graphique.php'; ?>
+          <?php endforeach; ?>
+        </div>
+
+  <script type="application/json" id="donnees-graphiques"><?= json_encode($graphiques, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="assets/js/graphiques.js"></script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

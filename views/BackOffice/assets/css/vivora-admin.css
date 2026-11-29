@@ -269,3 +269,12 @@ html.contraste-fort .etoiles {
   background: #e3b08a;
   color: #3b1f0b;
 }
+
+.zone-graphique {
+  position: relative;
+  height: 260px;
+}
+
+.zone-graphique canvas {
+  max-width: 100%;
+}
