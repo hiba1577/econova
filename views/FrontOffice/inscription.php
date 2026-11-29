@@ -81,7 +81,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
                 <div class="col-md-6 mb-3">
                   <label for="mot_de_passe" class="form-label">Mot de passe</label>
-                  <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse">
+                  <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-force="1" autocomplete="new-password">
                   <div class="form-text">8 caractères minimum, une majuscule et un chiffre.</div>
                   <div class="erreur-champ"><?= htmlspecialchars($erreurs['mot_de_passe'] ?? '') ?></div>
                 </div>

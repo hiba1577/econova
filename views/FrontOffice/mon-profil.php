@@ -161,7 +161,7 @@ include __DIR__ . '/includes/header.php';
               </div>
               <div class="mb-3">
                 <label for="nouveau_mot_de_passe" class="form-label">Nouveau mot de passe</label>
-                <input type="password" id="nouveau_mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse">
+                <input type="password" id="nouveau_mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-force="1" autocomplete="new-password">
                 <div class="form-text">8 caractères minimum, une majuscule et un chiffre.</div>
                 <div class="erreur-champ"><?= htmlspecialchars($erreursMdp['mot_de_passe'] ?? '') ?></div>
               </div>

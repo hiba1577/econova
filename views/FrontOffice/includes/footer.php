@@ -68,6 +68,7 @@
   <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/validation.js"></script>
+  <script src="assets/js/mot-de-passe.js"></script>
 
 </body>
 
