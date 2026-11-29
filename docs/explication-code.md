@@ -1,4 +1,4 @@
-# Explication du code - Module Utilisateur
+# Explication du code - Vivora
 
 ## 1. Le rôle de chaque fichier
 
@@ -111,3 +111,162 @@ Le `catch` affiche l'erreur et renvoie `false` (ou `[]`, ou `0`).
 
 15. **Pourquoi la suppression et le blocage se font-ils en POST et pas avec un lien ?**
     Un lien GET peut être déclenché par une simple image ou un clic piégé. En POST avec un jeton, seule l'action volontaire de l'admin sur notre propre page est acceptée. `utilisateur-supprimer.php` ouvert en GET renvoie 403.
+
+---
+
+# Explication du code - Accessibilité, sponsoring et dons (fonctionnalités avancées)
+
+Même principe que le module utilisateur : les **modèles** transportent les données (getters / setters),
+les **contrôleurs** contiennent toutes les requêtes SQL (`prepare` puis `execute`), les **vues** affichent.
+Les vues ne font jamais de SQL.
+
+## 5. Accessibilité
+
+### Barre d'accessibilité
+
+- **Fichiers** : `FrontOffice/includes/footer.php` (le HTML du bouton ♿ et du panneau), `assets/js/accessibilite.js`,
+  `FrontOffice/accessibilite-enregistrer.php`, `ProfilAccessibiliteController::enregistrerPreferences()` et `validerPreferences()`.
+- **Idée** : chaque option est une classe CSS posée sur `<html>` (`contraste-fort`, `police-dyslexie`, `grand-curseur`...).
+  Le CSS de `vivora.css` fait le reste. Changer une option = ajouter ou enlever une classe.
+- **Visiteur** : `accessibilite.js` est chargé dans le `<head>`. Il lit tout de suite `localStorage` et pose les classes
+  avant que la page s'affiche (pas de « flash » de la page normale).
+- **Utilisateur connecté** : `header.php` met `data-connecte="1"` sur `<html>` et le jeton CSRF dans `<meta name="jeton">`.
+  À chaque clic, `fetch()` envoie un POST à `accessibilite-enregistrer.php` avec le jeton. Cette page vérifie la connexion,
+  le jeton (`verifierFormulaire()`), les valeurs (liste blanche), enregistre dans `profil_accessibilite`
+  et met la session à jour avec `majAccessibilite()`. Elle répond en JSON. Les besoins (visuel, moteur, auditif) ne sont pas touchés.
+- **A− / A+** : trois niveaux (`normal`, `grand`, `tres-grand`), les mêmes que dans Mon profil.
+
+### Lecture vocale
+
+- **Fichiers** : `includes/lecture-vocale.php` (les 4 boutons), `assets/js/lecture-vocale.js`.
+- La page dit quelles zones lire avec `data-cible` (des `id` séparés par des espaces).
+- Le script copie ces zones, enlève les boutons et les icônes (`aria-hidden`), garde le texte, le découpe en phrases
+  (Chrome coupe les textes trop longs), puis crée un `SpeechSynthesisUtterance` par morceau avec `lang = 'fr-FR'`.
+- Pause, Reprendre et Stop appellent `speechSynthesis.pause()`, `resume()` et `cancel()`. Les boutons s'activent selon l'état.
+
+### Navigation clavier
+
+- Lien « Aller au contenu » caché hors de l'écran, qui apparaît à la première tabulation et envoie le focus sur `<main id="contenu">`.
+- `:focus-visible` dessine un contour orange épais sur tout élément atteint au clavier.
+- Les icônes décoratives ont `aria-hidden="true"` ; un bouton qui ne contient qu'une icône a un `aria-label`.
+- Le menu mobile (une balise `<i>`) a `role="button"`, `tabindex="0"`, et `accessibilite.js` le déclenche avec Entrée ou Espace.
+
+### Score d'accessibilité et partenaires adaptés
+
+- 5 colonnes `TINYINT` dans `partenaire`. `PartenaireController::scoreAccessibilite()` additionne les 5 valeurs (0 ou 1) : score sur 5.
+  `etoiles()` transforme le score en ★ et ☆. Le `aria-label` dit « Score d'accessibilité : 4 sur 5 ».
+- Filtre fauteuil : `readPartenairesActifs($type, true)` ajoute `AND rampe_acces = 1 AND ascenseur = 1`.
+- `correspondAuProfil($p, $profil)` : besoin moteur → rampe et ascenseur ; besoin auditif → langue des signes.
+  `partenaires.php` trie avec `usort` pour mettre ces partenaires en premier et leur ajoute un badge.
+
+## 6. Sponsoring et publicités
+
+- **Niveaux** : `ORDER BY FIELD(niveau_sponsor, 'or', 'argent', 'bronze', 'aucun')` met Or en premier.
+  `includes/badge-sponsor.php` affiche le badge 🥇 / 🥈 / 🥉.
+- **Carrousel** : le HTML Swiper contient sa configuration en JSON (`.swiper-config`) ; `main.js` de Medilab crée le carrousel.
+  `carrousel.js` ajoute le bouton Pause et arrête le défilement si l'utilisateur préfère moins d'animations.
+- **Vues** : après `readPublicitesActives()`, la page appelle `ajouterVues()` (un `UPDATE ... SET vues = vues + 1` par publicité).
+- **Clics** : le lien pointe vers `pub-clic.php?id=X`. La page lit l'id avec `FILTER_VALIDATE_INT`, vérifie avec
+  `getPubliciteAffichable()` que la publicité est active et dans ses dates, vérifie le lien avec `lienValide()`
+  (URL valide qui commence par http:// ou https://), fait `ajouterClic()` puis `header('Location: ...')`.
+- **Taux de clic** : calculé en SQL, `clics * 100 / NULLIF(vues, 0)` (`NULLIF` évite la division par zéro).
+  Le tri par performance utilise la liste blanche `PubliciteController::TRIS`.
+- **Expiration** : le site n'affiche que `CURDATE() BETWEEN date_debut AND date_fin`. En Back office, `estExpiree()` compare
+  `date_fin` à la date du jour. `bientotExpirees(7)` alimente l'alerte du tableau de bord.
+
+## 7. Dons
+
+### Campagnes
+
+- `models/Campagne.php` et `controllers/CampagneController.php` (CRUD complet, `valider()`, `progression()`, `joursRestants()`).
+- Le montant collecté est calculé dans la requête :
+  `SUM(CASE WHEN d.statut = 'valide' AND d.type_don = 'financier' THEN d.montant ELSE 0 END)` avec un `LEFT JOIN don`.
+  `progression()` donne le pourcentage (100 au maximum pour la barre).
+- « Contribuer » ouvre `faire-don.php?campagne=X` : la page vérifie que la campagne est en cours, puis pré-remplit
+  le partenaire, la campagne et le type financier. À l'envoi, le PHP vérifie que la campagne est en cours et qu'elle
+  appartient au partenaire choisi (le JavaScript sélectionne le bon partenaire automatiquement).
+- **Besoins urgents** : `readCampagnesEnCours(true)` ne garde que `urgence = 1` ; l'accueil affiche le bandeau rouge.
+
+### Badges et don de sang
+
+- `DonController::statistiquesDonateur()` compte en une requête : le nombre de dons acceptés
+  (financier validé, physique validé ou reçu), le total financier validé, les dons de sang et les services bénévoles.
+- `badges()` compare ces chiffres aux seuils de `NIVEAUX_DONATEUR`. `prochainBadge()` calcule la progression
+  (la meilleure des deux : nombre de dons ou montant) et le texte « Encore 3 don(s) ou 50,00 DT pour le badge Or ».
+- `prochainDonSang()` prend la date du dernier don de sang accepté et ajoute 3 mois (`modify('+3 months')`).
+  Dans `faire-don.php`, une date de disponibilité plus tôt est refusée en PHP ; en JavaScript, la règle `datefuture`
+  lit `data-apres` sur le champ et affiche le même message.
+
+### Reçu et QR code
+
+- `recu-don.php` : `exigerConnexion()`, puis on vérifie que le don appartient à l'utilisateur **ou** qu'il est admin, sinon 403.
+- `numeroRecu()` : `VIV-` + année du don + id sur 5 chiffres (`str_pad`).
+- Le bouton « Imprimer / PDF » appelle `window.print()`. Le CSS `@media print` cache le menu, le pied de page, les boutons
+  et la barre ♿, et force le noir sur blanc (même en contraste fort). Dans la fenêtre d'impression, on choisit « Enregistrer en PDF ».
+- `recu.js` crée le QR code avec la bibliothèque qrcodejs (chargée depuis cdnjs avec `integrity`) : il contient l'adresse du reçu.
+
+### Notifications
+
+- `don-statut.php` : après `changerStatut()`, si le statut a vraiment changé et devient validé, refusé ou reçu,
+  `messageStatutDon()` écrit la phrase et `NotificationController::Create()` l'enregistre pour le donateur.
+- `header.php` appelle `compterNonLues()` pour la pastille de la cloche 🔔.
+- `mes-notifications.php` : « Tout marquer comme lu » est un formulaire POST avec jeton → `marquerToutLu()`
+  (`UPDATE ... SET lu = 1 WHERE utilisateur_id = :id`, donc seulement ses propres notifications).
+
+## 8. Tableau de bord et export
+
+- `dashboard.php` prépare un tableau `$graphiques` (titre, libellés, valeurs, unité). Il est passé au JavaScript avec
+  `json_encode(..., JSON_HEX_TAG | ...)` dans une balise `<script type="application/json">`, ce qui évite qu'un nom de
+  partenaire contenant `</script>` casse la page.
+- `graphiques.js` lit ce JSON et crée un graphique en barres Chart.js par canvas. Une seule couleur (une seule série par graphique),
+  infobulles en français, et sous chaque graphique un tableau « Voir les données du graphique » pour les lecteurs d'écran.
+- `donsParMois(6)` prépare les 6 derniers mois à 0, puis remplit avec un `GROUP BY DATE_FORMAT(date_don, '%Y-%m')` :
+  un mois sans don apparaît quand même.
+- **Export CSV** : `includes/filtres-dons.php` lit et vérifie les filtres (utilisé par la liste ET par l'export, donc les mêmes
+  résultats). `dons-export.php` envoie `Content-Type: text/csv` et `Content-Disposition: attachment`, écrit le BOM UTF-8,
+  puis une ligne par don avec `fputcsv(..., ';')`. `protegerCsv()` ajoute une apostrophe devant `=`, `+`, `-`, `@`.
+
+## 9. Questions de tuteur (fonctionnalités avancées)
+
+1. **Comment la barre d'accessibilité garde-t-elle les choix d'un visiteur, et ceux d'un utilisateur connecté ?**
+   Visiteur : dans `localStorage`, relu par `accessibilite.js` dans le `<head>` de chaque page. Connecté : un `fetch` POST vers
+   `accessibilite-enregistrer.php` enregistre dans `profil_accessibilite` ; ensuite c'est PHP (`classesAccessibilite()`) qui pose
+   les classes sur `<html>`, donc les choix suivent l'utilisateur sur n'importe quel ordinateur.
+
+2. **Le `fetch` de la barre est-il protégé contre le CSRF ?**
+   Oui. Le jeton de session est dans `<meta name="jeton">` ; le script l'envoie dans le POST et la page appelle
+   `verifierFormulaire()`. Sans jeton valide : erreur 403. Les valeurs sont aussi vérifiées par liste blanche (`validerPreferences()`).
+
+3. **Comment marche la lecture vocale, et pourquoi découper le texte ?**
+   Elle utilise `speechSynthesis`, intégré au navigateur, avec `lang = 'fr-FR'`. Chrome arrête les textes trop longs au bout de
+   quelques secondes, donc on envoie une phrase (ou un petit groupe de phrases) à la fois ; le navigateur les lit à la suite.
+
+4. **Comment est calculé le score d'accessibilité et que fait le filtre fauteuil ?**
+   Chaque critère vaut 0 ou 1 ; on additionne les 5 colonnes, ce qui donne une note sur 5 affichée en étoiles.
+   Le filtre ajoute `AND rampe_acces = 1 AND ascenseur = 1` à la requête préparée.
+
+5. **Pourquoi passer par `pub-clic.php` au lieu de mettre le lien directement ?**
+   Pour compter le clic côté serveur avant de rediriger. La page vérifie que l'id est un entier, que la publicité est affichable
+   et que le lien est une vraie URL http/https : on ne peut pas s'en servir pour rediriger vers n'importe quel site ni vers `javascript:`.
+
+6. **Comment calcule-t-on le taux de clic sans diviser par zéro ?**
+   En SQL : `clics * 100 / NULLIF(vues, 0)`. Si `vues` vaut 0, `NULLIF` donne `NULL`, la division donne `NULL`
+   et `COALESCE(..., 0)` affiche 0 %.
+
+7. **Comment la barre de progression d'une campagne est-elle calculée ?**
+   La requête fait un `LEFT JOIN` entre `campagne` et `don`, et additionne seulement les dons financiers validés de la campagne.
+   `progression()` divise par l'objectif et multiplie par 100 (plafonné à 100). Un don en attente ou physique ne compte pas.
+
+8. **Comment empêche-t-on un 2e don de sang trop tôt ?**
+   `prochainDonSang()` prend la date du dernier don de sang validé ou reçu et ajoute 3 mois. En PHP, `faire-don.php` refuse une
+   date de disponibilité plus tôt ; en JavaScript, le champ porte `data-apres` et `validation.js` bloque l'envoi avec le même message.
+   Le PHP reste la vraie protection.
+
+9. **Qui peut voir un reçu, et pourquoi tester l'id ne suffit pas ?**
+   Seulement le donateur ou un admin. Un utilisateur peut changer `?id=` dans l'URL ; la page compare donc
+   `utilisateur_id` du don à `$_SESSION['user']['id']` (ou vérifie `estAdmin()`) et renvoie 403 sinon.
+
+10. **Pourquoi protéger l'export CSV, et comment ?**
+    L'export est réservé à l'admin (`exigerAdmin()`), et les filtres passent par une liste blanche. Un message de don comme
+    `=HYPERLINK(...)` serait exécuté comme une formule par Excel : `protegerCsv()` ajoute une apostrophe devant les cellules
+    qui commencent par `=`, `+`, `-` ou `@`, et Excel les affiche comme du texte.
