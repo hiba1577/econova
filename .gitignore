@@ -1,0 +1,6 @@
+# Identifiants SMTP réels : jamais sur Git (voir config-mail.exemple.php)
+config-mail.php
+
+# Photos de profil envoyées par les utilisateurs
+uploads/profils/*
+!uploads/profils/.htaccess

@@ -122,3 +122,13 @@ $connecte = estConnecte();
       </div>
       <?php unset($_SESSION['erreur']); ?>
     <?php endif; ?>
+    <?php if (!empty($_SESSION['lien_demo'])): ?>
+      <div class="container mt-4">
+        <div class="alert alert-warning alerte-demo" role="alert">
+          <strong><i class="bi bi-cone-striped" aria-hidden="true"></i> Mode démo</strong> : l'envoi d'e-mails n'est pas configuré (voir <code>config-mail.exemple.php</code>).
+          Voici le lien qui aurait été envoyé par e-mail (« <?= htmlspecialchars($_SESSION['lien_demo']['texte']) ?> ») :<br>
+          <a href="<?= htmlspecialchars($_SESSION['lien_demo']['lien']) ?>" class="lien-demo"><?= htmlspecialchars($_SESSION['lien_demo']['lien']) ?></a>
+        </div>
+      </div>
+      <?php unset($_SESSION['lien_demo']); ?>
+    <?php endif; ?>
