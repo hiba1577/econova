@@ -1257,4 +1257,135 @@ html.contraste-fort .liste-notifications .notification.non-lue {
 html.contraste-fort .pastille-notifications {
   background: #ffd60a;
   color: #000;
+.saisie-mot-de-passe {
+  position: relative;
+}
+
+.saisie-mot-de-passe .form-control {
+  padding-right: 48px;
+}
+
+.bouton-oeil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: calc(1.5em + 0.75rem + 2px);
+  width: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 1.1rem;
+  opacity: 0.6;
+}
+
+.bouton-oeil[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.force-mot-de-passe {
+  margin-top: 6px;
+}
+
+.barre-force {
+  height: 8px;
+  border-radius: 4px;
+  background: #e9ecef;
+  overflow: hidden;
+}
+
+.barre-force span {
+  display: block;
+  height: 100%;
+  width: 0;
+  transition: width 0.2s;
+}
+
+.barre-force .faible {
+  background: #c0392b;
+}
+
+.barre-force .moyen {
+  background: #e67e22;
+}
+
+.barre-force .fort {
+  background: #7cb342;
+}
+
+.barre-force .tres-fort {
+  background: #1e7e34;
+}
+
+.texte-force {
+  font-size: 0.85rem;
+  margin: 4px 0 2px;
+  font-weight: 600;
+}
+
+.regles-mdp {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.regles-mdp li.ok {
+  color: #1e7e34;
+  font-weight: 600;
+}
+
+.saisie-mot-de-passe .form-control.is-invalid,
+.saisie-mot-de-passe .form-control.is-valid {
+  padding-right: 78px;
+  background-position: right 48px center;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.avatar-initiales {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.avatar-mini {
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+}
+
+.avatar-petit {
+  width: 40px;
+  height: 40px;
+  font-size: 0.95rem;
+}
+
+.avatar-grand {
+  width: 120px;
+  height: 120px;
+  font-size: 2.4rem;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.lien-profil-entete {
+  text-decoration: none;
+}
+
+.onglets-profil .nav-link {
+  color: var(--vivora-principal);
+  font-weight: 500;
+}
+
+.onglets-profil .nav-link.active {
+  color: var(--vivora-fonce);
+  font-weight: 600;
 }

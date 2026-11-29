@@ -92,6 +92,8 @@
   <script src="assets/js/validation.js"></script>
   <script src="assets/js/lecture-vocale.js"></script>
   <script src="assets/js/carrousel.js"></script>
+  <script src="assets/js/mot-de-passe.js"></script>
+  <script src="assets/js/photo.js"></script>
 
 </body>
 

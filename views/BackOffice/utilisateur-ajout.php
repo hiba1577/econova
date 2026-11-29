@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
+require_once __DIR__ . '/../../controllers/JournalController.php';
 
 exigerAdmin();
 
@@ -24,12 +25,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             password_hash($_POST['mot_de_passe'], PASSWORD_DEFAULT),
             trim($_POST['telephone']),
             $_POST['role'],
-            $_POST['statut']
+            $_POST['statut'],
+            null,
+            1
         );
         $id = $utilisateurController->Create($utilisateur);
         if ($id) {
             $profilController->Create($profilController->depuisFormulaire($_POST, $id));
             $_SESSION['message'] = 'L\'utilisateur a été ajouté avec son profil d\'accessibilité.';
+            $journalController = new JournalController();
+            $journalController->ajouter('ajout', $id, 'Compte créé : ' . $journalController->decrire($_POST) . ', rôle ' . $_POST['role']);
             header('Location: utilisateur-detail.php?id=' . $id);
             exit;
         }
@@ -71,7 +76,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col-md-6 mb-3">
                       <label for="mot_de_passe" class="form-label">Mot de passe</label>
-                      <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse">
+                      <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-force="1" autocomplete="new-password">
                       <div class="form-text">8 caractères minimum, une majuscule et un chiffre.</div>
                       <div class="erreur-champ"><?= htmlspecialchars($erreurs['mot_de_passe'] ?? '') ?></div>
                     </div>

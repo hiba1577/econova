@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
+require_once __DIR__ . '/../../controllers/JournalController.php';
 
 exigerAdmin();
 
@@ -53,6 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         $utilisateurController->Update($modifie, $id);
         $profilController->enregistrer($profilController->depuisFormulaire($donnees, $id));
+        $journalController = new JournalController();
+        $journalController->ajouter('modification', $id, 'Compte modifié : ' . $journalController->decrire($donnees) . ($changerMdp ? ', mot de passe changé' : ''));
         if ($moiMeme) {
             $_SESSION['user']['nom'] = $modifie->getNom();
             $_SESSION['user']['prenom'] = $modifie->getPrenom();
@@ -100,7 +103,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col-md-6 mb-3">
                       <label for="mot_de_passe" class="form-label">Nouveau mot de passe</label>
-                      <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-optionnel="1">
+                      <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-force="1" data-optionnel="1">
                       <div class="form-text">Laisser vide pour ne pas le changer.</div>
                       <div class="erreur-champ"><?= htmlspecialchars($erreurs['mot_de_passe'] ?? '') ?></div>
                     </div>

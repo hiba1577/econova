@@ -34,8 +34,24 @@ $top = array_slice(array_filter($donController->donsParPartenaire(), function ($
 }), 0, 5);
 $campagnes = $campagneController->readCampagne();
 $publicitesTaux = $publiciteController->readPublicite('', '', 'taux');
+$inscriptions = $utilisateurController->inscriptionsParMois(6);
+$repartition = $utilisateurController->repartitionComptes();
 
 $graphiques = [
+    'inscriptions' => [
+        'titre' => 'Inscriptions par mois',
+        'libelles' => array_column($inscriptions, 'libelle'),
+        'valeurs' => array_column($inscriptions, 'total'),
+        'unite' => 'inscription(s)', 'decimales' => 0, 'horizontal' => false, 'max' => null,
+        'colonne' => 'col-lg-8', 'colonneLibelle' => 'Mois', 'colonneValeur' => 'Inscriptions'
+    ],
+    'repartition' => [
+        'titre' => 'Répartition des comptes',
+        'libelles' => ['Actifs (e-mail vérifié)', 'Bloqués', 'Non vérifiés'],
+        'valeurs' => [$repartition['actifs'], $repartition['bloques'], $repartition['non_verifies']],
+        'unite' => 'compte(s)', 'decimales' => 0, 'horizontal' => true, 'max' => null,
+        'colonne' => 'col-lg-4', 'colonneLibelle' => 'Comptes', 'colonneValeur' => 'Nombre'
+    ],
     'mois' => [
         'titre' => 'Dons financiers validés par mois',
         'libelles' => array_column($mois, 'libelle'),
@@ -114,7 +130,7 @@ include __DIR__ . '/includes/header.php';
         <?php endif; ?>
 
         <div class="row">
-          <div class="col-lg-4 col-md-6">
+          <div class="col-lg-3 col-md-6">
             <div class="small-box text-bg-vivora">
               <div class="inner">
                 <h3><?= (int) $nbUtilisateurs ?></h3>
@@ -124,7 +140,7 @@ include __DIR__ . '/includes/header.php';
               <a href="utilisateurs-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir la liste <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6">
+          <div class="col-lg-3 col-md-6">
             <div class="small-box text-bg-danger">
               <div class="inner">
                 <h3><?= (int) $nbBloques ?></h3>
@@ -134,7 +150,7 @@ include __DIR__ . '/includes/header.php';
               <a href="utilisateurs-liste.php?statut=bloque" class="small-box-footer link-light link-underline-opacity-0">Voir les comptes <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6">
+          <div class="col-lg-3 col-md-6">
             <div class="small-box text-bg-info">
               <div class="inner">
                 <h3><?= (int) $nbPartenaires ?></h3>
@@ -144,7 +160,7 @@ include __DIR__ . '/includes/header.php';
               <a href="partenaires-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les partenaires <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6">
+          <div class="col-lg-3 col-md-6">
             <div class="small-box text-bg-primary">
               <div class="inner">
                 <h3><?= (int) $nbPublicites ?></h3>
@@ -154,7 +170,7 @@ include __DIR__ . '/includes/header.php';
               <a href="publicites-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les publicités <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6">
+          <div class="col-lg-3 col-md-6">
             <div class="small-box text-bg-success">
               <div class="inner">
                 <h3><?= htmlspecialchars(number_format($totalDons, 2, ',', ' ')) ?> <sup class="fs-5">DT</sup></h3>
@@ -164,7 +180,7 @@ include __DIR__ . '/includes/header.php';
               <a href="dons-par-partenaire.php" class="small-box-footer link-light link-underline-opacity-0">Dons par partenaire <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6">
+          <div class="col-lg-3 col-md-6">
             <div class="small-box text-bg-warning">
               <div class="inner">
                 <h3><?= (int) $nbEnAttente ?></h3>
@@ -174,7 +190,7 @@ include __DIR__ . '/includes/header.php';
               <a href="dons-liste.php?statut=en_attente" class="small-box-footer link-dark link-underline-opacity-0">Traiter les dons <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6">
+          <div class="col-lg-3 col-md-6">
             <div class="small-box text-bg-vivora-corail">
               <div class="inner">
                 <h3><?= (int) $nbPhysiques ?></h3>
@@ -182,6 +198,16 @@ include __DIR__ . '/includes/header.php';
               </div>
               <i class="small-box-icon bi bi-box2-heart" aria-hidden="true"></i>
               <a href="dons-liste.php?type=physique" class="small-box-footer link-light link-underline-opacity-0">Voir les dons physiques <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="small-box text-bg-warning">
+              <div class="inner">
+                <h3><?= (int) $repartition['non_verifies'] ?></h3>
+                <p>E-mails non vérifiés</p>
+              </div>
+              <i class="small-box-icon bi bi-envelope-exclamation" aria-hidden="true"></i>
+              <a href="utilisateurs-liste.php?statut=non_verifie" class="small-box-footer link-dark link-underline-opacity-0">Voir les comptes <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
         </div>

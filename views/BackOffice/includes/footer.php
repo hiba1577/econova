@@ -11,5 +11,6 @@
 <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="assets/js/adminlte.min.js"></script>
 <script src="assets/js/validation.js"></script>
+<script src="assets/js/mot-de-passe.js"></script>
 </body>
 </html>

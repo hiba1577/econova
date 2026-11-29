@@ -45,8 +45,8 @@ class UtilisateurController
     // Le mot de passe arrive déjà haché par la vue
     public function Create(Utilisateur $utilisateur)
     {
-        $sql = 'INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, telephone, role, statut)
-                VALUES (:nom, :prenom, :email, :mot_de_passe, :telephone, :role, :statut)';
+        $sql = 'INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, telephone, role, statut, email_verifie)
+                VALUES (:nom, :prenom, :email, :mot_de_passe, :telephone, :role, :statut, :email_verifie)';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -57,7 +57,8 @@ class UtilisateurController
                 'mot_de_passe' => $utilisateur->getMotDePasse(),
                 'telephone' => $utilisateur->getTelephone(),
                 'role' => $utilisateur->getRole(),
-                'statut' => $utilisateur->getStatut()
+                'statut' => $utilisateur->getStatut(),
+                'email_verifie' => $utilisateur->getEmailVerifie()
             ]);
             return $db->lastInsertId();
         } catch (Exception $e) {
@@ -119,6 +120,73 @@ class UtilisateurController
                 'id' => $id,
                 'mot_de_passe' => password_hash($motDePasse, PASSWORD_DEFAULT)
             ]);
+            return true;
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+    }
+
+    const DOSSIER_PHOTOS = __DIR__ . '/../uploads/profils/';
+
+    // Contrôle complet d'une photo envoyée : erreur d'envoi, taille, type réel (finfo), vraie image
+    public function uploadPhoto($fichier)
+    {
+        if (!isset($fichier['error']) || is_array($fichier['error']) || $fichier['error'] === UPLOAD_ERR_NO_FILE) {
+            return ['nom' => null, 'erreur' => 'Veuillez choisir une image.'];
+        }
+        if ($fichier['error'] === UPLOAD_ERR_INI_SIZE || $fichier['error'] === UPLOAD_ERR_FORM_SIZE || $fichier['size'] > 2 * 1024 * 1024) {
+            return ['nom' => null, 'erreur' => 'L\'image ne doit pas dépasser 2 Mo.'];
+        }
+        if ($fichier['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($fichier['tmp_name'])) {
+            return ['nom' => null, 'erreur' => 'Erreur lors de l\'envoi du fichier.'];
+        }
+        $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $extension = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($fichier['tmp_name']);
+        if (!isset($types[$mime]) || !in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) || getimagesize($fichier['tmp_name']) === false) {
+            return ['nom' => null, 'erreur' => 'Seules les images jpg, png ou webp sont acceptées.'];
+        }
+        // Nom généré : on ne garde jamais le nom choisi par l'utilisateur
+        $nom = 'profil_' . bin2hex(random_bytes(8)) . '.' . $types[$mime];
+        if (!move_uploaded_file($fichier['tmp_name'], self::DOSSIER_PHOTOS . $nom)) {
+            return ['nom' => null, 'erreur' => 'Impossible d\'enregistrer l\'image.'];
+        }
+        return ['nom' => $nom, 'erreur' => null];
+    }
+
+    // Enregistre la nouvelle photo (ou null pour la retirer) et supprime l'ancien fichier
+    public function changerPhoto($id, $nouvelle)
+    {
+        $utilisateur = $this->getUtilisateurById($id);
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('UPDATE utilisateur SET photo = :photo WHERE id = :id');
+            $query->execute(['id' => $id, 'photo' => $nouvelle]);
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+        $ancienne = $utilisateur ? $utilisateur['photo'] : null;
+        if ($ancienne && basename($ancienne) === $ancienne && is_file(self::DOSSIER_PHOTOS . $ancienne)) {
+            unlink(self::DOSSIER_PHOTOS . $ancienne);
+        }
+        return true;
+    }
+
+    // Après un lien « mot de passe oublié » : nouveau mot de passe, et l'adresse est prouvée
+    public function reinitialiserMotDePasse($id, $motDePasse)
+    {
+        $this->marquerEmailVerifie($id);
+        return $this->changerMotDePasse($id, $motDePasse);
+    }
+
+    public function marquerEmailVerifie($id)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('UPDATE utilisateur SET email_verifie = 1 WHERE id = :id');
+            $query->execute(['id' => $id]);
             return true;
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
@@ -192,20 +260,10 @@ class UtilisateurController
         }
     }
 
-    public function rechercherUtilisateurs($recherche, $role, $statut, $tri)
+    // Le WHERE commun à la recherche et au comptage
+    private function filtresRecherche($recherche, $role, $statut)
     {
-        $tris = [
-            'recent' => 'u.date_inscription DESC',
-            'ancien' => 'u.date_inscription ASC',
-            'nom' => 'u.nom ASC, u.prenom ASC',
-            'email' => 'u.email ASC'
-        ];
-        $ordre = isset($tris[$tri]) ? $tris[$tri] : $tris['recent'];
-
-        $sql = 'SELECT u.*, p.besoin_visuel, p.besoin_moteur, p.besoin_auditif, p.taille_texte
-                FROM utilisateur u
-                LEFT JOIN profil_accessibilite p ON p.user_id = u.id
-                WHERE 1 = 1';
+        $sql = ' WHERE 1 = 1';
         $params = [];
         if ($recherche !== '') {
             $sql .= ' AND (u.nom LIKE :r1 OR u.prenom LIKE :r2 OR u.email LIKE :r3)';
@@ -217,16 +275,46 @@ class UtilisateurController
             $sql .= ' AND u.role = :role';
             $params['role'] = $role;
         }
-        if ($statut !== '') {
+        if ($statut === 'non_verifie') {
+            $sql .= ' AND u.email_verifie = 0';
+        } elseif ($statut !== '') {
             $sql .= ' AND u.statut = :statut';
             $params['statut'] = $statut;
         }
-        $sql .= ' ORDER BY ' . $ordre;
+        return [$sql, $params];
+    }
+
+    // $page = 0 : tous les résultats ; sinon $parPage résultats de la page demandée
+    public function rechercherUtilisateurs($recherche, $role, $statut, $tri, $page = 0, $parPage = 10)
+    {
+        $tris = [
+            'recent' => 'u.date_inscription DESC',
+            'ancien' => 'u.date_inscription ASC',
+            'nom' => 'u.nom ASC, u.prenom ASC',
+            'email' => 'u.email ASC'
+        ];
+        $ordre = isset($tris[$tri]) ? $tris[$tri] : $tris['recent'];
+        [$where, $params] = $this->filtresRecherche($recherche, $role, $statut);
+
+        $sql = 'SELECT u.*, p.besoin_visuel, p.besoin_moteur, p.besoin_auditif, p.taille_texte,
+                (SELECT MAX(h.date_connexion) FROM historique_connexion h WHERE h.utilisateur_id = u.id) AS derniere_connexion
+                FROM utilisateur u
+                LEFT JOIN profil_accessibilite p ON p.user_id = u.id' . $where . ' ORDER BY ' . $ordre . ', u.id DESC';
+        if ($page > 0) {
+            $sql .= ' LIMIT :limite OFFSET :decalage';
+        }
 
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
-            $query->execute($params);
+            foreach ($params as $cle => $valeur) {
+                $query->bindValue($cle, $valeur);
+            }
+            if ($page > 0) {
+                $query->bindValue('limite', (int) $parPage, PDO::PARAM_INT);
+                $query->bindValue('decalage', ((int) $page - 1) * (int) $parPage, PDO::PARAM_INT);
+            }
+            $query->execute();
             return $query->fetchAll();
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
@@ -271,6 +359,20 @@ class UtilisateurController
         }
     }
 
+    public function compterRecherche($recherche, $role, $statut)
+    {
+        [$where, $params] = $this->filtresRecherche($recherche, $role, $statut);
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT COUNT(*) FROM utilisateur u' . $where);
+            $query->execute($params);
+            return (int) $query->fetchColumn();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return 0;
+        }
+    }
+
     public function compterUtilisateurs()
     {
         $db = config::getConnexion();
@@ -280,6 +382,81 @@ class UtilisateurController
             echo 'Error ' . $e->getMessage();
             return 0;
         }
+    }
+
+    // Inscriptions de chacun des $nombre derniers mois (un mois sans inscription vaut 0)
+    public function inscriptionsParMois($nombre)
+    {
+        $noms = ['', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+        $mois = [];
+        for ($i = $nombre - 1; $i >= 0; $i--) {
+            $date = new DateTime('first day of this month');
+            $date->modify('-' . $i . ' month');
+            $mois[$date->format('Y-m')] = ['libelle' => $noms[(int) $date->format('n')] . ' ' . $date->format('Y'), 'total' => 0];
+        }
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT DATE_FORMAT(date_inscription, \'%Y-%m\') AS mois, COUNT(*) AS total
+                                   FROM utilisateur WHERE date_inscription >= :debut GROUP BY mois');
+            $query->execute(['debut' => array_key_first($mois) . '-01']);
+            foreach ($query->fetchAll() as $ligne) {
+                if (isset($mois[$ligne['mois']])) {
+                    $mois[$ligne['mois']]['total'] = (int) $ligne['total'];
+                }
+            }
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+        }
+        return array_values($mois);
+    }
+
+    // Trois groupes sans recouvrement : actifs vérifiés, bloqués, actifs non vérifiés
+    public function repartitionComptes()
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT
+                SUM(statut = :actif1 AND email_verifie = 1) AS actifs,
+                SUM(statut = :bloque) AS bloques,
+                SUM(statut = :actif2 AND email_verifie = 0) AS non_verifies
+                FROM utilisateur');
+            $query->execute(['actif1' => 'actif', 'bloque' => 'bloque', 'actif2' => 'actif']);
+            $r = $query->fetch();
+            return ['actifs' => (int) $r['actifs'], 'bloques' => (int) $r['bloques'], 'non_verifies' => (int) $r['non_verifies']];
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return ['actifs' => 0, 'bloques' => 0, 'non_verifies' => 0];
+        }
+    }
+
+    const ENTETE_CSV =['ID', 'Nom', 'Prénom', 'E-mail', 'Téléphone', 'Rôle', 'Statut', 'E-mail vérifié', 'Inscription', 'Dernière connexion'];
+
+    // Une ligne du fichier CSV (jamais le mot de passe, même haché)
+    public function ligneCsv($u)
+    {
+        $ligne = [
+            $u['id'],
+            $u['nom'],
+            $u['prenom'],
+            $u['email'],
+            $u['telephone'],
+            $u['role'] === 'admin' ? 'Administrateur' : 'Utilisateur',
+            $u['statut'] === 'actif' ? 'Actif' : 'Bloqué',
+            $u['email_verifie'] ? 'Oui' : 'Non',
+            date('d/m/Y H:i', strtotime($u['date_inscription'])),
+            $u['derniere_connexion'] ? date('d/m/Y H:i', strtotime($u['derniere_connexion'])) : 'Jamais'
+        ];
+        return array_map([$this, 'protegerCsv'], $ligne);
+    }
+
+    // Empêche l'injection de formules dans Excel : une cellule qui commence par = + - @ devient du texte
+    public function protegerCsv($valeur)
+    {
+        $valeur = (string) $valeur;
+        if ($valeur !== '' && in_array($valeur[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $valeur;
+        }
+        return $valeur;
     }
 
     public function compterBloques()

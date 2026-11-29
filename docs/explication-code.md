@@ -270,3 +270,139 @@ Les vues ne font jamais de SQL.
     L'export est réservé à l'admin (`exigerAdmin()`), et les filtres passent par une liste blanche. Un message de don comme
     `=HYPERLINK(...)` serait exécuté comme une formule par Excel : `protegerCsv()` ajoute une apostrophe devant les cellules
     qui commencent par `=`, `+`, `-` ou `@`, et Excel les affiche comme du texte.
+# Explication du code - Sécurité du compte et gestion admin (fonctionnalités avancées)
+
+Même principe que le reste du module : les contrôleurs font les requêtes préparées, les vues affichent.
+Les tables techniques (jetons, tentatives, historique) n'ont pas de modèle : seul le contrôleur s'en sert.
+Le journal d'audit a un modèle `JournalAdmin` car on y crée des entrées depuis plusieurs pages.
+
+## 10. Jetons envoyés par e-mail (mot de passe oublié, vérification)
+
+- **Fichiers** : `controllers/JetonController.php`, `controllers/EmailController.php`, `FrontOffice/mot-de-passe-oublie.php`,
+  `reinitialiser-mdp.php`, `verifier-email.php`, `renvoyer-verification.php`, `includes/verification-email.php`.
+- `JetonController::creer($table, $id, $minutes)` fabrique `bin2hex(random_bytes(32))` (64 caractères imprévisibles),
+  enregistre seulement `hash('sha256', $jeton)` avec la date d'expiration, et renvoie le jeton en clair pour le lien.
+  Les anciens jetons de l'utilisateur passent à `utilise = 1` : un seul lien valable à la fois.
+- `trouverValide($table, $jeton)` refuse tout ce qui n'a pas la forme de 64 caractères hexadécimaux, puis cherche
+  le hash avec `utilise = 0 AND expire_le > NOW()`.
+- `mot-de-passe-oublie.php` affiche toujours le même message : un pirate ne peut pas savoir si une adresse a un compte.
+- `reinitialiser-mdp.php` garde le jeton dans un champ caché, vérifie le jeton CSRF, applique `validerMotDePasse()`,
+  enregistre `password_hash`, marque le jeton utilisé et supprime les jetons « se souvenir de moi ».
+- `EmailController` envoie avec PHPMailer en SMTP. Sans `config-mail.php`, il range le lien dans
+  `$_SESSION['lien_demo']` et `header.php` l'affiche dans l'alerte « Mode démo ».
+  Les liens sont construits avec `url_site` de la configuration, pas avec l'en-tête `Host`.
+
+## 11. Vérification de l'e-mail
+
+- Colonne `email_verifie` (0 à l'inscription, 1 pour les comptes de test et ceux créés par l'admin).
+- `inscription.php` appelle `envoyerLienVerification()` (jeton de 24 h). `verifier-email.php` met `email_verifie = 1`.
+- `connexion.php` : après le bon mot de passe, si l'adresse n'est pas vérifiée, refus + formulaire « Renvoyer le lien »
+  (POST + jeton vers `renvoyer-verification.php`, qui répond toujours la même phrase).
+
+## 12. Protection contre la force brute
+
+- `controllers/ConnexionController.php` et la table `tentative_connexion` (une ligne par essai, réussi ou non).
+- `nombreEchecs($email, $ip)` compte les échecs des 15 dernières minutes depuis la dernière réussite,
+  pour l'e-mail et pour l'IP, et garde le plus grand.
+- `minutesBlocage()` : à 5 échecs, la connexion est bloquée jusqu'à ce que le 5e échec le plus récent ait 15 minutes.
+  Pendant le blocage, `connexion.php` ne vérifie même pas le mot de passe.
+- Captcha : à partir de 3 échecs, `nouveauCaptcha()` garde deux nombres dans `$_SESSION['captcha']`.
+  `verifierCaptcha()` compare la réponse puis supprime le captcha : une réponse ne sert qu'une fois.
+  Un mauvais captcha compte comme un échec.
+
+## 13. « Se souvenir de moi »
+
+- Table `jeton_connexion` : `selecteur` (pour retrouver la ligne), `validateur_hash` (hash du secret), `expire_le`.
+- À la connexion avec la case cochée, `creerJetonSouvenir()` envoie le cookie `vivora_souvenir = sélecteur:validateur`
+  (HttpOnly, SameSite=Lax, 30 jours).
+- `session.php` : s'il n'y a pas d'utilisateur en session mais un cookie, `connecterParCookie()` cherche le sélecteur,
+  compare le hash du validateur avec `hash_equals`, vérifie que le compte est actif et vérifié, supprime l'ancien jeton
+  et en crée un nouveau (rotation), puis `ouvrirSession()` fait `session_regenerate_id(true)`.
+- `deconnexion.php` appelle `oublierCetAppareil()`. Changer ou réinitialiser son mot de passe appelle
+  `supprimerJetonsUtilisateur()`. « Déconnecter mes autres appareils » supprime tous les jetons sauf celui de l'appareil actuel.
+
+## 14. Historique des connexions
+
+- `ouvrirSession()` appelle `enregistrerConnexion()` : date, `$_SERVER['REMOTE_ADDR']` et `navigateurSimplifie()`,
+  qui cherche des mots dans le User-Agent (`Edg/` avant `Chrome/`, car le User-Agent d'Edge contient aussi « Chrome »).
+- `readHistorique($id, 10)` alimente l'onglet « Sécurité du compte » de Mon profil et la fiche admin.
+
+## 15. Force du mot de passe
+
+- `assets/js/mot-de-passe.js` agit sur tous les `input[type=password]` (bouton 👁) et sur ceux qui ont `data-force`
+  (barre et règles). Un point par critère (8 caractères, 12 caractères, majuscules et minuscules, chiffre, symbole) ;
+  tant qu'une règle obligatoire manque, le niveau reste « Faible ». Le texte du niveau est dans une zone `aria-live`.
+
+## 16. Photo de profil
+
+- `UtilisateurController::uploadPhoto()` : erreur d'envoi, taille (2 Mo), type réel lu dans le fichier avec `finfo`
+  (le nom ne compte pas), `getimagesize()` (une vraie image), extension autorisée, nom généré `profil_xxxx.jpg`,
+  `move_uploaded_file`. `changerPhoto()` met à jour la base et supprime l'ancien fichier.
+- `uploads/profils/.htaccess` refuse d'exécuter un script, même s'il arrivait à passer.
+- `views/avatar.php` : `afficherAvatar()` affiche la photo, ou un rond coloré avec les initiales.
+- `assets/js/photo.js` : aperçu avec `URL.createObjectURL` avant l'envoi ; `validation.js` vérifie extension et taille.
+
+## 17. Gestion admin avancée
+
+- `includes/filtres-utilisateurs.php` lit les filtres (liste blanche) et calcule la pagination ; il sert à la liste,
+  à la recherche AJAX et à l'export, qui donnent donc toujours les mêmes résultats.
+- `rechercherUtilisateurs(..., $page, $parPage)` ajoute `LIMIT :limite OFFSET :decalage` (entiers liés avec `PDO::PARAM_INT`) ;
+  `compterRecherche()` donne le total pour le nombre de pages.
+- Recherche en direct : `recherche-utilisateurs.js` attend 300 ms après la dernière touche, puis `fetch('utilisateurs-recherche.php?...')`.
+  La page PHP (admin seulement) produit les lignes avec le même fichier `lignes-utilisateurs.php` (donc `htmlspecialchars`)
+  et renvoie du JSON. Le script remplace le `<tbody>` et la pagination, et met à jour l'adresse avec `history.replaceState`.
+- Actions groupées : les cases sont liées au formulaire `actions-groupees` par l'attribut `form` (on ne peut pas mettre
+  un formulaire dans un autre). `utilisateurs-groupe.php` vérifie le jeton, l'action et chaque compte (jamais le sien,
+  jamais le dernier admin) et écrit une ligne de journal par compte.
+- Export CSV : `utilisateurs-export.php` envoie `text/csv` en pièce jointe, le BOM UTF-8, puis `fputcsv(..., ';')`.
+  `protegerCsv()` ajoute une apostrophe devant `=`, `+`, `-` et `@`.
+- Journal d'audit : `JournalController::ajouter()` après chaque action réussie ; `journal.php` filtre par action et par période.
+- Tableau de bord : `inscriptionsParMois(6)` (les mois sans inscription valent 0) et `repartitionComptes()`,
+  dessinés par `graphiques.js` (le même fichier que pour les graphiques des dons).
+
+## 18. Questions de tuteur (sécurité du compte et gestion admin)
+
+1. **Pourquoi enregistrer le hash du jeton et pas le jeton lui-même ?**
+   Si la base fuit, le pirate ne voit que des hash SHA-256 : il ne peut pas reconstruire un lien valable. Le jeton en clair
+   n'existe que dans l'e-mail. Comme il fait 64 caractères aléatoires, on ne peut pas non plus le deviner.
+
+2. **Pourquoi « mot de passe oublié » affiche-t-il toujours le même message ?**
+   Sinon, un pirate pourrait tester des adresses et savoir lesquelles ont un compte (énumération des comptes),
+   puis s'attaquer à ces comptes.
+
+3. **Comment le lien de réinitialisation devient-il inutilisable ?**
+   De trois façons : il expire (`expire_le` à 1 heure), il est marqué `utilise = 1` après usage, et une nouvelle demande
+   annule les anciens liens. `trouverValide()` vérifie les trois conditions dans la même requête.
+
+4. **Comment fonctionne la protection contre la force brute ?**
+   Chaque essai est enregistré avec l'e-mail et l'IP. Après 5 échecs en 15 minutes pour l'un ou l'autre, `connexion.php`
+   refuse sans vérifier le mot de passe et affiche le temps restant. Dès 3 échecs, un captcha (addition en session) est demandé.
+   Compter par e-mail protège un compte ; compter par IP freine quelqu'un qui essaie beaucoup de comptes.
+
+5. **Pourquoi le captcha est-il supprimé de la session après une vérification ?**
+   Pour qu'une réponse ne serve qu'une fois. Sinon, un robot pourrait résoudre l'addition une fois et rejouer la même
+   réponse pour tous ses essais.
+
+6. **Qu'est-ce que la méthode sélecteur:validateur du « se souvenir de moi » ?**
+   Le cookie contient deux parties. Le sélecteur sert à retrouver la ligne en base. Le validateur est le secret : en base,
+   il n'y a que son hash, comparé avec `hash_equals` (temps constant). Un vol de la base ne permet donc pas de fabriquer un cookie.
+   On remplace le jeton à chaque utilisation, et un compte bloqué ou un cookie faux est refusé.
+
+7. **Pourquoi `session_regenerate_id(true)` lors de la reconnexion automatique ?**
+   Comme à la connexion normale : l'utilisateur change de niveau de droits, donc il reçoit un nouvel identifiant de session.
+   Un identifiant connu d'un pirate avant (fixation de session) ne sert plus à rien.
+
+8. **Comment la recherche en direct fonctionne-t-elle, et pourquoi n'y a-t-il pas de risque XSS ?**
+   À chaque saisie, le JavaScript fait un `fetch` vers `utilisateurs-recherche.php`, qui vérifie `exigerAdmin()`, exécute une requête
+   préparée et renvoie du JSON. Les lignes du tableau dans ce JSON sont fabriquées par le même fichier PHP que la page,
+   avec `htmlspecialchars` : un nom comme `<img onerror=...>` arrive sous forme de texte `&lt;img ...&gt;`.
+
+9. **Comment un fichier PHP renommé en .png est-il refusé ?**
+   On ne se fie pas au nom. `finfo` lit le début du fichier et voit `text/x-php`, pas `image/png` ; `getimagesize` échoue aussi.
+   Le fichier n'est jamais enregistré. Même un fichier qui passerait ne serait pas exécuté : le nom est généré avec une extension
+   d'image, et le `.htaccess` du dossier refuse les scripts.
+
+10. **À quoi sert le journal d'audit, et pourquoi stocker une description en texte ?**
+    Il garde la trace de qui a fait quoi et quand (ajout, blocage, suppression, rôle, export) : utile en cas d'erreur ou d'abus d'un admin.
+    La description (nom et e-mail) est copiée en texte, car après une suppression le compte n'existe plus en base : le journal
+    doit rester lisible. `admin_id` passe à `NULL` si l'admin lui-même est supprimé (`ON DELETE SET NULL`).

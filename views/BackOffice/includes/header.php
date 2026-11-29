@@ -1,7 +1,8 @@
 <?php
+require_once __DIR__ . '/../../avatar.php';
 $titre = $titre ?? 'Back office';
 $menu = $menu ?? '';
-$groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout', 'par-besoin'], true);
+$groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout', 'par-besoin', 'journal'], true);
 $groupePartenariats = in_array($menu, ['partenaires', 'partenaire-ajout', 'publicites', 'publicite-ajout'], true);
 $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire', 'campagnes', 'campagne-ajout'], true);
 ?>
@@ -32,12 +33,12 @@ $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire', 'cam
       <ul class="navbar-nav ms-auto">
         <li class="nav-item dropdown user-menu">
           <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-            <img src="assets/img/avatar.png" class="user-image rounded-circle shadow" alt="Avatar">
+            <?= afficherAvatar($_SESSION['user']['prenom'], $_SESSION['user']['nom'], $_SESSION['user']['photo'] ?? null, 'mini') ?>
             <span class="d-none d-md-inline"><?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></span>
           </a>
           <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
             <li class="user-header text-bg-vivora">
-              <img src="assets/img/avatar.png" class="rounded-circle shadow" alt="Avatar">
+              <?= afficherAvatar($_SESSION['user']['prenom'], $_SESSION['user']['nom'], $_SESSION['user']['photo'] ?? null, 'grand') ?>
               <p>
                 <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?>
                 <small><?= htmlspecialchars($_SESSION['user']['email']) ?></small>
@@ -86,6 +87,9 @@ $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire', 'cam
               </li>
               <li class="nav-item">
                 <a href="utilisateurs-par-besoin.php" class="nav-link <?= $menu === 'par-besoin' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Utilisateurs par besoin</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="journal.php" class="nav-link <?= $menu === 'journal' ? 'active' : '' ?>"><i class="nav-icon bi bi-journal-text" aria-hidden="true"></i><p>Journal d'audit</p></a>
               </li>
             </ul>
           </li>

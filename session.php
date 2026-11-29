@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/controllers/ConnexionController.php';
+require_once __DIR__ . '/controllers/ProfilAccessibiliteController.php';
 
 // Démarrer une session sécurisée (cookie inaccessible au JavaScript)
 if (session_status() === PHP_SESSION_NONE) {
@@ -20,6 +22,34 @@ if (isset($_SESSION['derniere_activite']) && time() - $_SESSION['derniere_activi
     $_SESSION['erreur'] = 'Votre session a expiré après 30 minutes. Veuillez vous reconnecter.';
 }
 $_SESSION['derniere_activite'] = time();
+
+// « Se souvenir de moi » : pas de session mais un cookie valable -> reconnexion automatique
+if (!isset($_SESSION['user']) && isset($_COOKIE[ConnexionController::COOKIE])) {
+    $connexionSouvenir = new ConnexionController();
+    $utilisateurSouvenir = $connexionSouvenir->connecterParCookie();
+    if ($utilisateurSouvenir) {
+        ouvrirSession($utilisateurSouvenir);
+        unset($_SESSION['erreur']);
+    }
+}
+
+// Connexion réussie : nouvel identifiant de session (contre la fixation de session) et infos du compte
+function ouvrirSession($utilisateur)
+{
+    session_regenerate_id(true);
+    $_SESSION['user'] = [
+        'id' => $utilisateur['id'],
+        'nom' => $utilisateur['nom'],
+        'prenom' => $utilisateur['prenom'],
+        'email' => $utilisateur['email'],
+        'role' => $utilisateur['role'],
+        'photo' => $utilisateur['photo'] ?? null
+    ];
+    $connexionController = new ConnexionController();
+    $connexionController->enregistrerConnexion($utilisateur['id'], $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '');
+    $profilController = new ProfilAccessibiliteController();
+    majAccessibilite($profilController->getProfilByUserId($utilisateur['id']));
+}
 
 // Préférences d'affichage gardées en session (profil d'accessibilité)
 function majAccessibilite($profil)

@@ -20,10 +20,14 @@ Le projet est écrit en PHP 8 avec PDO et MySQL, en architecture MVC, sans frame
 | Page | Rôle |
 |------|------|
 | `index.php` | Accueil : bandeau rouge des besoins urgents, carrousel des publicités actives triées par niveau de sponsor, section « Nos sponsors », lecture vocale |
-| `inscription.php` | Création du compte et du profil d'accessibilité (le rôle est toujours `utilisateur`) |
-| `connexion.php` | Connexion. Un compte bloqué est refusé. L'admin est redirigé vers le Back office |
-| `deconnexion.php` | Déconnexion (avec jeton) |
-| `mon-profil.php` | Modifier ses informations, changer son mot de passe (l'ancien est exigé), modifier son profil d'accessibilité, supprimer son compte, voir ses badges de donateur |
+| `inscription.php` | Création du compte et du profil d'accessibilité (le rôle est toujours `utilisateur`), indicateur de force du mot de passe, puis envoi du lien d'activation |
+| `verifier-email.php` | Lien d'activation reçu par e-mail (valable 24 h, une seule fois) |
+| `renvoyer-verification.php` | Bouton « Renvoyer le lien » (POST + jeton) |
+| `connexion.php` | Connexion : compte bloqué ou e-mail non vérifié refusé, protection contre la force brute (captcha après 3 échecs, blocage après 5), case « Se souvenir de moi ». L'admin est redirigé vers le Back office |
+| `mot-de-passe-oublie.php` | Demande d'un lien de réinitialisation (message toujours identique) |
+| `reinitialiser-mdp.php` | Nouveau mot de passe avec le lien reçu (valable 1 h, une seule fois) |
+| `deconnexion.php` | Déconnexion (avec jeton) : supprime aussi le jeton « se souvenir de moi » de l'appareil |
+| `mon-profil.php` | Onglet « Mon compte » : badges de donateur, photo de profil, informations, mot de passe, profil d'accessibilité, suppression du compte. Onglet « Sécurité du compte » : 10 dernières connexions et « Déconnecter mes autres appareils » |
 | `partenaires.php` | Partenaires actifs (sponsors Or en premier), filtre par type, filtre « accessibles en fauteuil », score d'accessibilité en étoiles, partenaires adaptés aux besoins de l'utilisateur mis en avant |
 | `partenaire-detail.php` | Fiche d'un partenaire : score et critères d'accessibilité, badge sponsor, ses publicités, lecture vocale et bouton « Faire un don » |
 | `campagnes.php` | Campagnes de dons en cours : barre de progression, jours restants, bouton « Contribuer » |
@@ -41,20 +45,55 @@ Les préférences d'accessibilité s'appliquent à tout le site grâce à des cl
 
 | Groupe | Pages |
 |--------|-------|
-| Tableau de bord | `dashboard.php` : utilisateurs, comptes bloqués, partenaires, publicités actives, total des dons validés, dons en attente, derniers dons, alerte des publicités qui expirent dans moins de 7 jours, 5 graphiques Chart.js |
-| Utilisateurs | `utilisateurs-liste.php` (jointure avec le profil, recherche, filtre par rôle et statut, tri), `utilisateur-ajout.php`, `utilisateur-modifier.php`, `utilisateur-detail.php`, `utilisateur-supprimer.php`, `utilisateur-statut.php` (bloquer / réactiver), `utilisateur-role.php` (rendre admin / retirer le rôle), `utilisateurs-par-besoin.php` (INNER JOIN) |
+| Tableau de bord | `dashboard.php` : utilisateurs, comptes bloqués et non vérifiés, partenaires, publicités actives, total des dons validés, dons en attente, derniers dons, alerte des publicités qui expirent dans moins de 7 jours, 7 graphiques Chart.js (inscriptions par mois, répartition des comptes et 5 graphiques des dons) |
+| Utilisateurs | `utilisateurs-liste.php` (jointure avec le profil, recherche en direct AJAX, filtres par rôle, statut et e-mail non vérifié, tri, pagination de 10, actions groupées, export CSV), `utilisateurs-recherche.php` (JSON), `utilisateurs-groupe.php`, `utilisateurs-export.php`, `utilisateur-ajout.php`, `utilisateur-modifier.php`, `utilisateur-detail.php` (photo, profil, historique de connexion, dons), `utilisateur-supprimer.php`, `utilisateur-statut.php`, `utilisateur-role.php`, `utilisateurs-par-besoin.php` (INNER JOIN), `journal.php` (journal d'audit) |
 | Partenariats | `partenaires-liste.php`, `partenaire-ajout.php`, `partenaire-modifier.php`, `partenaire-detail.php` (avec ses publicités et ses dons), `partenaire-supprimer.php`, `publicites-liste.php`, `publicite-ajout.php`, `publicite-modifier.php`, `publicite-supprimer.php`, `publicite-statut.php` (activer / désactiver). Partenaire : niveau de sponsor et 5 critères d'accessibilité. Publicités : vues, clics, taux de clic, tri par performance, badge « Expirée » |
 | Dons | `dons-liste.php` (filtre par type, catégorie, statut, partenaire et campagne, bouton « Exporter en CSV »), `dons-export.php`, `don-detail.php` (lien vers le reçu), `don-statut.php` (valider, refuser, marquer comme reçu + notification au donateur), `don-supprimer.php`, `dons-par-partenaire.php` (total par partenaire) |
 | Campagnes | `campagnes-liste.php` (progression, jours restants, urgence), `campagne-ajout.php`, `campagne-modifier.php`, `campagne-supprimer.php` |
 
+Chaque action d'un admin sur un compte (ajout, modification, suppression, blocage, déblocage, rôle, export) est inscrite dans le journal d'audit.
+
 Upload d'images (publicités et logos) dans `uploads/` : jpg, png ou webp uniquement
 (extension et type MIME réel vérifiés), 2 Mo maximum, nom de fichier généré au hasard.
+
+## Sécurité du compte (fonctionnalités avancées)
+
+| Fonctionnalité | Fonctionnement |
+|----------------|----------------|
+| Mot de passe oublié | Table `reinitialisation_mdp`. Le jeton est créé avec `bin2hex(random_bytes(32))` ; la base ne garde que `hash('sha256', $jeton)`. Valable 1 heure, une seule fois ; une nouvelle demande annule l'ancienne. Le message est toujours le même, que l'adresse ait un compte ou non. Le changement supprime aussi les jetons « se souvenir de moi ». |
+| Vérification de l'e-mail | Colonne `email_verifie` et table `verification_email` (même système, 24 h). Tant que l'adresse n'est pas vérifiée, la connexion est refusée avec un bouton « Renvoyer le lien ». Les comptes de test et ceux créés par l'admin sont déjà vérifiés. |
+| Force brute | Table `tentative_connexion`. Après 5 échecs en 15 minutes pour un même e-mail **ou** une même IP, la connexion est bloquée 15 minutes (« Trop de tentatives, réessayez dans X minutes »). Dès 3 échecs, une addition aléatoire (gardée en session, utilisable une seule fois) est demandée et vérifiée en PHP. |
+| Se souvenir de moi | Table `jeton_connexion`, méthode sélecteur:validateur (seul le hash du validateur est en base). Cookie `HttpOnly`, `SameSite=Lax`, 30 jours. Si la session a expiré, `session.php` reconnecte l'utilisateur avec `session_regenerate_id` et remplace le jeton. La déconnexion supprime le jeton et le cookie ; changer son mot de passe supprime tous ses jetons. |
+| Historique des connexions | Table `historique_connexion` : date, IP et navigateur simplifié (« Edge sur Windows », « Chrome sur Android »...). Visible dans Mon profil (10 dernières) et sur le détail admin. |
+| Force du mot de passe | `assets/js/mot-de-passe.js` : barre de rouge à vert (faible, moyen, fort, très fort), règles cochées au fur et à mesure, bouton 👁 pour afficher ou masquer. |
+| Photo de profil | Colonne `photo`, dossier `uploads/profils/` (un `.htaccess` y interdit l'exécution de scripts). PHP : type réel avec `finfo` (jpg, png, webp), `getimagesize`, 2 Mo max, nom généré, ancienne photo supprimée. JS : extension, taille et aperçu. Sans photo : avatar avec les initiales. |
+| Gestion admin | Recherche en direct (fetch + JSON), pagination de 10, actions groupées (jamais son propre compte ni le dernier admin), export CSV, journal d'audit `journal_admin`. |
+
+## Envoi des e-mails (PHPMailer) et mode démo
+
+- PHPMailer 7.2.0 est copié dans `lib/PHPMailer` (Composer n'était pas disponible) et utilisé par `controllers/EmailController.php`.
+- Les réglages SMTP sont dans `config-mail.php`, qui est dans `.gitignore` : les identifiants ne vont jamais sur GitHub.
+  `config-mail.exemple.php` sert de modèle.
+- **Mode démo** : tant que `config-mail.php` n'existe pas (ou que `'actif'` vaut `false`), aucun e-mail n'est envoyé
+  et le lien (activation ou réinitialisation) s'affiche dans une alerte jaune « Mode démo ». Pratique pour tester et pour la démonstration.
+  En mode démo, l'alerte n'apparaît que si le compte existe : à ne pas utiliser en production.
+- Les liens des e-mails utilisent `url_site` de la configuration, jamais l'en-tête `Host` de la requête (sinon un attaquant
+  pourrait faire envoyer un lien vers son propre site).
+
+### Configurer Gmail pour envoyer de vrais e-mails
+
+1. Sur le compte Google qui enverra les e-mails, activer la **validation en deux étapes**.
+2. Ouvrir https://myaccount.google.com/apppasswords, créer un mot de passe d'application (nom : « Vivora ») et copier les 16 lettres.
+3. Copier `config-mail.exemple.php` en `config-mail.php` et remplir : `'actif' => true`, `'utilisateur'` et `'expediteur'` = l'adresse Gmail,
+   `'mot_de_passe'` = le mot de passe d'application (sans espaces). Garder `smtp.gmail.com`, le port `587` et `'tls'`.
+4. Vérifier que l'extension `openssl` est activée dans `C:\xampp\php\php.ini` (c'est le cas par défaut dans XAMPP).
+5. Tester « Mot de passe oublié » avec un compte dont l'adresse est réelle.
 
 ## Entités et relations
 
 | Table | Champs |
 |-------|--------|
-| `utilisateur` | id, nom, prenom, email (UNIQUE), mot_de_passe, telephone, role (utilisateur, admin), statut (actif, bloque), date_inscription |
+| `utilisateur` | id, nom, prenom, email (UNIQUE), mot_de_passe, telephone, role (utilisateur, admin), statut (actif, bloque), date_inscription, email_verifie, photo |
 | `profil_accessibilite` | id, user_id (UNIQUE, FK), besoin_visuel, besoin_moteur, besoin_auditif, taille_texte (normal, grand, tres-grand), contraste_fort, lecture_facile, police_dyslexie, surligner_liens, grand_curseur |
 | `partenaire` | id, nom, type (association, clinique, pharmacie, sponsor), email, telephone, adresse, description, logo, statut (actif, inactif), date_debut, rampe_acces, ascenseur, parking_handicap, toilettes_adaptees, langue_des_signes, niveau_sponsor (aucun, bronze, argent, or) |
 | `publicite` | id, partenaire_id (FK), titre, description, image, lien, date_debut, date_fin, statut (active, inactive), vues, clics |
@@ -62,6 +101,11 @@ Upload d'images (publicités et logos) dans `uploads/` : jpg, png ou webp unique
 | `don` | id, utilisateur_id (FK), partenaire_id (FK), campagne_id (FK, NULL si pas de campagne), type_don (financier, physique), montant (NULL pour un don physique), date_don, moyen_paiement (carte, virement, especes, NULL pour un don physique), message, statut (en_attente, valide, refuse, recu) |
 | `don_physique` | id, don_id (UNIQUE, FK), categorie (sang, equipement, medicament, service, autre), puis les champs de chaque catégorie (voir « Dons physiques ») |
 | `notification` | id, utilisateur_id (FK), message, lu, date_creation |
+| `reinitialisation_mdp`, `verification_email` | id, utilisateur_id (FK), token_hash (SHA-256), expire_le, utilise |
+| `tentative_connexion` | id, email, ip, date_tentative, reussie |
+| `jeton_connexion` | id, utilisateur_id (FK), selecteur, validateur_hash, expire_le |
+| `historique_connexion` | id, utilisateur_id (FK), date_connexion, ip, navigateur |
+| `journal_admin` | id, admin_id (FK, NULL si l'admin est supprimé), action, cible_id, details, date_action |
 
 - Utilisateur **1 - 1** ProfilAccessibilite (`ON DELETE CASCADE`)
 - Don **1 - 0..1** DonPhysique, composition (`ON DELETE CASCADE`)
@@ -71,6 +115,8 @@ Upload d'images (publicités et logos) dans `uploads/` : jpg, png ou webp unique
 - Campagne **0..1 - n** Don (`ON DELETE SET NULL` : supprimer une campagne garde ses dons)
 - Utilisateur **1 - n** Don (`ON DELETE SET NULL` : le don reste dans l'historique du partenaire si le compte est supprimé)
 - Utilisateur **1 - n** Notification (`ON DELETE CASCADE`)
+- Utilisateur **1 - n** jetons (réinitialisation, vérification, « se souvenir de moi ») et historique de connexion (`ON DELETE CASCADE`)
+- Utilisateur (admin) **1 - n** JournalAdmin (`ON DELETE SET NULL` : le journal reste lisible)
 
 Les diagrammes sont dans `docs/` :
 
@@ -175,6 +221,27 @@ Sans Internet, le site fonctionne, les graphiques sont remplacés par un message
 - Données des graphiques passées au JavaScript avec `json_encode` et les options `JSON_HEX_*` (pas d'injection de HTML).
 - Export CSV : les cellules qui commencent par `=`, `+`, `-` ou `@` sont précédées d'une apostrophe (injection de formules dans Excel).
 - Bibliothèques externes chargées avec `integrity` (SRI) et `crossorigin`.
+- Jetons des e-mails et validateur « se souvenir de moi » : seulement leur hash SHA-256 en base, comparaison avec `hash_equals`.
+- Pages avec un jeton dans l'adresse : en-tête `Referrer-Policy: no-referrer`.
+- Recherche AJAX réservée à l'admin ; le HTML renvoyé passe par `htmlspecialchars` comme la page.
+- Export CSV sans mots de passe ; les cellules qui commencent par `=`, `+`, `-` ou `@` sont neutralisées.
+
+### Fonctions de `session.php`
+
+| Fonction | Rôle |
+|----------|------|
+| `estConnecte()` | `true` si un utilisateur est connecté |
+| `estAdmin()` | `true` si l'utilisateur connecté est admin |
+| `exigerConnexion()` | Redirige vers la connexion si personne n'est connecté, ou si le compte a été bloqué ou supprimé |
+| `exigerAdmin()` | Exige le rôle admin, sinon erreur 403 (`views/erreur-403.php`) |
+| `creerJeton()`, `verifierJeton($jeton)` | Créer et vérifier le jeton CSRF (avec `hash_equals`) |
+| `champJeton()` | Affiche le champ caché du jeton dans un formulaire |
+| `verifierFormulaire()` | Refuse la requête (403) si ce n'est pas un POST avec un jeton valide |
+| `fermerSession()` | Vide et détruit la session |
+| `majAccessibilite($profil)`, `classesAccessibilite()` | Garder les préférences d'affichage en session et donner les classes à poser sur `<html>` |
+| `ouvrirSession($utilisateur)` | Après une connexion réussie (formulaire ou cookie) : `session_regenerate_id`, remplit `$_SESSION['user']` et enregistre la connexion dans l'historique |
+
+L'utilisateur connecté est dans `$_SESSION['user']` : `id`, `nom`, `prenom`, `email`, `role`, `photo`.
 
 ## Validation des saisies
 
@@ -200,17 +267,22 @@ Sans Internet, le site fonctionne, les graphiques sont remplacés par un message
 | Don rattaché à une campagne | campagne en cours, du même partenaire que le don |
 | Don de sang | date de disponibilité au moins 3 mois après le dernier don de sang validé |
 | Préférences de la barre | taille normal / grand / tres-grand, options 0 ou 1 |
+| Rôle, statut | valeurs autorisées seulement |
+| Captcha | nombre entier, égal à l'addition affichée |
+| Photo de profil | jpg, png ou webp (type réel vérifié), 2 Mo maximum |
+| Actions groupées | action en liste blanche, au moins une case cochée |
+| Journal (filtre) | dates valides, date de fin après la date de début |
 
 ## Installation avec XAMPP
 
 1. Copier le dossier `vivora` dans `C:\xampp\htdocs\`.
 2. Démarrer **Apache** et **MySQL** dans le panneau XAMPP.
 3. Ouvrir http://localhost/phpmyadmin, onglet **Importer**, choisir `database/vivora_db.sql` puis **Exécuter**.
-   Le script crée la base `vivora_db`, les 8 tables et les données de test
-   (dates calculées à partir du jour de l'import : dons répartis sur les 6 derniers mois, campagnes et publicités en cours).
+   Le script crée la base `vivora_db`, les 14 tables et les données de test (dates calculées à partir du jour de l'import :
+   inscriptions et dons répartis sur les 6 derniers mois, campagnes et publicités en cours, historique et journal).
    En ligne de commande : `mysql -u root --default-character-set=utf8mb4 < database/vivora_db.sql`
    (sans `--default-character-set`, les accents sont abîmés sous Windows).
-4. Ouvrir http://localhost/vivora/
+4. Ouvrir http://localhost/vivora/ (sans configuration des e-mails, le site est en mode démo).
 
 La connexion à la base est dans `config.php` (hôte `localhost`, base `vivora_db`, utilisateur `root`, sans mot de passe).
 
@@ -218,11 +290,15 @@ La connexion à la base est dans `config.php` (hôte `localhost`, base `vivora_d
 
 | Rôle | E-mail | Mot de passe | Remarque |
 |------|--------|--------------|----------|
-| Admin | admin@vivora.tn | Admin123! | accès au Back office (graphiques, campagnes, export CSV) |
-| Utilisateur | sami.benali@vivora.tn | Vivora123 | texte grand et contraste fort ; badge Argent (90 % vers Or) ; don de sang récent, donc **bloqué** pendant 3 mois ; 1 notification non lue |
+| Admin | admin@vivora.tn | Admin123! | accès au Back office (graphiques, campagnes, journal, exports CSV) |
+| Utilisateur | sami.benali@vivora.tn | Vivora123 | texte grand et contraste fort ; badge Argent (90 % vers Or) ; don de sang récent, donc **bloqué** pendant 3 mois ; 1 notification non lue ; historique de connexion rempli |
 | Utilisateur | amira.trabelsi@vivora.tn | Vivora123 | besoin moteur (partenaires adaptés : rampe + ascenseur) ; badges Or et Bénévole |
 | Utilisateur | youssef.gharbi@vivora.tn | Vivora123 | **compte bloqué** |
 | Utilisateur | nour.mansouri@vivora.tn | Vivora123 | besoin auditif (partenaire adapté : langue des signes), texte très grand et lecture facile ; peut redonner son sang |
+| Utilisateur | karim.jaziri@exemple.tn | Vivora123 | **e-mail non vérifié** (connexion refusée, « Renvoyer le lien ») |
+
+Ces comptes sont vérifiés, sauf Karim Jaziri et Fares Belhaj. La base contient aussi 11 autres comptes
+`...@exemple.tn` (mot de passe `Vivora123`) inscrits sur les 6 derniers mois, pour la pagination et le graphique.
 
 ## Adresses
 
@@ -230,12 +306,55 @@ La connexion à la base est dans `config.php` (hôte `localhost`, base `vivora_d
 - Connexion : http://localhost/vivora/views/FrontOffice/connexion.php
 - Back office : http://localhost/vivora/views/BackOffice/dashboard.php
 
+## Tests réalisés
+
+Tests faits sur http://localhost/vivora/ (49 vérifications, toutes réussies) :
+
+- inscription valide, mot de passe haché `$2y$...` vérifié dans phpMyAdmin, mot de passe `abc` et e-mail déjà pris refusés ;
+- connexion utilisateur, admin, compte bloqué, mauvais mot de passe ;
+- CRUD admin : ajout, modification avec et sans mot de passe, suppression ;
+- bloquer, débloquer, changer le rôle, y compris pendant que le compte est connecté ;
+- règles : l'admin ne peut pas se bloquer, se supprimer ni retirer son rôle ;
+- recherche, filtre et tri ;
+- routes protégées sans connexion, et Back office refusé (403) à un utilisateur simple ;
+- CSRF : POST sans jeton, avec un faux jeton ou en GET refusé (403) ;
+- injection SQL (`' OR '1'='1` dans la connexion, la recherche, le tri et l'`id`) sans effet ;
+- XSS (`<script>` dans le nom et la recherche) refusé ou affiché échappé ;
+- expiration de la session après 30 minutes ;
+- aucune erreur PHP dans `C:\xampp\apache\logs\error.log` ni dans les pages.
+
+Fonctionnalités avancées (requêtes `curl` et tests dans Edge sans interface, piloté par script) :
+
+- mot de passe oublié de bout en bout, message identique pour une adresse inconnue, lien réutilisé ou expiré refusé ;
+- vérification de l'e-mail : connexion refusée avant, « Renvoyer le lien », lien expiré (24 h) ;
+- force brute : captcha au 3e échec, blocage au 5e (par e-mail et par IP), décompte des minutes, déblocage après 15 minutes ;
+- « se souvenir de moi » après une vraie expiration de session (fichier de session vieilli), cookie falsifié, compte bloqué,
+  déconnexion, changement de mot de passe ;
+- historique des connexions et « Déconnecter mes autres appareils » ;
+- photo : `.php`, faux PNG, double extension, plus de 2 Mo refusés ; jpg, png et webp acceptés ; `.php` jamais exécuté dans `uploads/profils/` ;
+- recherche AJAX, pagination, actions groupées (son compte ignoré même avec une requête forgée), export CSV, journal et ses filtres ;
+- CSRF (sans jeton ou faux jeton : 403) et XSS (`<script>` et `<img onerror>` échappés, y compris dans le JSON).
+
+## Organisation Git
+
+| Branche | Contenu |
+|---------|---------|
+| `main` | initialisation du dépôt |
+| `module-utilisateur` | ce module (partie commune) |
+| `module-hiba-accessibilite-dons` | module de Hiba, construit sur `module-utilisateur` |
+| `module1-hiba` | ancienne version du module de Hiba |
+
+- Un commit par partie (base et session, CRUD, connexion et rôles, validation, liste…).
+- `module-utilisateur` est fusionné dans `module-hiba-accessibilite-dons` avec `git merge` (sans `--force`).
+- Le tag `sauvegarde-module1-complet` garde une sauvegarde de l'ancien module.
+
 ## Structure des dossiers
 
 ```
 vivora/
 ├── config.php                  classe config, getConnexion()
-├── session.php                 sessions, CSRF, rôles, en-têtes de sécurité
+├── config-mail.exemple.php     modèle des réglages SMTP (copier en config-mail.php, ignoré par Git)
+├── session.php                 sessions, CSRF, rôles, « se souvenir de moi », en-têtes de sécurité
 ├── index.php                   redirige vers le Front office
 ├── controllers/
 │   ├── UtilisateurController.php
@@ -245,7 +364,11 @@ vivora/
 │   ├── DonController.php
 │   ├── DonPhysiqueController.php
 │   ├── CampagneController.php
-│   └── NotificationController.php
+│   ├── NotificationController.php
+│   ├── ConnexionController.php     tentatives, « se souvenir de moi », historique
+│   ├── JetonController.php         jetons des e-mails (réinitialisation, vérification)
+│   ├── EmailController.php         envoi avec PHPMailer, mode démo
+│   └── JournalController.php       journal d'audit
 ├── models/
 │   ├── Utilisateur.php
 │   ├── ProfilAccessibilite.php
@@ -254,20 +377,24 @@ vivora/
 │   ├── Don.php
 │   ├── DonPhysique.php
 │   ├── Campagne.php
-│   └── Notification.php
+│   ├── Notification.php
+│   └── JournalAdmin.php
+├── lib/PHPMailer/              bibliothèque PHPMailer (src, licence, traduction française)
 ├── views/
 │   ├── erreur-403.php
+│   ├── avatar.php              photo de profil ou avatar avec les initiales
 │   ├── FrontOffice/
-│   │   ├── includes/           header.php, footer.php, lecture-vocale.php, badges.php, badge-sponsor.php
+│   │   ├── includes/           header.php, footer.php, lecture-vocale.php, badges.php, badge-sponsor.php, verification-email.php
 │   │   ├── assets/             template Medilab + css/vivora.css
-│   │   │   └── js/             validation.js, accessibilite.js, lecture-vocale.js, carrousel.js, recu.js
-│   │   └── index.php, campagnes.php, faire-don.php, recu-don.php, mes-notifications.php, pub-clic.php, ...
+│   │   │   └── js/             validation.js, accessibilite.js, lecture-vocale.js, carrousel.js, recu.js, mot-de-passe.js, photo.js
+│   │   └── index.php, campagnes.php, faire-don.php, recu-don.php, mes-notifications.php, mot-de-passe-oublie.php, ...
 │   └── BackOffice/
-│       ├── includes/           header.php, footer.php, partenaire-options.php, campagne-formulaire.php,
-│       │                       filtres-dons.php, carte-graphique.php
-│       ├── assets/             template AdminLTE + css/vivora-admin.css + js/validation.js, js/graphiques.js
-│       └── dashboard.php, campagnes-liste.php, dons-export.php, ...
-├── uploads/                    images des publicités et logos
+│       ├── includes/           header.php, footer.php, partenaire-options.php, campagne-formulaire.php, filtres-dons.php,
+│       │                       filtres-utilisateurs.php, lignes-utilisateurs.php, pagination-utilisateurs.php, carte-graphique.php
+│       ├── assets/             template AdminLTE + css/vivora-admin.css + js/validation.js, graphiques.js, mot-de-passe.js,
+│       │                       recherche-utilisateurs.js, actions-groupees.js
+│       └── dashboard.php, campagnes-liste.php, dons-export.php, journal.php, utilisateurs-*.php, ...
+├── uploads/                    images des publicités et logos ; profils/ : photos de profil (un .htaccess bloque les scripts)
 ├── database/vivora_db.sql      base de données et données de test
 └── docs/                       diagrammes PlantUML, explication-code.md
 ```
@@ -315,4 +442,25 @@ ont été réalisées avec **Claude** (Claude Code, modèle Claude Opus 5.5, Ant
   à l'impression en mode contraste fort).
 - **Ce qui reste à faire par Hiba** : tester elle-même chaque fonctionnalité dans son navigateur (en particulier la lecture
   vocale, qui dépend des voix installées), relire le code avec `docs/explication-code.md` et s'entraîner
-  avec les 10 questions de tuteur de la section 9 de `docs/explication-code.md`.
+  avec les questions de tuteur des sections 9 et 18 de `docs/explication-code.md`.
+
+### Module utilisateur : fonctionnalités avancées (sécurité du compte et gestion admin)
+
+Les fonctionnalités avancées (mot de passe oublié, vérification de l'e-mail, protection contre la force brute,
+« se souvenir de moi », historique des connexions, force du mot de passe, photo de profil, recherche AJAX, pagination,
+actions groupées, export CSV, journal d'audit, graphiques) ont aussi été réalisées avec **Claude** (Claude Code, Claude Opus 5.5).
+
+- **Hiba** a écrit le cahier des charges : la liste des fonctionnalités, les règles (jeton haché, 1 h et 24 h de validité,
+  5 échecs en 15 minutes, captcha à 3 échecs, cookie de 30 jours, 2 Mo pour la photo, 10 utilisateurs par page),
+  les contraintes de sécurité, le style MVC du cours et les règles Git.
+- **Claude** a écrit tout le code de ces fonctionnalités, les données de test, ce README et `docs/explication-code.md`.
+  PHPMailer n'a pas été écrit par Claude : c'est la bibliothèque officielle (version 7.2.0), copiée dans `lib/PHPMailer`.
+  Claude a écrit et lancé les tests (`curl` et un navigateur Edge sans interface piloté par script) et corrigé les bugs trouvés,
+  par exemple la recherche AJAX qui plantait parce que la fonction d'avatar n'était pas chargée, ou le bouton 👁 décalé
+  quand un message d'erreur s'affichait.
+- **Ce qui reste à faire par Hiba** : tester elle-même chaque fonctionnalité, configurer un vrai compte Gmail si elle veut
+  montrer l'envoi réel, relire le code avec `docs/explication-code.md` et s'entraîner avec les questions de tuteur.
+
+La fusion de `module-utilisateur` dans cette branche (conflits dans 19 fichiers) a été faite par Claude :
+chaque conflit a été résolu en gardant les deux côtés (par exemple `ouvrirSession()` applique aussi le profil d'accessibilité,
+et la base `vivora_db.sql` réunit les 14 tables), puis toutes les fonctionnalités ont été retestées.

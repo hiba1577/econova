@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../controllers/NotificationController.php';
+require_once __DIR__ . '/../../avatar.php';
 
 $titre = $titre ?? 'Vivora';
 $pageActive = $pageActive ?? '';
@@ -50,7 +51,7 @@ if ($connecte) {
         </div>
         <div class="social-links d-none d-md-flex align-items-center">
           <?php if ($connecte): ?>
-            <span class="text-white me-2"><i class="bi bi-person-circle" aria-hidden="true"></i> <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></span>
+            <a href="mon-profil.php" class="text-white me-2 lien-profil-entete"><?= afficherAvatar($_SESSION['user']['prenom'], $_SESSION['user']['nom'], $_SESSION['user']['photo'] ?? null, 'mini') ?> <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></a>
           <?php else: ?>
             <span class="text-white me-2"><i class="bi bi-universal-access" aria-hidden="true"></i> Santé et bien-être inclusif</span>
           <?php endif; ?>
@@ -142,4 +143,14 @@ if ($connecte) {
         </div>
       </div>
       <?php unset($_SESSION['erreur']); ?>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['lien_demo'])): ?>
+      <div class="container mt-4">
+        <div class="alert alert-warning alerte-demo" role="alert">
+          <strong><i class="bi bi-cone-striped" aria-hidden="true"></i> Mode démo</strong> : l'envoi d'e-mails n'est pas configuré (voir <code>config-mail.exemple.php</code>).
+          Voici le lien qui aurait été envoyé par e-mail (« <?= htmlspecialchars($_SESSION['lien_demo']['texte']) ?> ») :<br>
+          <a href="<?= htmlspecialchars($_SESSION['lien_demo']['lien']) ?>" class="lien-demo"><?= htmlspecialchars($_SESSION['lien_demo']['lien']) ?></a>
+        </div>
+      </div>
+      <?php unset($_SESSION['lien_demo']); ?>
     <?php endif; ?>
