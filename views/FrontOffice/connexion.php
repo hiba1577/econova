@@ -34,6 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($erreurs) && $captchaDemande && !$connexionController->verifierCaptcha($_POST['captcha'] ?? '')) {
             $erreurs['captcha'] = 'Le résultat du calcul est incorrect.';
             $connexionController->enregistrerTentative($email, $ip, false);
+            // Ce mauvais calcul était peut-être le 5e échec : annoncer le blocage tout de suite
+            $attente = $connexionController->minutesBlocage($email, $ip);
+            if ($attente > 0) {
+                $erreurs['general'] = 'Trop de tentatives, réessayez dans ' . $attente . ' minute' . ($attente > 1 ? 's' : '') . '.';
+            }
         }
     }
 
