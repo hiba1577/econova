@@ -63,11 +63,23 @@ CREATE TABLE historique_connexion (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, telephone, role, statut, date_inscription, email_verifie) VALUES
-(1, 'Vivora', 'Admin', 'admin@vivora.tn', '$2y$10$ZvGRbDH504zs4fj.mCfk7.lq4qpzmNbG5o5ZfciQRJf9R2qqmDfNe', '71000000', 'admin', 'actif', '2026-09-01 09:00:00', 1),
-(2, 'Ben Ali', 'Sami', 'sami.benali@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '22123456', 'utilisateur', 'actif', '2026-09-15 10:30:00', 1),
-(3, 'Trabelsi', 'Amira', 'amira.trabelsi@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '55234567', 'utilisateur', 'actif', '2026-10-02 14:00:00', 1),
-(4, 'Gharbi', 'Youssef', 'youssef.gharbi@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '98345678', 'utilisateur', 'bloque', '2026-10-10 16:45:00', 1),
-(5, 'Mansouri', 'Nour', 'nour.mansouri@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '29456789', 'utilisateur', 'actif', '2026-11-05 11:15:00', 1);
+(1, 'Vivora', 'Admin', 'admin@vivora.tn', '$2y$10$ZvGRbDH504zs4fj.mCfk7.lq4qpzmNbG5o5ZfciQRJf9R2qqmDfNe', '71000000', 'admin', 'actif', DATE_SUB(NOW(), INTERVAL 175 DAY), 1),
+(2, 'Ben Ali', 'Sami', 'sami.benali@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '22123456', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 160 DAY), 1),
+(3, 'Trabelsi', 'Amira', 'amira.trabelsi@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '55234567', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 130 DAY), 1),
+(4, 'Gharbi', 'Youssef', 'youssef.gharbi@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '98345678', 'utilisateur', 'bloque', DATE_SUB(NOW(), INTERVAL 120 DAY), 1),
+(5, 'Mansouri', 'Nour', 'nour.mansouri@vivora.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '29456789', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 95 DAY), 1),
+(6, 'Jaziri', 'Karim', 'karim.jaziri@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '20111222', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 2 DAY), 0),
+(7, 'Hammami', 'Leila', 'leila.hammami@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '23456123', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 150 DAY), 1),
+(8, 'Bouazizi', 'Mehdi', 'mehdi.bouazizi@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '50998877', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 110 DAY), 1),
+(9, 'Chaabane', 'Ines', 'ines.chaabane@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '97112233', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 85 DAY), 1),
+(10, 'Dridi', 'Walid', 'walid.dridi@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '21334455', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 70 DAY), 1),
+(11, 'Ferchichi', 'Salma', 'salma.ferchichi@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '52667788', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 60 DAY), 1),
+(12, 'Khelifi', 'Anis', 'anis.khelifi@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '98221100', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 45 DAY), 1),
+(13, 'Mejri', 'Rania', 'rania.mejri@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '24557799', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 30 DAY), 1),
+(14, 'Saidi', 'Omar', 'omar.saidi@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '55880011', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 20 DAY), 1),
+(15, 'Zouari', 'Yasmine', 'yasmine.zouari@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '29003344', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 12 DAY), 1),
+(16, 'Belhaj', 'Fares', 'fares.belhaj@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '93445566', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 6 DAY), 0),
+(17, 'Ayari', 'Hela', 'hela.ayari@exemple.tn', '$2y$10$9tyVviWMwH2oEoUia.BMCeMDIWbxf5C9Fl5ReP/GUlpSGnMihMrjK', '26778899', 'utilisateur', 'actif', DATE_SUB(NOW(), INTERVAL 1 DAY), 1);
 
 INSERT INTO historique_connexion (utilisateur_id, date_connexion, ip, navigateur) VALUES
 (1, DATE_SUB(NOW(), INTERVAL 20 DAY), '197.14.52.10', 'Chrome sur Windows'),

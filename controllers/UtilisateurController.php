@@ -260,19 +260,10 @@ class UtilisateurController
         }
     }
 
-    public function rechercherUtilisateurs($recherche, $role, $statut, $tri)
+    // Le WHERE commun à la recherche et au comptage
+    private function filtresRecherche($recherche, $role, $statut)
     {
-        $tris = [
-            'recent' => 'u.date_inscription DESC',
-            'ancien' => 'u.date_inscription ASC',
-            'nom' => 'u.nom ASC, u.prenom ASC',
-            'email' => 'u.email ASC'
-        ];
-        $ordre = isset($tris[$tri]) ? $tris[$tri] : $tris['recent'];
-
-        $sql = 'SELECT u.*
-                FROM utilisateur u
-                WHERE 1 = 1';
+        $sql = ' WHERE 1 = 1';
         $params = [];
         if ($recherche !== '') {
             $sql .= ' AND (u.nom LIKE :r1 OR u.prenom LIKE :r2 OR u.email LIKE :r3)';
@@ -284,20 +275,62 @@ class UtilisateurController
             $sql .= ' AND u.role = :role';
             $params['role'] = $role;
         }
-        if ($statut !== '') {
+        if ($statut === 'non_verifie') {
+            $sql .= ' AND u.email_verifie = 0';
+        } elseif ($statut !== '') {
             $sql .= ' AND u.statut = :statut';
             $params['statut'] = $statut;
         }
-        $sql .= ' ORDER BY ' . $ordre;
+        return [$sql, $params];
+    }
+
+    // $page = 0 : tous les résultats ; sinon $parPage résultats de la page demandée
+    public function rechercherUtilisateurs($recherche, $role, $statut, $tri, $page = 0, $parPage = 10)
+    {
+        $tris = [
+            'recent' => 'u.date_inscription DESC',
+            'ancien' => 'u.date_inscription ASC',
+            'nom' => 'u.nom ASC, u.prenom ASC',
+            'email' => 'u.email ASC'
+        ];
+        $ordre = isset($tris[$tri]) ? $tris[$tri] : $tris['recent'];
+        [$where, $params] = $this->filtresRecherche($recherche, $role, $statut);
+
+        $sql = 'SELECT u.*, (SELECT MAX(h.date_connexion) FROM historique_connexion h WHERE h.utilisateur_id = u.id) AS derniere_connexion
+                FROM utilisateur u' . $where . ' ORDER BY ' . $ordre . ', u.id DESC';
+        if ($page > 0) {
+            $sql .= ' LIMIT :limite OFFSET :decalage';
+        }
 
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
-            $query->execute($params);
+            foreach ($params as $cle => $valeur) {
+                $query->bindValue($cle, $valeur);
+            }
+            if ($page > 0) {
+                $query->bindValue('limite', (int) $parPage, PDO::PARAM_INT);
+                $query->bindValue('decalage', ((int) $page - 1) * (int) $parPage, PDO::PARAM_INT);
+            }
+            $query->execute();
             return $query->fetchAll();
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
             return [];
+        }
+    }
+
+    public function compterRecherche($recherche, $role, $statut)
+    {
+        [$where, $params] = $this->filtresRecherche($recherche, $role, $statut);
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT COUNT(*) FROM utilisateur u' . $where);
+            $query->execute($params);
+            return (int) $query->fetchColumn();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return 0;
         }
     }
 
