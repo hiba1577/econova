@@ -1,9 +1,14 @@
 <?php require_once __DIR__ . '/../../avatar.php'; ?>
     <?php if (empty($utilisateurs)): ?>
-      <tr><td colspan="8" class="text-center">Aucun utilisateur trouvé.</td></tr>
+      <tr><td colspan="9" class="text-center">Aucun utilisateur trouvé.</td></tr>
     <?php endif; ?>
     <?php foreach ($utilisateurs as $u): ?>
       <tr>
+        <td>
+          <?php if ((int) $u['id'] !== (int) $_SESSION['user']['id']): ?>
+            <input class="form-check-input case-utilisateur" type="checkbox" name="ids[]" value="<?= (int) $u['id'] ?>" form="actions-groupees" aria-label="Sélectionner <?= htmlspecialchars($u['prenom'] . ' ' . $u['nom']) ?>">
+          <?php endif; ?>
+        </td>
         <td><?= (int) $u['id'] ?></td>
         <td class="text-nowrap"><?= afficherAvatar($u['prenom'], $u['nom'], $u['photo'], 'petit') ?> <?= htmlspecialchars($u['nom'] . ' ' . $u['prenom']) ?></td>
         <td><?= htmlspecialchars($u['email']) ?></td>

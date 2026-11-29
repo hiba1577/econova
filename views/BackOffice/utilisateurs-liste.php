@@ -61,13 +61,31 @@ include __DIR__ . '/includes/header.php';
           <div class="card-header">
             <h3 class="card-title" id="nombre-utilisateurs" aria-live="polite"><?= $total ?> utilisateur(s)<?= $pages > 1 ? ' - page ' . $page . ' sur ' . $pages : '' ?></h3>
             <div class="card-tools">
-              <a href="utilisateur-ajout.php" class="btn btn-sm btn-vivora"><i class="bi bi-person-plus"></i> Ajouter</a>
+              <a href="utilisateur-ajout.php" class="btn btn-sm btn-vivora"><i class="bi bi-person-plus" aria-hidden="true"></i> Ajouter</a>
             </div>
           </div>
+          <form id="actions-groupees" method="post" action="utilisateurs-groupe.php" class="barre-actions-groupees d-flex flex-wrap align-items-start gap-2 px-3 py-2 border-bottom" novalidate>
+            <?= champJeton() ?>
+            <input type="hidden" name="retour" value="<?= htmlspecialchars(http_build_query(array_merge($filtres, $page > 1 ? ['page' => $page] : []))) ?>">
+            <div>
+              <label for="action-groupee" class="visually-hidden">Action sur la sélection</label>
+              <select id="action-groupee" name="action" class="form-select form-select-sm" data-regle="choix">
+                <option value="">-- Action sur la sélection --</option>
+                <option value="bloquer">Bloquer</option>
+                <option value="debloquer">Débloquer</option>
+                <option value="supprimer">Supprimer</option>
+              </select>
+              <div class="erreur-champ"></div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-dark"><i class="bi bi-check2-square" aria-hidden="true"></i> Appliquer</button>
+            <span class="small text-muted pt-1" id="nombre-selection" aria-live="polite">0 utilisateur sélectionné</span>
+            <div class="erreur-champ w-100" id="erreur-selection"></div>
+          </form>
           <div class="card-body p-0 table-responsive">
             <table class="table table-hover table-striped align-middle mb-0">
               <thead>
                 <tr>
+                  <th><input class="form-check-input" type="checkbox" id="tout-cocher" aria-label="Sélectionner tous les utilisateurs de la page"></th>
                   <th>#</th>
                   <th>Nom et prénom</th>
                   <th>E-mail</th>
@@ -89,5 +107,6 @@ include __DIR__ . '/includes/header.php';
         </div>
 
 <script src="assets/js/recherche-utilisateurs.js"></script>
+<script src="assets/js/actions-groupees.js"></script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
