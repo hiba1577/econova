@@ -36,6 +36,7 @@ include __DIR__ . '/includes/header.php';
               <?php endif; ?>
               <h2 class="h4"><?= htmlspecialchars($partenaire['nom']) ?></h2>
               <span class="badge badge-vivora mb-3"><?= htmlspecialchars(ucfirst($partenaire['type'])) ?></span>
+              <?php $niveau = $partenaire['niveau_sponsor']; include __DIR__ . '/includes/badge-sponsor.php'; ?>
               <ul class="list-unstyled text-start mt-3">
                 <li class="mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($partenaire['adresse']) ?></li>
                 <li class="mb-2"><i class="bi bi-envelope" aria-hidden="true"></i> <?= htmlspecialchars($partenaire['email']) ?></li>

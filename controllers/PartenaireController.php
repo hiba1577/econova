@@ -24,6 +24,27 @@ class PartenaireController
         'langue_des_signes' => 'Accueil en langue des signes'
     ];
 
+    const NIVEAUX = ['aucun' => 'Aucun', 'bronze' => 'Bronze', 'argent' => 'Argent', 'or' => 'Or'];
+
+    const ICONES_NIVEAUX = ['bronze' => '🥉', 'argent' => '🥈', 'or' => '🥇'];
+
+    // Les sponsors Or d'abord, puis Argent, puis Bronze
+    const ORDRE_SPONSOR = " ORDER BY FIELD(niveau_sponsor, 'or', 'argent', 'bronze', 'aucun')";
+
+    public function readSponsors()
+    {
+        $sql = 'SELECT * FROM partenaire WHERE statut = :statut AND niveau_sponsor <> :aucun' . self::ORDRE_SPONSOR . ', nom';
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['statut' => 'actif', 'aucun' => 'aucun']);
+            return $query->fetchAll();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return [];
+        }
+    }
+
     public function readPartenairesActifs($type = '', $fauteuil = false)
     {
         $sql = 'SELECT * FROM partenaire WHERE statut = :statut';
@@ -35,7 +56,7 @@ class PartenaireController
         if ($fauteuil) {
             $sql .= ' AND rampe_acces = 1 AND ascenseur = 1';
         }
-        $sql .= ' ORDER BY nom';
+        $sql .= self::ORDRE_SPONSOR . ', nom';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -63,9 +84,9 @@ class PartenaireController
     public function Create(Partenaire $partenaire)
     {
         $sql = 'INSERT INTO partenaire (nom, type, email, telephone, adresse, description, logo, statut, date_debut,
-                rampe_acces, ascenseur, parking_handicap, toilettes_adaptees, langue_des_signes)
+                rampe_acces, ascenseur, parking_handicap, toilettes_adaptees, langue_des_signes, niveau_sponsor)
                 VALUES (:nom, :type, :email, :telephone, :adresse, :description, :logo, :statut, :date_debut,
-                :rampe_acces, :ascenseur, :parking_handicap, :toilettes_adaptees, :langue_des_signes)';
+                :rampe_acces, :ascenseur, :parking_handicap, :toilettes_adaptees, :langue_des_signes, :niveau_sponsor)';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -83,7 +104,7 @@ class PartenaireController
                 adresse = :adresse, description = :description, logo = :logo, statut = :statut,
                 date_debut = :date_debut, rampe_acces = :rampe_acces, ascenseur = :ascenseur,
                 parking_handicap = :parking_handicap, toilettes_adaptees = :toilettes_adaptees,
-                langue_des_signes = :langue_des_signes WHERE id = :id';
+                langue_des_signes = :langue_des_signes, niveau_sponsor = :niveau_sponsor WHERE id = :id';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -111,7 +132,8 @@ class PartenaireController
             'ascenseur' => $partenaire->getAscenseur(),
             'parking_handicap' => $partenaire->getParkingHandicap(),
             'toilettes_adaptees' => $partenaire->getToilettesAdaptees(),
-            'langue_des_signes' => $partenaire->getLangueDesSignes()
+            'langue_des_signes' => $partenaire->getLangueDesSignes(),
+            'niveau_sponsor' => $partenaire->getNiveauSponsor()
         ];
     }
 
@@ -137,6 +159,7 @@ class PartenaireController
         $partenaire->setParkingHandicap(isset($donnees['parking_handicap']) ? 1 : 0);
         $partenaire->setToilettesAdaptees(isset($donnees['toilettes_adaptees']) ? 1 : 0);
         $partenaire->setLangueDesSignes(isset($donnees['langue_des_signes']) ? 1 : 0);
+        $partenaire->setNiveauSponsor($donnees['niveau_sponsor']);
     }
 
     public function Delete($id)
@@ -227,6 +250,9 @@ class PartenaireController
         $date = DateTime::createFromFormat('Y-m-d', $donnees['date_debut'] ?? '');
         if (!$date || $date->format('Y-m-d') !== $donnees['date_debut']) {
             $erreurs['date_debut'] = 'Date de début invalide.';
+        }
+        if (!isset(self::NIVEAUX[$donnees['niveau_sponsor'] ?? ''])) {
+            $erreurs['niveau_sponsor'] = 'Veuillez choisir un niveau de sponsor valide.';
         }
         return $erreurs;
     }

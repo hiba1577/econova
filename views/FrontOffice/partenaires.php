@@ -74,7 +74,7 @@ include __DIR__ . '/includes/header.php';
           <?php endif; ?>
           <?php foreach ($partenaires as $p): ?>
             <div class="col-lg-4 col-md-6">
-              <div class="carte-partenaire h-100 <?= in_array($p['id'], $adaptes) ? 'adapte' : '' ?>">
+              <div class="carte-partenaire h-100 <?= in_array($p['id'], $adaptes) ? 'adapte' : '' ?> <?= $p['niveau_sponsor'] === 'or' ? 'sponsor-or-carte' : '' ?>">
                 <?php if (in_array($p['id'], $adaptes)): ?>
                   <span class="badge badge-adapte mb-2"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Adapté à vos besoins</span>
                 <?php endif; ?>
@@ -87,6 +87,7 @@ include __DIR__ . '/includes/header.php';
                   <div>
                     <h3 class="h5 mb-1"><?= htmlspecialchars($p['nom']) ?></h3>
                     <span class="badge badge-vivora"><?= htmlspecialchars(ucfirst($p['type'])) ?></span>
+                    <?php $niveau = $p['niveau_sponsor']; include __DIR__ . '/includes/badge-sponsor.php'; ?>
                   </div>
                 </div>
                 <?php $score = $partenaireController->scoreAccessibilite($p); ?>

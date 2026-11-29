@@ -105,7 +105,7 @@ include __DIR__ . '/includes/header.php';
                   <input type="date" id="date_debut" name="date_debut" class="form-control" data-regle="date" value="<?= htmlspecialchars($valeurs['date_debut'] ?? '') ?>">
                   <div class="erreur-champ"><?= htmlspecialchars($erreurs['date_debut'] ?? '') ?></div>
                 </div>
-                <?php include __DIR__ . '/includes/criteres-accessibilite.php'; ?>
+                <?php include __DIR__ . '/includes/partenaire-options.php'; ?>
               </div>
             </div>
             <div class="card-footer d-flex gap-2">

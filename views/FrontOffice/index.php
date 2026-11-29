@@ -1,9 +1,12 @@
 <?php
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PubliciteController.php';
+require_once __DIR__ . '/../../controllers/PartenaireController.php';
 
 $publiciteController = new PubliciteController();
+$partenaireController = new PartenaireController();
 $publicites = $publiciteController->readPublicitesActives();
+$sponsors = $partenaireController->readSponsors();
 
 $titre = 'Accueil';
 $pageActive = 'accueil';
@@ -96,6 +99,32 @@ include __DIR__ . '/includes/header.php';
         </div>
       </div>
     </section>
+
+    <?php if (!empty($sponsors)): ?>
+      <section id="sponsors" class="section">
+        <div class="container section-title" data-aos="fade-up">
+          <h2>Nos sponsors</h2>
+          <p>Merci aux partenaires qui soutiennent Vivora</p>
+        </div>
+        <div class="container">
+          <div class="row gy-4 justify-content-center">
+            <?php foreach ($sponsors as $s): ?>
+              <div class="col-lg-3 col-md-4 col-6">
+                <a href="partenaire-detail.php?id=<?= (int) $s['id'] ?>" class="carte-sponsor niveau-<?= htmlspecialchars($s['niveau_sponsor']) ?>">
+                  <?php if (!empty($s['logo'])): ?>
+                    <img src="../../uploads/<?= htmlspecialchars($s['logo']) ?>" alt="" class="logo-partenaire mb-2">
+                  <?php else: ?>
+                    <span class="logo-partenaire logo-vide mb-2"><i class="bi bi-building-heart" aria-hidden="true"></i></span>
+                  <?php endif; ?>
+                  <strong><?= htmlspecialchars($s['nom']) ?></strong>
+                  <?php $niveau = $s['niveau_sponsor']; include __DIR__ . '/includes/badge-sponsor.php'; ?>
+                </a>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      </section>
+    <?php endif; ?>
 
     <section id="services" class="services section light-background">
       <div class="container section-title" data-aos="fade-up">

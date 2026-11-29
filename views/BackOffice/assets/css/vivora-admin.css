@@ -254,3 +254,18 @@ html.contraste-fort .btn:focus-visible {
 html.contraste-fort .etoiles {
   color: #ffd60a;
 }
+
+.sponsor-or {
+  background: #f5c542;
+  color: #3d2e00;
+}
+
+.sponsor-argent {
+  background: #d9dde1;
+  color: #222;
+}
+
+.sponsor-bronze {
+  background: #e3b08a;
+  color: #3b1f0b;
+}

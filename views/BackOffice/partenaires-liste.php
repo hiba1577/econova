@@ -28,6 +28,7 @@ include __DIR__ . '/includes/header.php';
                   <th>Type</th>
                   <th>E-mail</th>
                   <th>Téléphone</th>
+                  <th>Sponsor</th>
                   <th>Accessibilité</th>
                   <th>Statut</th>
                   <th>Depuis</th>
@@ -36,7 +37,7 @@ include __DIR__ . '/includes/header.php';
               </thead>
               <tbody>
                 <?php if (empty($partenaires)): ?>
-                  <tr><td colspan="9" class="text-center">Aucun partenaire.</td></tr>
+                  <tr><td colspan="10" class="text-center">Aucun partenaire.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($partenaires as $p): ?>
                   <tr>
@@ -51,6 +52,7 @@ include __DIR__ . '/includes/header.php';
                     <td><?= htmlspecialchars(ucfirst($p['type'])) ?></td>
                     <td><?= htmlspecialchars($p['email']) ?></td>
                     <td><?= htmlspecialchars($p['telephone']) ?></td>
+                    <td><?php if ($p['niveau_sponsor'] !== 'aucun'): ?><span class="badge sponsor-<?= $p['niveau_sponsor'] ?>"><?= PartenaireController::ICONES_NIVEAUX[$p['niveau_sponsor']] ?> <?= PartenaireController::NIVEAUX[$p['niveau_sponsor']] ?></span><?php else: ?>-<?php endif; ?></td>
                     <td><span class="etoiles" role="img" aria-label="Score d'accessibilité : <?= $partenaireController->scoreAccessibilite($p) ?> sur 5"><?= $partenaireController->etoiles($partenaireController->scoreAccessibilite($p)) ?></span></td>
                     <td><span class="badge <?= $p['statut'] === 'actif' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($p['statut'])) ?></span></td>
                     <td><?= htmlspecialchars(date('d/m/Y', strtotime($p['date_debut']))) ?></td>

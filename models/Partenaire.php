@@ -17,8 +17,9 @@ class Partenaire
     private $parkingHandicap;
     private $toilettesAdaptees;
     private $langueDesSignes;
+    private $niveauSponsor;
 
-    public function __construct($id, $nom, $type, $email, $telephone, $adresse, $description, $logo = null, $statut = 'actif', $dateDebut = null, $rampeAcces = 0, $ascenseur = 0, $parkingHandicap = 0, $toilettesAdaptees = 0, $langueDesSignes = 0)
+    public function __construct($id, $nom, $type, $email, $telephone, $adresse, $description, $logo = null, $statut = 'actif', $dateDebut = null, $rampeAcces = 0, $ascenseur = 0, $parkingHandicap = 0, $toilettesAdaptees = 0, $langueDesSignes = 0, $niveauSponsor = 'aucun')
     {
         $this->id = $id;
         $this->nom = $nom;
@@ -35,6 +36,7 @@ class Partenaire
         $this->parkingHandicap = $parkingHandicap;
         $this->toilettesAdaptees = $toilettesAdaptees;
         $this->langueDesSignes = $langueDesSignes;
+        $this->niveauSponsor = $niveauSponsor;
     }
 
     public function getId()
@@ -185,5 +187,15 @@ class Partenaire
     public function setLangueDesSignes($langueDesSignes)
     {
         $this->langueDesSignes = $langueDesSignes;
+    }
+
+    public function getNiveauSponsor()
+    {
+        return $this->niveauSponsor;
+    }
+
+    public function setNiveauSponsor($niveauSponsor)
+    {
+        $this->niveauSponsor = $niveauSponsor;
     }
 }
