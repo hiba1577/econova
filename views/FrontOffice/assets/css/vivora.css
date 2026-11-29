@@ -650,3 +650,25 @@ html.grand-curseur [role="button"] {
     display: none !important;
   }
 }
+
+.lecture-vocale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.lecture-vocale .statut-vocal {
+  margin-left: 4px;
+}
+
+.hero .welcome .lecture-vocale {
+  justify-content: flex-start;
+}
+
+@media print {
+  .lecture-vocale {
+    display: none !important;
+  }
+}

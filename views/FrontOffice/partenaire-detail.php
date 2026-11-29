@@ -24,7 +24,8 @@ include __DIR__ . '/includes/header.php';
 ?>
 
     <section class="section">
-      <div class="container">
+      <div class="container" id="fiche-partenaire">
+        <?php $zoneLecture = 'fiche-partenaire'; include __DIR__ . '/includes/lecture-vocale.php'; ?>
         <div class="row gy-4">
           <div class="col-lg-4">
             <div class="carte-partenaire text-center">

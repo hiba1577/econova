@@ -102,8 +102,9 @@ include __DIR__ . '/includes/header.php';
           <div class="col-lg-9">
 
           <?php if ($confirmation): ?>
-            <div class="formulaire-vivora">
-              <h3 class="mb-3"><i class="bi bi-check-circle"></i> Récapitulatif de votre don</h3>
+            <div class="formulaire-vivora" id="recapitulatif-don">
+              <h3 class="mb-3"><i class="bi bi-check-circle" aria-hidden="true"></i> Récapitulatif de votre don</h3>
+              <?php $zoneLecture = 'recapitulatif-don'; include __DIR__ . '/includes/lecture-vocale.php'; ?>
               <dl class="row mb-0">
                 <dt class="col-sm-4">Type</dt>
                 <dd class="col-sm-8"><?= $confirmation['type_don'] === 'physique' ? 'Don physique' : 'Don financier' ?></dd>

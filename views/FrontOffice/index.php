@@ -16,6 +16,7 @@ include __DIR__ . '/includes/header.php';
         <div class="welcome position-relative" data-aos="fade-down" data-aos-delay="100">
           <h2>BIENVENUE SUR VIVORA</h2>
           <p>Vie + vitalité : la santé et le bien-être accessibles à tous</p>
+          <?php $zoneLecture = 'hero publicites'; include __DIR__ . '/includes/lecture-vocale.php'; ?>
         </div>
 
         <div class="content row gy-4">
