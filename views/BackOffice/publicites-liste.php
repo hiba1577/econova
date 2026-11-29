@@ -14,7 +14,7 @@ $statut = $_GET['statut'] ?? '';
 if (!in_array((string) $partenaireId, array_map('strval', array_column($partenaires, 'id')), true)) {
     $partenaireId = '';
 }
-if (!in_array($statut, ['active', 'inactive'], true)) {
+if (!in_array($statut, ['active', 'inactive', 'expiree'], true)) {
     $statut = '';
 }
 $tris = ['date' => 'Plus récentes', 'taux' => 'Meilleur taux de clic', 'clics' => 'Plus de clics', 'vues' => 'Plus de vues'];
@@ -53,6 +53,7 @@ include __DIR__ . '/includes/header.php';
                   <option value="">Tous</option>
                   <option value="active" <?= $statut === 'active' ? 'selected' : '' ?>>Active</option>
                   <option value="inactive" <?= $statut === 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                  <option value="expiree" <?= $statut === 'expiree' ? 'selected' : '' ?>>Expirée</option>
                 </select>
               </div>
               <div class="col-md-3">
@@ -111,7 +112,6 @@ include __DIR__ . '/includes/header.php';
                     <td><a href="partenaire-detail.php?id=<?= (int) $pub['partenaire_id'] ?>"><?= htmlspecialchars($pub['partenaire_nom']) ?></a></td>
                     <td>
                       <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_debut']))) ?> - <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?>
-                      <?php if ($pub['date_fin'] < $aujourdhui): ?><br><span class="badge text-bg-light">Terminée</span><?php endif; ?>
                       <?php if ($pub['date_debut'] > $aujourdhui): ?><br><span class="badge text-bg-light">À venir</span><?php endif; ?>
                     </td>
                     <td class="text-end"><?= (int) $pub['vues'] ?></td>
@@ -122,7 +122,13 @@ include __DIR__ . '/includes/header.php';
                         <div class="progress-bar bg-success" style="width: <?= $tauxMax > 0 ? round((float) $pub['taux_clic'] * 100 / $tauxMax) : 0 ?>%"></div>
                       </div>
                     </td>
-                    <td><span class="badge <?= $pub['statut'] === 'active' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($pub['statut'])) ?></span></td>
+                    <td>
+                      <?php if ($publiciteController->estExpiree($pub)): ?>
+                        <span class="badge text-bg-dark">Expirée</span>
+                      <?php else: ?>
+                        <span class="badge <?= $pub['statut'] === 'active' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($pub['statut'])) ?></span>
+                      <?php endif; ?>
+                    </td>
                     <td class="text-end text-nowrap">
                       <form method="post" action="publicite-statut.php" class="d-inline">
                         <?= champJeton() ?>

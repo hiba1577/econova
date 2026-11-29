@@ -24,7 +24,9 @@ class PubliciteController
             $sql .= ' AND pu.partenaire_id = :partenaire_id';
             $params['partenaire_id'] = $partenaireId;
         }
-        if ($statut !== '') {
+        if ($statut === 'expiree') {
+            $sql .= ' AND pu.date_fin < CURDATE()';
+        } elseif ($statut !== '') {
             $sql .= ' AND pu.statut = :statut';
             $params['statut'] = $statut;
         }
@@ -215,6 +217,33 @@ class PubliciteController
             echo 'Error ' . $e->getMessage();
             return 0;
         }
+    }
+
+    // Publicités actives qui expirent dans moins de $jours jours
+    public function bientotExpirees($jours)
+    {
+        $sql = 'SELECT pu.*, pa.nom AS partenaire_nom, DATEDIFF(pu.date_fin, CURDATE()) AS jours_restants
+                FROM publicite pu
+                INNER JOIN partenaire pa ON pa.id = pu.partenaire_id
+                WHERE pu.statut = :statut AND pu.date_fin >= CURDATE()
+                AND pu.date_fin < DATE_ADD(CURDATE(), INTERVAL :jours DAY)
+                ORDER BY pu.date_fin';
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare($sql);
+            $query->bindValue('statut', 'active');
+            $query->bindValue('jours', (int) $jours, PDO::PARAM_INT);
+            $query->execute();
+            return $query->fetchAll();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return [];
+        }
+    }
+
+    public function estExpiree($publicite)
+    {
+        return $publicite['date_fin'] < date('Y-m-d');
     }
 
     public function uploadImage($fichier)

@@ -23,6 +23,7 @@ $besoins = $utilisateurController->compterParBesoin();
 $donPhysiqueController = new DonPhysiqueController();
 $nbPhysiques = $donController->compterPhysiques();
 $statistiquesPhysiques = $donPhysiqueController->statistiquesParCategorie();
+$publicitesBientotExpirees = $publiciteController->bientotExpirees(7);
 
 $statuts = [
     'en_attente' => ['En attente', 'text-bg-warning'],
@@ -35,6 +36,25 @@ $titre = 'Tableau de bord';
 $menu = 'dashboard';
 include __DIR__ . '/includes/header.php';
 ?>
+
+        <?php if (!empty($publicitesBientotExpirees)): ?>
+          <div class="alert alert-warning" role="alert">
+            <h2 class="h6 alert-heading"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <?= count($publicitesBientotExpirees) ?> publicité(s) expirent dans moins de 7 jours</h2>
+            <ul class="mb-0">
+              <?php foreach ($publicitesBientotExpirees as $pub): ?>
+                <li>
+                  <a href="publicite-modifier.php?id=<?= (int) $pub['id'] ?>"><?= htmlspecialchars($pub['titre']) ?></a>
+                  (<?= htmlspecialchars($pub['partenaire_nom']) ?>) :
+                  <?php if ((int) $pub['jours_restants'] === 0): ?>
+                    expire aujourd'hui
+                  <?php else: ?>
+                    encore <?= (int) $pub['jours_restants'] ?> jour(s), jusqu'au <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?>
+                  <?php endif; ?>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          </div>
+        <?php endif; ?>
 
         <div class="row">
           <div class="col-lg-4 col-md-6">

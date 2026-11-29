@@ -88,8 +88,8 @@ include __DIR__ . '/includes/header.php';
                       <tr>
                         <td><?= htmlspecialchars($pub['titre']) ?></td>
                         <td><?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_debut']))) ?> - <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?></td>
-                        <td><span class="badge <?= $pub['statut'] === 'active' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($pub['statut'])) ?></span></td>
-                        <td><a href="publicite-modifier.php?id=<?= (int) $pub['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
+                        <td><?php if ($pub['date_fin'] < date('Y-m-d')): ?><span class="badge text-bg-dark">Expirée</span><?php else: ?><span class="badge <?= $pub['statut'] === 'active' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($pub['statut'])) ?></span><?php endif; ?></td>
+                        <td><a href="publicite-modifier.php?id=<?= (int) $pub['id'] ?>" class="btn btn-sm btn-outline-primary" title="Modifier la publicité" aria-label="Modifier la publicité"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
                       </tr>
                     <?php endforeach; ?>
                   </tbody>
