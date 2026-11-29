@@ -18,11 +18,12 @@ class DonController
     public function readDon($statut = '', $partenaireId = '', $type = '', $categorie = '', $campagneId = '')
     {
         $sql = 'SELECT d.*, u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom, u.email AS utilisateur_email,
-                p.nom AS partenaire_nom, ' . self::COLONNES_PHYSIQUE . '
+                p.nom AS partenaire_nom, ca.titre AS campagne_titre, ' . self::COLONNES_PHYSIQUE . '
                 FROM don d
                 LEFT JOIN utilisateur u ON u.id = d.utilisateur_id
                 INNER JOIN partenaire p ON p.id = d.partenaire_id
                 LEFT JOIN don_physique dp ON dp.don_id = d.id
+                LEFT JOIN campagne ca ON ca.id = d.campagne_id
                 WHERE 1 = 1';
         $params = [];
         if ($statut !== '') {
@@ -387,6 +388,41 @@ class DonController
             echo 'Error ' . $e->getMessage();
         }
         return array_values($mois);
+    }
+
+    const ENTETE_CSV = ['N° de reçu', 'Date', 'Donateur', 'E-mail', 'Partenaire', 'Campagne', 'Type', 'Catégorie', 'Montant (DT)', 'Détail', 'Paiement', 'Statut', 'Message'];
+
+    // Une ligne du fichier CSV pour un don
+    public function ligneCsv($d)
+    {
+        $statuts = ['en_attente' => 'En attente', 'valide' => 'Validé', 'refuse' => 'Refusé', 'recu' => 'Reçu'];
+        $moyens = ['carte' => 'Carte', 'virement' => 'Virement', 'especes' => 'Espèces'];
+        $ligne = [
+            $this->numeroRecu($d),
+            date('d/m/Y H:i', strtotime($d['date_don'])),
+            $d['utilisateur_nom'] !== null ? $d['utilisateur_prenom'] . ' ' . $d['utilisateur_nom'] : 'Compte supprimé',
+            $d['utilisateur_email'] ?? '',
+            $d['partenaire_nom'],
+            $d['campagne_titre'] ?? '',
+            $d['type_don'] === 'physique' ? 'Physique' : 'Financier',
+            $d['categorie'] !== null ? DonPhysiqueController::CATEGORIES[$d['categorie']] : '',
+            $d['montant'] !== null ? number_format((float) $d['montant'], 2, ',', '') : '',
+            $d['type_don'] === 'physique' ? $this->detail($d) : '',
+            $moyens[$d['moyen_paiement']] ?? '',
+            $statuts[$d['statut']],
+            $d['message'] ?? ''
+        ];
+        return array_map([$this, 'protegerCsv'], $ligne);
+    }
+
+    // Empêche l'injection de formules dans Excel (une cellule qui commence par = + - @)
+    public function protegerCsv($valeur)
+    {
+        $valeur = (string) $valeur;
+        if ($valeur !== '' && in_array($valeur[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $valeur;
+        }
+        return $valeur;
     }
 
     // Numéro de reçu : VIV-ANNÉE-ID (ex. VIV-2026-00018)

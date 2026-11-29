@@ -6,45 +6,7 @@ require_once __DIR__ . '/../../controllers/CampagneController.php';
 
 exigerAdmin();
 
-$partenaireController = new PartenaireController();
-$donController = new DonController();
-$campagneController = new CampagneController();
-$partenaires = $partenaireController->readPartenaire();
-$campagnes = $campagneController->readCampagne();
-
-$statuts = [
-    'en_attente' => ['En attente', 'text-bg-warning'],
-    'valide' => ['Validé', 'text-bg-success'],
-    'refuse' => ['Refusé', 'text-bg-danger'],
-    'recu' => ['Reçu', 'text-bg-info']
-];
-$types = ['financier' => 'Financier', 'physique' => 'Physique'];
-$moyens = ['carte' => 'Carte', 'virement' => 'Virement', 'especes' => 'Espèces'];
-
-$statut = $_GET['statut'] ?? '';
-$partenaireId = $_GET['partenaire'] ?? '';
-$type = $_GET['type'] ?? '';
-$categorie = $_GET['categorie'] ?? '';
-$campagneId = $_GET['campagne'] ?? '';
-if (!in_array((string) $campagneId, array_map('strval', array_column($campagnes, 'id')), true)) {
-    $campagneId = '';
-}
-if (!isset($statuts[$statut])) {
-    $statut = '';
-}
-if (!in_array((string) $partenaireId, array_map('strval', array_column($partenaires, 'id')), true)) {
-    $partenaireId = '';
-}
-if (!isset($types[$type])) {
-    $type = '';
-}
-if (!isset(DonPhysiqueController::CATEGORIES[$categorie])) {
-    $categorie = '';
-}
-if ($categorie !== '') {
-    $type = 'physique';
-}
-$dons = $donController->readDon($statut, $partenaireId, $type, $categorie, $campagneId);
+include __DIR__ . '/includes/filtres-dons.php';
 
 $total = 0;
 foreach ($dons as $d) {
@@ -117,6 +79,7 @@ include __DIR__ . '/includes/header.php';
         <div class="card mb-4">
           <div class="card-header">
             <h3 class="card-title"><?= count($dons) ?> don(s) - total financier validé : <strong><?= htmlspecialchars(number_format($total, 2, ',', ' ')) ?> DT</strong></h3>
+            <div class="card-tools"><a href="dons-export.php<?= empty($filtres) ? '' : '?' . htmlspecialchars(http_build_query($filtres)) ?>" class="btn btn-sm btn-vivora"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Exporter en CSV</a></div>
           </div>
           <div class="card-body p-0 table-responsive">
             <table class="table table-hover table-striped align-middle mb-0">
