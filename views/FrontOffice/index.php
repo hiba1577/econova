@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../controllers/PartenaireController.php';
 $publiciteController = new PubliciteController();
 $partenaireController = new PartenaireController();
 $publicites = $publiciteController->readPublicitesActives();
+$publiciteController->ajouterVues(array_column($publicites, 'id'));
 $sponsors = $partenaireController->readSponsors();
 
 $titre = 'Accueil';
@@ -116,7 +117,7 @@ include __DIR__ . '/includes/header.php';
                         <h3><?= htmlspecialchars($pub['titre']) ?></h3>
                         <p><?= htmlspecialchars($pub['description'] ?? '') ?></p>
                         <p class="small text-muted">Jusqu'au <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?></p>
-                        <a href="<?= htmlspecialchars($pub['lien']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-vivora btn-sm">En savoir plus<span class="visually-hidden"> (nouvel onglet)</span></a>
+                        <a href="pub-clic.php?id=<?= (int) $pub['id'] ?>" target="_blank" rel="noopener noreferrer" class="btn btn-vivora btn-sm">En savoir plus<span class="visually-hidden"> (nouvel onglet)</span></a>
                         <a href="partenaire-detail.php?id=<?= (int) $pub['partenaire_id'] ?>" class="btn btn-outline-vivora btn-sm">Voir le partenaire</a>
                       </div>
                     </div>

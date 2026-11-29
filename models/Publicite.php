@@ -11,8 +11,10 @@ class Publicite
     private $dateDebut;
     private $dateFin;
     private $statut;
+    private $vues;
+    private $clics;
 
-    public function __construct($id, $partenaireId, $titre, $description, $image, $lien, $dateDebut, $dateFin, $statut = 'active')
+    public function __construct($id, $partenaireId, $titre, $description, $image, $lien, $dateDebut, $dateFin, $statut = 'active', $vues = 0, $clics = 0)
     {
         $this->id = $id;
         $this->partenaireId = $partenaireId;
@@ -23,6 +25,8 @@ class Publicite
         $this->dateDebut = $dateDebut;
         $this->dateFin = $dateFin;
         $this->statut = $statut;
+        $this->vues = $vues;
+        $this->clics = $clics;
     }
 
     public function getId()
@@ -113,5 +117,25 @@ class Publicite
     public function setStatut($statut)
     {
         $this->statut = $statut;
+    }
+
+    public function getVues()
+    {
+        return $this->vues;
+    }
+
+    public function setVues($vues)
+    {
+        $this->vues = $vues;
+    }
+
+    public function getClics()
+    {
+        return $this->clics;
+    }
+
+    public function setClics($clics)
+    {
+        $this->clics = $clics;
     }
 }

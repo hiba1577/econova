@@ -4,9 +4,18 @@ require_once __DIR__ . '/../models/Publicite.php';
 
 class PubliciteController
 {
-    public function readPublicite($partenaireId = '', $statut = '')
+    // Tri autorisé => clause ORDER BY (liste blanche)
+    const TRIS = [
+        'date' => 'pu.date_debut DESC',
+        'taux' => 'taux_clic DESC, pu.clics DESC',
+        'clics' => 'pu.clics DESC',
+        'vues' => 'pu.vues DESC'
+    ];
+
+    public function readPublicite($partenaireId = '', $statut = '', $tri = 'date')
     {
-        $sql = 'SELECT pu.*, pa.nom AS partenaire_nom
+        $sql = 'SELECT pu.*, pa.nom AS partenaire_nom,
+                COALESCE(ROUND(pu.clics * 100 / NULLIF(pu.vues, 0), 1), 0) AS taux_clic
                 FROM publicite pu
                 INNER JOIN partenaire pa ON pa.id = pu.partenaire_id
                 WHERE 1 = 1';
@@ -19,7 +28,7 @@ class PubliciteController
             $sql .= ' AND pu.statut = :statut';
             $params['statut'] = $statut;
         }
-        $sql .= ' ORDER BY pu.date_debut DESC';
+        $sql .= ' ORDER BY ' . (self::TRIS[$tri] ?? self::TRIS['date']);
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -66,6 +75,57 @@ class PubliciteController
             echo 'Error ' . $e->getMessage();
             return false;
         }
+    }
+
+    // Une publicité qu'on a le droit d'afficher : active, partenaire actif, dans ses dates
+    public function getPubliciteAffichable($id)
+    {
+        $sql = 'SELECT pu.* FROM publicite pu
+                INNER JOIN partenaire pa ON pa.id = pu.partenaire_id
+                WHERE pu.id = :id AND pu.statut = :statut AND pa.statut = :statut_partenaire
+                AND CURDATE() BETWEEN pu.date_debut AND pu.date_fin';
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['id' => $id, 'statut' => 'active', 'statut_partenaire' => 'actif']);
+            return $query->fetch();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+    }
+
+    public function ajouterVues($ids)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('UPDATE publicite SET vues = vues + 1 WHERE id = :id');
+            foreach ($ids as $id) {
+                $query->execute(['id' => $id]);
+            }
+            return true;
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+    }
+
+    public function ajouterClic($id)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('UPDATE publicite SET clics = clics + 1 WHERE id = :id');
+            $query->execute(['id' => $id]);
+            return true;
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+    }
+
+    public function lienValide($lien)
+    {
+        return filter_var($lien, FILTER_VALIDATE_URL) !== false && preg_match('#^https?://#i', $lien) === 1;
     }
 
     public function Create(Publicite $publicite)
@@ -192,7 +252,7 @@ class PubliciteController
             $erreurs['titre'] = 'Le titre doit contenir de 3 à 150 caractères.';
         }
         $lien = trim($donnees['lien'] ?? '');
-        if (!filter_var($lien, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $lien)) {
+        if (!$this->lienValide($lien)) {
             $erreurs['lien'] = 'Veuillez saisir une URL valide (http:// ou https://).';
         }
         $debut = DateTime::createFromFormat('Y-m-d', $donnees['date_debut'] ?? '');

@@ -17,8 +17,18 @@ if (!in_array((string) $partenaireId, array_map('strval', array_column($partenai
 if (!in_array($statut, ['active', 'inactive'], true)) {
     $statut = '';
 }
-$publicites = $publiciteController->readPublicite($partenaireId, $statut);
+$tris = ['date' => 'Plus récentes', 'taux' => 'Meilleur taux de clic', 'clics' => 'Plus de clics', 'vues' => 'Plus de vues'];
+$tri = $_GET['tri'] ?? 'date';
+if (!isset($tris[$tri])) {
+    $tri = 'date';
+}
+$publicites = $publiciteController->readPublicite($partenaireId, $statut, $tri);
 $aujourdhui = date('Y-m-d');
+
+$totalVues = array_sum(array_column($publicites, 'vues'));
+$totalClics = array_sum(array_column($publicites, 'clics'));
+$tauxMoyen = $totalVues > 0 ? round($totalClics * 100 / $totalVues, 1) : 0;
+$tauxMax = empty($publicites) ? 0 : max(array_column($publicites, 'taux_clic'));
 
 $titre = 'Publicités';
 $menu = 'publicites';
@@ -28,7 +38,7 @@ include __DIR__ . '/includes/header.php';
         <div class="card mb-4">
           <div class="card-body">
             <form method="get" action="publicites-liste.php" class="row g-3 align-items-end">
-              <div class="col-md-5">
+              <div class="col-md-4">
                 <label for="partenaire" class="form-label">Partenaire</label>
                 <select id="partenaire" name="partenaire" class="form-select">
                   <option value="">Tous les partenaires</option>
@@ -37,12 +47,20 @@ include __DIR__ . '/includes/header.php';
                   <?php endforeach; ?>
                 </select>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-2">
                 <label for="statut" class="form-label">Statut</label>
                 <select id="statut" name="statut" class="form-select">
                   <option value="">Tous</option>
                   <option value="active" <?= $statut === 'active' ? 'selected' : '' ?>>Active</option>
                   <option value="inactive" <?= $statut === 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="tri" class="form-label">Trier par performance</label>
+                <select id="tri" name="tri" class="form-select">
+                  <?php foreach ($tris as $cle => $libelle): ?>
+                    <option value="<?= $cle ?>" <?= $tri === $cle ? 'selected' : '' ?>><?= htmlspecialchars($libelle) ?></option>
+                  <?php endforeach; ?>
                 </select>
               </div>
               <div class="col-md-3 d-flex gap-2">
@@ -55,7 +73,7 @@ include __DIR__ . '/includes/header.php';
 
         <div class="card mb-4">
           <div class="card-header">
-            <h3 class="card-title"><?= count($publicites) ?> publicité(s)</h3>
+            <h3 class="card-title"><?= count($publicites) ?> publicité(s) - <?= (int) $totalVues ?> vues, <?= (int) $totalClics ?> clics, taux de clic moyen : <strong><?= htmlspecialchars(number_format($tauxMoyen, 1, ',', ' ')) ?> %</strong></h3>
             <div class="card-tools"><a href="publicite-ajout.php" class="btn btn-sm btn-vivora"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter</a></div>
           </div>
           <div class="card-body p-0 table-responsive">
@@ -66,13 +84,16 @@ include __DIR__ . '/includes/header.php';
                   <th>Titre</th>
                   <th>Partenaire</th>
                   <th>Période</th>
+                  <th class="text-end">Vues</th>
+                  <th class="text-end">Clics</th>
+                  <th class="text-end">Taux de clic</th>
                   <th>Statut</th>
                   <th class="text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 <?php if (empty($publicites)): ?>
-                  <tr><td colspan="6" class="text-center">Aucune publicité.</td></tr>
+                  <tr><td colspan="9" class="text-center">Aucune publicité.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($publicites as $pub): ?>
                   <tr>
@@ -92,6 +113,14 @@ include __DIR__ . '/includes/header.php';
                       <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_debut']))) ?> - <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?>
                       <?php if ($pub['date_fin'] < $aujourdhui): ?><br><span class="badge text-bg-light">Terminée</span><?php endif; ?>
                       <?php if ($pub['date_debut'] > $aujourdhui): ?><br><span class="badge text-bg-light">À venir</span><?php endif; ?>
+                    </td>
+                    <td class="text-end"><?= (int) $pub['vues'] ?></td>
+                    <td class="text-end"><?= (int) $pub['clics'] ?></td>
+                    <td class="text-end text-nowrap">
+                      <strong><?= htmlspecialchars(number_format((float) $pub['taux_clic'], 1, ',', ' ')) ?> %</strong>
+                      <div class="progress mt-1" style="height: 6px;" aria-hidden="true">
+                        <div class="progress-bar bg-success" style="width: <?= $tauxMax > 0 ? round((float) $pub['taux_clic'] * 100 / $tauxMax) : 0 ?>%"></div>
+                      </div>
                     </td>
                     <td><span class="badge <?= $pub['statut'] === 'active' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($pub['statut'])) ?></span></td>
                     <td class="text-end text-nowrap">

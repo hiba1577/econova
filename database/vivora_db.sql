@@ -58,6 +58,8 @@ CREATE TABLE publicite (
     date_debut DATE NOT NULL,
     date_fin DATE NOT NULL,
     statut ENUM('active','inactive') NOT NULL DEFAULT 'active',
+    vues INT NOT NULL DEFAULT 0,
+    clics INT NOT NULL DEFAULT 0,
     CONSTRAINT fk_publicite_partenaire FOREIGN KEY (partenaire_id) REFERENCES partenaire(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -118,12 +120,12 @@ INSERT INTO partenaire (id, nom, type, email, telephone, adresse, description, l
 (4, 'BienEtre Sport', 'sponsor', 'sponsor@bienetresport.tn', '71777888', 'Zone industrielle, La Marsa', 'Marque de matériel de sport adapté, sponsor des événements Vivora.', NULL, 'inactif', '2026-10-15', 1, 1, 0, 1, 0, 'argent'),
 (5, 'OrthoPlus Tunisie', 'sponsor', 'contact@orthoplus.tn', '71999000', '18 avenue de la République, Sfax', 'Fabricant de fauteuils roulants et d''aides techniques, sponsor Or de Vivora.', NULL, 'actif', '2026-09-20', 1, 1, 1, 0, 0, 'or');
 
-INSERT INTO publicite (partenaire_id, titre, description, image, lien, date_debut, date_fin, statut) VALUES
-(1, 'Marche solidaire du dimanche', 'Une marche adaptée de 3 km ouverte à tous, avec accompagnateurs.', 'pub1.jpg', 'https://www.example.com/marche', DATE_SUB(CURDATE(), INTERVAL 10 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'active'),
-(2, 'Bilan de santé à prix réduit', 'Un bilan complet dans un cabinet accessible, sur rendez-vous.', 'pub2.jpg', 'https://www.example.com/bilan', DATE_SUB(CURDATE(), INTERVAL 5 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'active'),
-(3, 'Livraison gratuite de médicaments', 'Livraison gratuite pour les personnes de plus de 65 ans.', 'pub3.jpg', 'https://www.example.com/livraison', DATE_SUB(CURDATE(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 20 DAY), 'active'),
-(4, 'Nouveau fauteuil de sport', 'Découvrez le fauteuil de sport léger de BienEtre Sport.', 'pub4.jpg', 'https://www.example.com/fauteuil', DATE_SUB(CURDATE(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), 'inactive'),
-(5, 'Fauteuil électrique à l''essai', 'Essayez gratuitement pendant une semaine un fauteuil électrique OrthoPlus.', 'pub5.jpg', 'https://www.example.com/essai-fauteuil', DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), 'active');
+INSERT INTO publicite (partenaire_id, titre, description, image, lien, date_debut, date_fin, statut, vues, clics) VALUES
+(1, 'Marche solidaire du dimanche', 'Une marche adaptée de 3 km ouverte à tous, avec accompagnateurs.', 'pub1.jpg', 'https://www.example.com/marche', DATE_SUB(CURDATE(), INTERVAL 10 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'active', 420, 37),
+(2, 'Bilan de santé à prix réduit', 'Un bilan complet dans un cabinet accessible, sur rendez-vous.', 'pub2.jpg', 'https://www.example.com/bilan', DATE_SUB(CURDATE(), INTERVAL 5 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'active', 610, 58),
+(3, 'Livraison gratuite de médicaments', 'Livraison gratuite pour les personnes de plus de 65 ans.', 'pub3.jpg', 'https://www.example.com/livraison', DATE_SUB(CURDATE(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 20 DAY), 'active', 350, 12),
+(4, 'Nouveau fauteuil de sport', 'Découvrez le fauteuil de sport léger de BienEtre Sport.', 'pub4.jpg', 'https://www.example.com/fauteuil', DATE_SUB(CURDATE(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), 'inactive', 900, 45),
+(5, 'Fauteuil électrique à l''essai', 'Essayez gratuitement pendant une semaine un fauteuil électrique OrthoPlus.', 'pub5.jpg', 'https://www.example.com/essai-fauteuil', DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), 'active', 280, 31);
 
 INSERT INTO don (utilisateur_id, partenaire_id, montant, date_don, moyen_paiement, message, statut) VALUES
 (2, 1, 50.00, '2026-10-05 10:00:00', 'carte', 'Bon courage pour la marche !', 'valide'),

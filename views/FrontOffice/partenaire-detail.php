@@ -16,6 +16,7 @@ if (!$partenaire || $partenaire['statut'] !== 'actif') {
 }
 
 $publicites = $publiciteController->readPublicitesActives($id);
+$publiciteController->ajouterVues(array_column($publicites, 'id'));
 
 $titre = $partenaire['nom'];
 $sousTitre = ucfirst($partenaire['type']) . ' partenaire de Vivora';
@@ -82,7 +83,7 @@ include __DIR__ . '/includes/header.php';
                       <h4 class="h5"><?= htmlspecialchars($pub['titre']) ?></h4>
                       <p><?= htmlspecialchars($pub['description'] ?? '') ?></p>
                       <p class="small text-muted">Du <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_debut']))) ?> au <?= htmlspecialchars(date('d/m/Y', strtotime($pub['date_fin']))) ?></p>
-                      <a href="<?= htmlspecialchars($pub['lien']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-vivora btn-sm">En savoir plus</a>
+                      <a href="pub-clic.php?id=<?= (int) $pub['id'] ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-vivora btn-sm">En savoir plus</a>
                     </div>
                   </div>
                 </div>
