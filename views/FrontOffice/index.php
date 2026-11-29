@@ -2,17 +2,40 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PubliciteController.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
+require_once __DIR__ . '/../../controllers/CampagneController.php';
 
 $publiciteController = new PubliciteController();
 $partenaireController = new PartenaireController();
+$campagneController = new CampagneController();
 $publicites = $publiciteController->readPublicitesActives();
 $publiciteController->ajouterVues(array_column($publicites, 'id'));
 $sponsors = $partenaireController->readSponsors();
+$urgences = $campagneController->readCampagnesEnCours(true);
 
 $titre = 'Accueil';
 $pageActive = 'accueil';
 include __DIR__ . '/includes/header.php';
 ?>
+
+    <?php if (!empty($urgences)): ?>
+      <section id="besoins-urgents" class="bandeau-urgent" aria-labelledby="titre-urgent">
+        <div class="container">
+          <h2 class="visually-hidden" id="titre-urgent">Besoins urgents</h2>
+          <?php foreach ($urgences as $u): ?>
+            <?php $jours = $campagneController->joursRestants($u); ?>
+            <div class="ligne-urgent">
+              <span class="etiquette-urgent"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Besoin urgent</span>
+              <span class="texte-urgent">
+                <strong><?= htmlspecialchars($u['titre']) ?></strong>
+                <span class="d-none d-md-inline"> - <?= htmlspecialchars($u['partenaire_nom']) ?></span>
+                - <?= $jours === 0 ? 'dernier jour' : 'encore ' . $jours . ' jour' . ($jours > 1 ? 's' : '') ?>
+              </span>
+              <a href="faire-don.php?campagne=<?= (int) $u['id'] ?>" class="btn btn-light btn-sm">Contribuer<span class="visually-hidden"> : <?= htmlspecialchars($u['titre']) ?></span></a>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </section>
+    <?php endif; ?>
 
     <section id="hero" class="hero section light-background">
       <img src="assets/img/hero-bg.jpg" alt="" data-aos="fade-in">
@@ -20,7 +43,7 @@ include __DIR__ . '/includes/header.php';
         <div class="welcome position-relative" data-aos="fade-down" data-aos-delay="100">
           <h2>BIENVENUE SUR VIVORA</h2>
           <p>Vie + vitalité : la santé et le bien-être accessibles à tous</p>
-          <?php $zoneLecture = 'hero publicites'; include __DIR__ . '/includes/lecture-vocale.php'; ?>
+          <?php $zoneLecture = 'besoins-urgents hero publicites'; include __DIR__ . '/includes/lecture-vocale.php'; ?>
         </div>
 
         <div class="content row gy-4">

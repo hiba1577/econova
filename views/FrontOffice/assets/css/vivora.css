@@ -942,3 +942,67 @@ html.contraste-fort .progression-campagne {
 html.contraste-fort .progression-campagne .progress-bar {
   background: #ffd60a;
 }
+
+.bandeau-urgent {
+  background: #b02a37;
+  color: #fff;
+  padding: 10px 0;
+}
+
+.ligne-urgent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 4px 0;
+  text-align: center;
+}
+
+.etiquette-urgent {
+  background: #fff;
+  color: #b02a37;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.bandeau-urgent .btn-light {
+  font-weight: 600;
+  color: #b02a37;
+}
+
+html.contraste-fort .bandeau-urgent {
+  background: #000 !important;
+  border-top: 3px solid #ff5252;
+  border-bottom: 3px solid #ff5252;
+}
+
+html.contraste-fort .etiquette-urgent {
+  background: #ff5252;
+  color: #000;
+}
+
+html.contraste-fort .bandeau-urgent .btn-light {
+  background: #ffd60a;
+  color: #000;
+}
+
+html.lecture-facile .bandeau-urgent,
+html.lecture-facile .etiquette-urgent {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .etiquette-urgent {
+    animation: pulsation-urgent 2s ease-in-out 3;
+  }
+}
+
+@keyframes pulsation-urgent {
+  50% {
+    transform: scale(1.08);
+  }
+}
