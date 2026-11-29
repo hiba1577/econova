@@ -60,7 +60,8 @@ include __DIR__ . '/includes/header.php';
         <div class="card mb-4">
           <div class="card-header">
             <h3 class="card-title" id="nombre-utilisateurs" aria-live="polite"><?= $total ?> utilisateur(s)<?= $pages > 1 ? ' - page ' . $page . ' sur ' . $pages : '' ?></h3>
-            <div class="card-tools">
+            <div class="card-tools d-flex gap-2">
+              <a href="utilisateurs-export.php<?= empty($filtres) ? '' : '?' . htmlspecialchars(http_build_query($filtres)) ?>" id="lien-export" class="btn btn-sm btn-outline-secondary"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Exporter en CSV</a>
               <a href="utilisateur-ajout.php" class="btn btn-sm btn-vivora"><i class="bi bi-person-plus" aria-hidden="true"></i> Ajouter</a>
             </div>
           </div>

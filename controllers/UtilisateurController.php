@@ -345,6 +345,36 @@ class UtilisateurController
         }
     }
 
+    const ENTETE_CSV = ['ID', 'Nom', 'Prénom', 'E-mail', 'Téléphone', 'Rôle', 'Statut', 'E-mail vérifié', 'Inscription', 'Dernière connexion'];
+
+    // Une ligne du fichier CSV (jamais le mot de passe, même haché)
+    public function ligneCsv($u)
+    {
+        $ligne = [
+            $u['id'],
+            $u['nom'],
+            $u['prenom'],
+            $u['email'],
+            $u['telephone'],
+            $u['role'] === 'admin' ? 'Administrateur' : 'Utilisateur',
+            $u['statut'] === 'actif' ? 'Actif' : 'Bloqué',
+            $u['email_verifie'] ? 'Oui' : 'Non',
+            date('d/m/Y H:i', strtotime($u['date_inscription'])),
+            $u['derniere_connexion'] ? date('d/m/Y H:i', strtotime($u['derniere_connexion'])) : 'Jamais'
+        ];
+        return array_map([$this, 'protegerCsv'], $ligne);
+    }
+
+    // Empêche l'injection de formules dans Excel : une cellule qui commence par = + - @ devient du texte
+    public function protegerCsv($valeur)
+    {
+        $valeur = (string) $valeur;
+        if ($valeur !== '' && in_array($valeur[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $valeur;
+        }
+        return $valeur;
+    }
+
     public function compterBloques()
     {
         $db = config::getConnexion();

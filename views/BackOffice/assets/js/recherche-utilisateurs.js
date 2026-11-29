@@ -43,6 +43,13 @@ document.addEventListener('DOMContentLoaded', function () {
         nombre.textContent = json.total + ' utilisateur(s)' + (json.pages > 1 ? ' - page ' + json.page + ' sur ' + json.pages : '');
         lignes.removeAttribute('aria-busy');
         history.replaceState(null, '', 'utilisateurs-liste.php' + (json.filtres ? '?' + json.filtres : ''));
+        // L'export CSV suit la recherche (sans le numéro de page)
+        var lienExport = document.getElementById('lien-export');
+        if (lienExport) {
+          var filtresExport = new URLSearchParams(json.filtres);
+          filtresExport.delete('page');
+          lienExport.href = 'utilisateurs-export.php' + (filtresExport.toString() ? '?' + filtresExport.toString() : '');
+        }
         document.dispatchEvent(new CustomEvent('utilisateurs-maj', { detail: json }));
       })
       .catch(function (erreur) {
