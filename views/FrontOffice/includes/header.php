@@ -61,6 +61,7 @@ $connecte = estConnecte();
           <ul>
             <li><a href="index.php" class="<?= $pageActive === 'accueil' ? 'active' : '' ?>">Accueil</a></li>
             <li><a href="partenaires.php" class="<?= $pageActive === 'partenaires' ? 'active' : '' ?>">Partenaires</a></li>
+            <li><a href="campagnes.php" class="<?= $pageActive === 'campagnes' ? 'active' : '' ?>">Campagnes</a></li>
             <?php if ($connecte): ?>
               <li><a href="mes-dons.php" class="<?= $pageActive === 'dons' ? 'active' : '' ?>">Mes dons</a></li>
               <li><a href="mon-profil.php" class="<?= $pageActive === 'profil' ? 'active' : '' ?>">Mon profil</a></li>

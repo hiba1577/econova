@@ -2,12 +2,15 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
+require_once __DIR__ . '/../../controllers/CampagneController.php';
 
 exigerAdmin();
 
 $partenaireController = new PartenaireController();
 $donController = new DonController();
+$campagneController = new CampagneController();
 $partenaires = $partenaireController->readPartenaire();
+$campagnes = $campagneController->readCampagne();
 
 $statuts = [
     'en_attente' => ['En attente', 'text-bg-warning'],
@@ -22,6 +25,10 @@ $statut = $_GET['statut'] ?? '';
 $partenaireId = $_GET['partenaire'] ?? '';
 $type = $_GET['type'] ?? '';
 $categorie = $_GET['categorie'] ?? '';
+$campagneId = $_GET['campagne'] ?? '';
+if (!in_array((string) $campagneId, array_map('strval', array_column($campagnes, 'id')), true)) {
+    $campagneId = '';
+}
 if (!isset($statuts[$statut])) {
     $statut = '';
 }
@@ -37,7 +44,7 @@ if (!isset(DonPhysiqueController::CATEGORIES[$categorie])) {
 if ($categorie !== '') {
     $type = 'physique';
 }
-$dons = $donController->readDon($statut, $partenaireId, $type, $categorie);
+$dons = $donController->readDon($statut, $partenaireId, $type, $categorie, $campagneId);
 
 $total = 0;
 foreach ($dons as $d) {
@@ -87,6 +94,15 @@ include __DIR__ . '/includes/header.php';
                   <option value="">Tous les partenaires</option>
                   <?php foreach ($partenaires as $p): ?>
                     <option value="<?= (int) $p['id'] ?>" <?= (string) $partenaireId === (string) $p['id'] ? 'selected' : '' ?>><?= htmlspecialchars($p['nom']) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="campagne" class="form-label">Campagne</label>
+                <select id="campagne" name="campagne" class="form-select">
+                  <option value="">Toutes les campagnes</option>
+                  <?php foreach ($campagnes as $c): ?>
+                    <option value="<?= (int) $c['id'] ?>" <?= (string) $campagneId === (string) $c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['titre']) ?></option>
                   <?php endforeach; ?>
                 </select>
               </div>

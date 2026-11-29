@@ -8,7 +8,7 @@ class DonController
     const COLONNES_PHYSIQUE = 'dp.categorie, dp.groupe_sanguin, dp.type_equipement, dp.etat, dp.quantite,
                 dp.nom_medicament, dp.domaine_service, dp.heures_par_mois, dp.description';
 
-    public function readDon($statut = '', $partenaireId = '', $type = '', $categorie = '')
+    public function readDon($statut = '', $partenaireId = '', $type = '', $categorie = '', $campagneId = '')
     {
         $sql = 'SELECT d.*, u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom, u.email AS utilisateur_email,
                 p.nom AS partenaire_nom, ' . self::COLONNES_PHYSIQUE . '
@@ -33,6 +33,10 @@ class DonController
         if ($categorie !== '') {
             $sql .= ' AND dp.categorie = :categorie';
             $params['categorie'] = $categorie;
+        }
+        if ($campagneId !== '') {
+            $sql .= ' AND d.campagne_id = :campagne_id';
+            $params['campagne_id'] = $campagneId;
         }
         $sql .= ' ORDER BY d.date_don DESC';
         $db = config::getConnexion();
@@ -67,11 +71,12 @@ class DonController
                 dp.description, dp.autre_article,
                 u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom, u.email AS utilisateur_email,
                 u.telephone AS utilisateur_telephone,
-                p.nom AS partenaire_nom, p.type AS partenaire_type, p.adresse AS partenaire_adresse
+                p.nom AS partenaire_nom, p.type AS partenaire_type, p.adresse AS partenaire_adresse, ca.titre AS campagne_titre
                 FROM don d
                 LEFT JOIN don_physique dp ON dp.don_id = d.id
                 LEFT JOIN utilisateur u ON u.id = d.utilisateur_id
                 INNER JOIN partenaire p ON p.id = d.partenaire_id
+                LEFT JOIN campagne ca ON ca.id = d.campagne_id
                 WHERE d.id = :id';
         $db = config::getConnexion();
         try {
@@ -105,8 +110,8 @@ class DonController
 
     public function Create(Don $don)
     {
-        $sql = 'INSERT INTO don (utilisateur_id, partenaire_id, type_don, montant, moyen_paiement, message, statut)
-                VALUES (:utilisateur_id, :partenaire_id, :type_don, :montant, :moyen_paiement, :message, :statut)';
+        $sql = 'INSERT INTO don (utilisateur_id, partenaire_id, type_don, montant, moyen_paiement, message, statut, campagne_id)
+                VALUES (:utilisateur_id, :partenaire_id, :type_don, :montant, :moyen_paiement, :message, :statut, :campagne_id)';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -117,7 +122,8 @@ class DonController
                 'montant' => $don->getMontant(),
                 'moyen_paiement' => $don->getMoyenPaiement(),
                 'message' => $don->getMessage(),
-                'statut' => $don->getStatut()
+                'statut' => $don->getStatut(),
+                'campagne_id' => $don->getCampagneId()
             ]);
             return $db->lastInsertId();
         } catch (Exception $e) {

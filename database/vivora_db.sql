@@ -63,10 +63,24 @@ CREATE TABLE publicite (
     CONSTRAINT fk_publicite_partenaire FOREIGN KEY (partenaire_id) REFERENCES partenaire(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE campagne (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    partenaire_id INT NOT NULL,
+    titre VARCHAR(150) NOT NULL,
+    description TEXT NOT NULL,
+    objectif_montant DECIMAL(10,2) NOT NULL,
+    date_debut DATE NOT NULL,
+    date_fin DATE NOT NULL,
+    statut ENUM('active','inactive') NOT NULL DEFAULT 'active',
+    urgence TINYINT(1) NOT NULL DEFAULT 0,
+    CONSTRAINT fk_campagne_partenaire FOREIGN KEY (partenaire_id) REFERENCES partenaire(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE don (
     id INT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id INT DEFAULT NULL,
     partenaire_id INT NOT NULL,
+    campagne_id INT DEFAULT NULL,
     type_don ENUM('financier','physique') NOT NULL DEFAULT 'financier',
     montant DECIMAL(10,2) DEFAULT NULL,
     date_don DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -74,7 +88,8 @@ CREATE TABLE don (
     message TEXT,
     statut ENUM('en_attente','valide','refuse','recu') NOT NULL DEFAULT 'en_attente',
     CONSTRAINT fk_don_utilisateur FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE SET NULL,
-    CONSTRAINT fk_don_partenaire FOREIGN KEY (partenaire_id) REFERENCES partenaire(id) ON DELETE CASCADE
+    CONSTRAINT fk_don_partenaire FOREIGN KEY (partenaire_id) REFERENCES partenaire(id) ON DELETE CASCADE,
+    CONSTRAINT fk_don_campagne FOREIGN KEY (campagne_id) REFERENCES campagne(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE don_physique (
@@ -127,26 +142,40 @@ INSERT INTO publicite (partenaire_id, titre, description, image, lien, date_debu
 (4, 'Nouveau fauteuil de sport', 'Découvrez le fauteuil de sport léger de BienEtre Sport.', 'pub4.jpg', 'https://www.example.com/fauteuil', DATE_SUB(CURDATE(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), 'inactive', 900, 45),
 (5, 'Fauteuil électrique à l''essai', 'Essayez gratuitement pendant une semaine un fauteuil électrique OrthoPlus.', 'pub5.jpg', 'https://www.example.com/essai-fauteuil', DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), 'active', 280, 31);
 
-INSERT INTO don (utilisateur_id, partenaire_id, montant, date_don, moyen_paiement, message, statut) VALUES
-(2, 1, 50.00, '2026-10-05 10:00:00', 'carte', 'Bon courage pour la marche !', 'valide'),
-(3, 1, 20.00, '2026-10-12 15:30:00', 'especes', NULL, 'valide'),
-(2, 2, 100.00, '2026-10-20 09:15:00', 'virement', 'Pour le matériel accessible.', 'en_attente'),
-(5, 3, 30.00, '2026-11-01 18:00:00', 'carte', 'Merci pour la livraison.', 'valide'),
-(3, 2, 15.00, '2026-11-08 12:45:00', 'carte', NULL, 'refuse'),
-(5, 1, 75.00, '2026-11-15 17:20:00', 'virement', 'Continuez comme ça.', 'en_attente');
+INSERT INTO campagne (id, partenaire_id, titre, description, objectif_montant, date_debut, date_fin, statut, urgence) VALUES
+(1, 2, 'Sang O− recherché à la Clinique Horizon', 'Les réserves de sang O− de la Clinique Horizon Santé sont presque vides. Venez donner votre sang ou financez la collecte : poches, analyses et transport des donneurs.', 2000.00, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 8 DAY), 'active', 1),
+(2, 1, 'Des fauteuils de sport pour l''équipe de handibasket', 'L''Association Pas à Pas veut acheter trois fauteuils de sport pour que les jeunes de son équipe de handibasket puissent participer au championnat régional.', 1000.00, DATE_SUB(CURDATE(), INTERVAL 130 DAY), DATE_ADD(CURDATE(), INTERVAL 40 DAY), 'active', 0),
+(3, 3, 'Médicaments pour les familles en difficulté', 'La Pharmacie du Lac Vert distribue chaque mois des médicaments de première nécessité aux familles qui n''ont pas les moyens de les acheter.', 150.00, DATE_SUB(CURDATE(), INTERVAL 100 DAY), DATE_ADD(CURDATE(), INTERVAL 20 DAY), 'active', 0);
 
-INSERT INTO don (id, utilisateur_id, partenaire_id, type_don, montant, date_don, moyen_paiement, message, statut) VALUES
-(7, 2, 2, 'physique', NULL, '2026-11-10 09:30:00', NULL, NULL, 'en_attente'),
-(8, 5, 2, 'physique', NULL, '2026-10-25 08:45:00', NULL, NULL, 'recu'),
-(9, 3, 1, 'physique', NULL, '2026-11-03 14:10:00', NULL, NULL, 'valide'),
-(10, 2, 1, 'physique', NULL, '2026-11-12 16:00:00', NULL, NULL, 'en_attente'),
-(11, 5, 3, 'physique', NULL, '2026-11-06 11:20:00', NULL, NULL, 'recu'),
-(12, 3, 2, 'physique', NULL, '2026-11-14 10:00:00', NULL, NULL, 'valide'),
-(13, 2, 1, 'physique', NULL, '2026-11-16 18:30:00', NULL, NULL, 'en_attente');
+INSERT INTO don (id, utilisateur_id, partenaire_id, campagne_id, type_don, montant, date_don, moyen_paiement, message, statut) VALUES
+(1, 2, 1, NULL, 'financier', 50.00, DATE_SUB(NOW(), INTERVAL 150 DAY), 'carte', 'Bon courage pour la marche !', 'valide'),
+(2, 3, 1, NULL, 'financier', 20.00, DATE_SUB(NOW(), INTERVAL 140 DAY), 'especes', NULL, 'valide'),
+(3, 2, 2, NULL, 'financier', 100.00, DATE_SUB(NOW(), INTERVAL 9 DAY), 'virement', 'Pour le matériel accessible.', 'en_attente'),
+(4, 5, 3, NULL, 'financier', 30.00, DATE_SUB(NOW(), INTERVAL 60 DAY), 'carte', 'Merci pour la livraison.', 'valide'),
+(5, 3, 2, NULL, 'financier', 15.00, DATE_SUB(NOW(), INTERVAL 45 DAY), 'carte', NULL, 'refuse'),
+(6, 5, 1, NULL, 'financier', 75.00, DATE_SUB(NOW(), INTERVAL 3 DAY), 'virement', 'Continuez comme ça.', 'en_attente'),
+(7, 2, 2, NULL, 'physique', NULL, DATE_SUB(NOW(), INTERVAL 40 DAY), NULL, NULL, 'recu'),
+(8, 5, 2, NULL, 'physique', NULL, DATE_SUB(NOW(), INTERVAL 125 DAY), NULL, NULL, 'recu'),
+(9, 3, 1, NULL, 'physique', NULL, DATE_SUB(NOW(), INTERVAL 80 DAY), NULL, NULL, 'valide'),
+(10, 2, 1, NULL, 'physique', NULL, DATE_SUB(NOW(), INTERVAL 6 DAY), NULL, NULL, 'en_attente'),
+(11, 5, 3, NULL, 'physique', NULL, DATE_SUB(NOW(), INTERVAL 55 DAY), NULL, NULL, 'recu'),
+(12, 3, 2, NULL, 'physique', NULL, DATE_SUB(NOW(), INTERVAL 50 DAY), NULL, NULL, 'valide'),
+(13, 2, 1, NULL, 'physique', NULL, DATE_SUB(NOW(), INTERVAL 5 DAY), NULL, NULL, 'en_attente'),
+(14, 2, 2, NULL, 'financier', 120.00, DATE_SUB(NOW(), INTERVAL 170 DAY), 'carte', NULL, 'valide'),
+(15, 2, 1, 2, 'financier', 80.00, DATE_SUB(NOW(), INTERVAL 120 DAY), 'virement', 'Allez l''équipe !', 'valide'),
+(16, 2, 3, 3, 'financier', 40.00, DATE_SUB(NOW(), INTERVAL 95 DAY), 'carte', NULL, 'valide'),
+(17, 2, 5, NULL, 'financier', 60.00, DATE_SUB(NOW(), INTERVAL 70 DAY), 'carte', NULL, 'valide'),
+(18, 2, 2, 1, 'financier', 100.00, DATE_SUB(NOW(), INTERVAL 4 DAY), 'virement', 'Pour la collecte de sang.', 'valide'),
+(19, 3, 2, NULL, 'financier', 200.00, DATE_SUB(NOW(), INTERVAL 35 DAY), 'carte', NULL, 'valide'),
+(20, 3, 1, 2, 'financier', 100.00, DATE_SUB(NOW(), INTERVAL 25 DAY), 'carte', NULL, 'valide'),
+(21, 5, 3, 3, 'financier', 50.00, DATE_SUB(NOW(), INTERVAL 15 DAY), 'especes', NULL, 'valide'),
+(22, 5, 1, 2, 'financier', 250.00, DATE_SUB(NOW(), INTERVAL 10 DAY), 'virement', 'Bonne chance pour le championnat.', 'valide'),
+(23, 3, 2, 1, 'financier', 300.00, DATE_SUB(NOW(), INTERVAL 2 DAY), 'virement', NULL, 'valide'),
+(24, 5, 2, 1, 'financier', 80.00, DATE_SUB(NOW(), INTERVAL 1 DAY), 'carte', 'Courage à l''équipe de la clinique.', 'en_attente');
 
 INSERT INTO don_physique (don_id, categorie, groupe_sanguin, date_disponibilite, type_equipement, etat, quantite, nom_medicament, date_expiration, emballage_ferme, domaine_service, disponibilites, heures_par_mois, mode_remise, adresse_recuperation, description, autre_article) VALUES
-(7, 'sang', 'O+', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(8, 'sang', 'A-', '2026-10-28', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(7, 'sang', 'O+', DATE_SUB(CURDATE(), INTERVAL 38 DAY), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(8, 'sang', 'A-', DATE_SUB(CURDATE(), INTERVAL 123 DAY), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 (9, 'equipement', NULL, NULL, 'fauteuil_roulant', 'bon', 1, NULL, NULL, NULL, NULL, NULL, NULL, 'recuperation', '8 rue des Roses, Ariana', NULL, 'Un coussin anti-escarres avec le fauteuil.'),
 (10, 'equipement', NULL, NULL, 'bequilles', 'neuf', 2, NULL, NULL, NULL, NULL, NULL, NULL, 'depot', NULL, NULL, NULL),
 (11, 'medicament', NULL, NULL, NULL, NULL, 3, 'Doliprane 1000 mg', DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL),

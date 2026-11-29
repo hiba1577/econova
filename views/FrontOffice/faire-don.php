@@ -2,12 +2,21 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
+require_once __DIR__ . '/../../controllers/CampagneController.php';
 
 exigerConnexion();
 
 $partenaireController = new PartenaireController();
 $donController = new DonController();
 $donPhysiqueController = new DonPhysiqueController();
+$campagneController = new CampagneController();
+
+// Campagnes en cours : id => partenaire de la campagne
+$campagnes = $campagneController->readCampagnesEnCours();
+$partenairesCampagnes = [];
+foreach ($campagnes as $c) {
+    $partenairesCampagnes[(string) $c['id']] = (string) $c['partenaire_id'];
+}
 
 $partenaires = $partenaireController->readPartenairesActifs();
 $idsValides = [];
@@ -43,8 +52,17 @@ $valeurs = [
     'quantite_equipement' => '1',
     'quantite_medicament' => '1',
     'mode_remise' => 'depot',
-    'jours' => []
+    'jours' => [],
+    'campagne_id' => ''
 ];
+
+// Bouton « Contribuer » d'une campagne : partenaire et campagne pré-remplis
+$campagneDemandee = (string) ($_GET['campagne'] ?? '');
+if (isset($partenairesCampagnes[$campagneDemandee])) {
+    $valeurs['campagne_id'] = $campagneDemandee;
+    $valeurs['partenaire_id'] = $partenairesCampagnes[$campagneDemandee];
+    $valeurs['type_don'] = $valeurs['type_don'] !== '' ? $valeurs['type_don'] : 'financier';
+}
 
 $confirmation = null;
 if (isset($_GET['confirmation'])) {
@@ -61,6 +79,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $valeurs['jours'] = [];
     }
     $erreurs = $donController->valider($_POST, $idsValides, $idsSante);
+    $campagneId = (string) ($_POST['campagne_id'] ?? '');
+    if ($campagneId !== '' && !isset($partenairesCampagnes[$campagneId])) {
+        $erreurs['campagne_id'] = 'Cette campagne n\'est plus en cours.';
+    } elseif ($campagneId !== '' && $partenairesCampagnes[$campagneId] !== (string) ($_POST['partenaire_id'] ?? '')) {
+        $erreurs['campagne_id'] = 'Cette campagne appartient à un autre partenaire.';
+    }
 
     if (empty($erreurs)) {
         $id = false;
@@ -75,11 +99,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_POST['moyen_paiement'],
                 $message === '' ? null : $message,
                 'en_attente',
-                'financier'
+                'financier',
+                $campagneId === '' ? null : (int) $campagneId
             );
             $id = $donController->Create($don);
         } else {
-            $don = new Don(null, $_SESSION['user']['id'], (int) $_POST['partenaire_id'], null, null, null, null, 'en_attente', 'physique');
+            $don = new Don(null, $_SESSION['user']['id'], (int) $_POST['partenaire_id'], null, null, null, null, 'en_attente', 'physique', $campagneId === '' ? null : (int) $campagneId);
             $id = $donController->CreatePhysique($don, $donPhysiqueController->depuisFormulaire($_POST));
         }
         if ($id) {
@@ -110,6 +135,10 @@ include __DIR__ . '/includes/header.php';
                 <dd class="col-sm-8"><?= $confirmation['type_don'] === 'physique' ? 'Don physique' : 'Don financier' ?></dd>
                 <dt class="col-sm-4">Partenaire</dt>
                 <dd class="col-sm-8"><?= htmlspecialchars($confirmation['partenaire_nom']) ?></dd>
+                <?php if (!empty($confirmation['campagne_titre'])): ?>
+                  <dt class="col-sm-4">Campagne</dt>
+                  <dd class="col-sm-8"><?= htmlspecialchars($confirmation['campagne_titre']) ?></dd>
+                <?php endif; ?>
                 <dt class="col-sm-4">Date</dt>
                 <dd class="col-sm-8"><?= htmlspecialchars(date('d/m/Y H:i', strtotime($confirmation['date_don']))) ?></dd>
                 <dt class="col-sm-4">Statut</dt>
@@ -206,6 +235,20 @@ include __DIR__ . '/includes/header.php';
                 </select>
                 <div class="form-text" data-aide-sante>Pour le sang et les médicaments, seuls les cliniques et les pharmacies sont acceptées.</div>
                 <div class="erreur-champ"><?= htmlspecialchars($erreurs['partenaire_id'] ?? '') ?></div>
+              </div>
+
+              <div class="mb-4">
+                <label for="campagne_id" class="form-label">Campagne (facultatif)</label>
+                <select id="campagne_id" name="campagne_id" class="form-select" data-regle="campagne" data-champ="partenaire_id">
+                  <option value="">-- Aucune campagne --</option>
+                  <?php foreach ($campagnes as $c): ?>
+                    <option value="<?= (int) $c['id'] ?>" data-partenaire="<?= (int) $c['partenaire_id'] ?>" <?= (string) ($valeurs['campagne_id'] ?? '') === (string) $c['id'] ? 'selected' : '' ?>>
+                      <?= $c['urgence'] ? 'URGENT - ' : '' ?><?= htmlspecialchars($c['titre']) ?> (<?= htmlspecialchars($c['partenaire_nom']) ?>)
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <div class="form-text">Choisir une campagne sélectionne aussi son partenaire.</div>
+                <div class="erreur-champ"><?= htmlspecialchars($erreurs['campagne_id'] ?? '') ?></div>
               </div>
 
               <div class="bloc-don" data-si-nom="type_don" data-si-valeur="financier">
