@@ -55,8 +55,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreursMdp = array_merge($erreursMdp, $utilisateurController->validerMotDePasse($_POST['mot_de_passe'] ?? '', $_POST['confirmation'] ?? ''));
         if (empty($erreursMdp)) {
             $utilisateurController->changerMotDePasse($id, $_POST['mot_de_passe']);
+            // Un nouveau mot de passe déconnecte tous les appareils mémorisés
+            $connexionController = new ConnexionController();
+            $connexionController->supprimerJetonsUtilisateur($id);
+            $connexionController->oublierCetAppareil();
             session_regenerate_id(true);
-            $_SESSION['message'] = 'Votre mot de passe a été changé.';
+            $_SESSION['message'] = 'Votre mot de passe a été changé. Les appareils mémorisés (« se souvenir de moi ») ont été déconnectés.';
             header('Location: mon-profil.php');
             exit;
         }

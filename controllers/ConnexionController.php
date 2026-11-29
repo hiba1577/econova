@@ -1,12 +1,123 @@
 <?php
 require_once __DIR__ . '/../config.php';
 
-// Sécurité de la connexion : tentatives (force brute)
+// Sécurité de la connexion : tentatives (force brute) et « se souvenir de moi »
 class ConnexionController
 {
     const MAX_ECHECS = 5;
     const SEUIL_CAPTCHA = 3;
     const MINUTES_BLOCAGE = 15;
+    const COOKIE = 'vivora_souvenir';
+    const JOURS_SOUVENIR = 30;
+
+    // Cookie « sélecteur:validateur ». La base garde le sélecteur (pour retrouver la ligne)
+    // et seulement le hash du validateur (pour le vérifier)
+    public function creerJetonSouvenir($utilisateurId)
+    {
+        $selecteur = bin2hex(random_bytes(12));
+        $validateur = bin2hex(random_bytes(32));
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('INSERT INTO jeton_connexion (utilisateur_id, selecteur, validateur_hash, expire_le)
+                                   VALUES (:utilisateur_id, :selecteur, :validateur_hash, DATE_ADD(NOW(), INTERVAL :jours DAY))');
+            $query->bindValue('utilisateur_id', $utilisateurId, PDO::PARAM_INT);
+            $query->bindValue('selecteur', $selecteur);
+            $query->bindValue('validateur_hash', hash('sha256', $validateur));
+            $query->bindValue('jours', self::JOURS_SOUVENIR, PDO::PARAM_INT);
+            $query->execute();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+        $this->ecrireCookie($selecteur . ':' . $validateur, time() + self::JOURS_SOUVENIR * 86400);
+        return true;
+    }
+
+    private function ecrireCookie($valeur, $expire)
+    {
+        setcookie(self::COOKIE, $valeur, [
+            'expires' => $expire,
+            'path' => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'
+        ]);
+        if ($expire < time()) {
+            unset($_COOKIE[self::COOKIE]);
+        }
+    }
+
+    public function selecteurCourant()
+    {
+        $valeur = $_COOKIE[self::COOKIE] ?? '';
+        return is_string($valeur) && preg_match('/^([a-f0-9]{24}):[a-f0-9]{64}$/', $valeur, $m) ? $m[1] : null;
+    }
+
+    // Renvoie l'utilisateur si le cookie est valable (et le remplace par un nouveau), sinon false
+    public function connecterParCookie()
+    {
+        $valeur = $_COOKIE[self::COOKIE] ?? '';
+        if (!is_string($valeur) || !preg_match('/^([a-f0-9]{24}):([a-f0-9]{64})$/', $valeur, $m)) {
+            $this->ecrireCookie('', time() - 3600);
+            return false;
+        }
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('SELECT j.id AS jeton_id, j.validateur_hash, u.*
+                                   FROM jeton_connexion j
+                                   INNER JOIN utilisateur u ON u.id = j.utilisateur_id
+                                   WHERE j.selecteur = :selecteur AND j.expire_le > NOW()');
+            $query->execute(['selecteur' => $m[1]]);
+            $ligne = $query->fetch();
+            if ($ligne) {
+                // Un jeton ne sert qu'une fois : on le supprime, qu'il soit bon ou non
+                $suppression = $db->prepare('DELETE FROM jeton_connexion WHERE id = :id');
+                $suppression->execute(['id' => $ligne['jeton_id']]);
+            }
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return false;
+        }
+        if (!$ligne || !hash_equals($ligne['validateur_hash'], hash('sha256', $m[2]))
+            || $ligne['statut'] !== 'actif' || !$ligne['email_verifie']) {
+            $this->ecrireCookie('', time() - 3600);
+            return false;
+        }
+        $this->creerJetonSouvenir($ligne['id']);
+        return $ligne;
+    }
+
+    // Déconnexion : supprimer le jeton de cet appareil et le cookie
+    public function oublierCetAppareil()
+    {
+        $selecteur = $this->selecteurCourant();
+        if ($selecteur !== null) {
+            $db = config::getConnexion();
+            try {
+                $query = $db->prepare('DELETE FROM jeton_connexion WHERE selecteur = :selecteur');
+                $query->execute(['selecteur' => $selecteur]);
+            } catch (Exception $e) {
+                echo 'Error ' . $e->getMessage();
+            }
+        }
+        if (isset($_COOKIE[self::COOKIE])) {
+            $this->ecrireCookie('', time() - 3600);
+        }
+    }
+
+    // Supprime les jetons de l'utilisateur (sauf, si on le donne, celui de cet appareil). Renvoie le nombre supprimé
+    public function supprimerJetonsUtilisateur($utilisateurId, $saufSelecteur = null)
+    {
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare('DELETE FROM jeton_connexion WHERE utilisateur_id = :utilisateur_id AND selecteur <> :selecteur');
+            $query->execute(['utilisateur_id' => $utilisateurId, 'selecteur' => $saufSelecteur ?? '']);
+            return $query->rowCount();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return 0;
+        }
+    }
 
     public function enregistrerTentative($email, $ip, $reussie)
     {

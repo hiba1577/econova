@@ -18,6 +18,8 @@ if ($demande && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($erreurs)) {
         $utilisateurController->reinitialiserMotDePasse($demande['utilisateur_id'], $_POST['mot_de_passe']);
         $jetonController->marquerUtilise('reinitialisation_mdp', $demande['id']);
+        $connexionController = new ConnexionController();
+        $connexionController->supprimerJetonsUtilisateur($demande['utilisateur_id']);
         if (estConnecte()) {
             fermerSession();
             session_start();

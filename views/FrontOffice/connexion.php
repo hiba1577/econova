@@ -56,14 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $renvoyerLien = true;
         } else {
             $connexionController->enregistrerTentative($email, $ip, true);
-            session_regenerate_id(true);
-            $_SESSION['user'] = [
-                'id' => $utilisateur['id'],
-                'nom' => $utilisateur['nom'],
-                'prenom' => $utilisateur['prenom'],
-                'email' => $utilisateur['email'],
-                'role' => $utilisateur['role']
-            ];
+            ouvrirSession($utilisateur);
+            if (!empty($_POST['souvenir'])) {
+                $connexionController->creerJetonSouvenir($utilisateur['id']);
+            }
             $_SESSION['message'] = 'Bienvenue ' . $utilisateur['prenom'] . ' !';
             if ($utilisateur['role'] === 'admin') {
                 header('Location: ../BackOffice/dashboard.php');
@@ -114,6 +110,11 @@ include __DIR__ . '/includes/header.php';
                 <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="requis">
                 <div class="erreur-champ"><?= htmlspecialchars($erreurs['mot_de_passe'] ?? '') ?></div>
                 <p class="small mt-1 mb-0"><a href="mot-de-passe-oublie.php">Mot de passe oublié ?</a></p>
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="souvenir" name="souvenir" value="1" <?= !empty($_POST['souvenir']) ? 'checked' : '' ?>>
+                <label class="form-check-label" for="souvenir">Se souvenir de moi (30 jours)</label>
+                <div class="form-text">À ne pas cocher sur un ordinateur partagé.</div>
               </div>
               <?php if ($captcha): ?>
                 <div class="mb-3 bloc-captcha">
