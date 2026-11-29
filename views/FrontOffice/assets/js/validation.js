@@ -140,6 +140,9 @@ function verifierChamp(champ) {
       message = 'Date invalide.';
     } else if (valeur < dateEnTexte(new Date())) {
       message = 'La date doit être aujourd\'hui ou plus tard.';
+    } else if (champ.dataset.apres && valeur < champ.dataset.apres) {
+      var morceaux = champ.dataset.apres.split('-');
+      message = 'Vous pourrez redonner votre sang à partir du ' + morceaux[2] + '/' + morceaux[1] + '/' + morceaux[0] + ' (3 mois après votre dernier don).';
     }
   } else if (regle === 'expiration') {
     var limite = new Date();

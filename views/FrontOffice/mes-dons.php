@@ -9,6 +9,7 @@ $dons = $donController->readDonsByUtilisateur($_SESSION['user']['id']);
 $statsDonateur = $donController->statistiquesDonateur($_SESSION['user']['id']);
 $badges = $donController->badges($statsDonateur);
 $prochainBadge = $donController->prochainBadge($statsDonateur);
+$prochainSang = $donController->prochainDonSang($_SESSION['user']['id']);
 
 $total = 0;
 $nbPhysiques = 0;

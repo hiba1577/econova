@@ -22,6 +22,7 @@ $profil = $profilController->getProfilByUserId($id);
 $statsDonateur = $donController->statistiquesDonateur($id);
 $badges = $donController->badges($statsDonateur);
 $prochainBadge = $donController->prochainBadge($statsDonateur);
+$prochainSang = $donController->prochainDonSang($_SESSION['user']['id']);
 $valeurs = $utilisateur;
 $valeursProfil = $profil ? $profil : ['besoin_visuel' => 0, 'besoin_moteur' => 0, 'besoin_auditif' => 0, 'taille_texte' => 'normal', 'contraste_fort' => 0, 'lecture_facile' => 0];
 $erreursInfos = [];

@@ -338,6 +338,28 @@ class DonController
         }
     }
 
+    // Date à partir de laquelle l'utilisateur peut redonner son sang : 3 mois après son dernier don validé
+    public function prochainDonSang($utilisateurId)
+    {
+        $sql = 'SELECT MAX(COALESCE(dp.date_disponibilite, DATE(d.date_don)))
+                FROM don d
+                INNER JOIN don_physique dp ON dp.don_id = d.id
+                WHERE d.utilisateur_id = :utilisateur_id AND dp.categorie = :sang AND d.statut IN (:valide, :recu)';
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['utilisateur_id' => $utilisateurId, 'sang' => 'sang', 'valide' => 'valide', 'recu' => 'recu']);
+            $dernier = $query->fetchColumn();
+            if (!$dernier) {
+                return null;
+            }
+            return (new DateTime($dernier))->modify('+3 months')->format('Y-m-d');
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return null;
+        }
+    }
+
     private function niveauAtteint($niveau, $stats)
     {
         return $stats['nombre'] >= $niveau['dons'] || ($niveau['montant'] !== null && $stats['total'] >= $niveau['montant']);

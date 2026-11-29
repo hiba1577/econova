@@ -18,6 +18,10 @@ foreach ($campagnes as $c) {
     $partenairesCampagnes[(string) $c['id']] = (string) $c['partenaire_id'];
 }
 
+// Don de sang : 3 mois minimum après le dernier don de sang validé
+$prochainSang = $donController->prochainDonSang($_SESSION['user']['id']);
+$sangBloque = $prochainSang !== null && $prochainSang > date('Y-m-d');
+
 $partenaires = $partenaireController->readPartenairesActifs();
 $idsValides = [];
 $idsSante = [];
@@ -84,6 +88,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs['campagne_id'] = 'Cette campagne n\'est plus en cours.';
     } elseif ($campagneId !== '' && $partenairesCampagnes[$campagneId] !== (string) ($_POST['partenaire_id'] ?? '')) {
         $erreurs['campagne_id'] = 'Cette campagne appartient à un autre partenaire.';
+    }
+    $donDeSang = ($_POST['type_don'] ?? '') === 'physique' && ($_POST['categorie'] ?? '') === 'sang';
+    if ($donDeSang && $sangBloque && !isset($erreurs['date_disponibilite']) && ($_POST['date_disponibilite'] ?? '') < $prochainSang) {
+        $erreurs['date_disponibilite'] = 'Vous pourrez redonner votre sang à partir du ' . date('d/m/Y', strtotime($prochainSang)) . ' (3 mois après votre dernier don).';
     }
 
     if (empty($erreurs)) {
@@ -297,6 +305,13 @@ include __DIR__ . '/includes/header.php';
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="sang">
                   <h3 class="mb-3"><i class="bi bi-droplet-fill" aria-hidden="true"></i> Don de sang</h3>
+                  <?php if ($sangBloque): ?>
+                    <div class="alert alert-warning" id="aide-delai-sang">
+                      <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                      Il faut attendre 3 mois entre deux dons de sang. Vous pourrez redonner votre sang à partir du
+                      <strong><?= htmlspecialchars(date('d/m/Y', strtotime($prochainSang))) ?></strong> : choisissez une date de disponibilité à partir de ce jour.
+                    </div>
+                  <?php endif; ?>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="groupe_sanguin" class="form-label">Groupe sanguin</label>
@@ -310,7 +325,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col-md-6 mb-3">
                       <label for="date_disponibilite" class="form-label">Date de disponibilité</label>
-                      <input type="date" id="date_disponibilite" name="date_disponibilite" class="form-control" data-regle="datefuture" min="<?= date('Y-m-d') ?>" value="<?= htmlspecialchars($valeurs['date_disponibilite'] ?? '') ?>">
+                      <input type="date" id="date_disponibilite" name="date_disponibilite" class="form-control" data-regle="datefuture" min="<?= $sangBloque ? htmlspecialchars($prochainSang) : date('Y-m-d') ?>" <?= $sangBloque ? 'data-apres="' . htmlspecialchars($prochainSang) . '" aria-describedby="aide-delai-sang"' : '' ?> value="<?= htmlspecialchars($valeurs['date_disponibilite'] ?? '') ?>">
                       <div class="erreur-champ"><?= htmlspecialchars($erreurs['date_disponibilite'] ?? '') ?></div>
                     </div>
                   </div>

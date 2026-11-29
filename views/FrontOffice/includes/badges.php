@@ -13,6 +13,16 @@
       </li>
     <?php endforeach; ?>
   </ul>
+  <?php if ($prochainSang !== null): ?>
+    <p class="info-sang mt-3 mb-0">
+      <span aria-hidden="true">🩸</span>
+      <?php if ($prochainSang > date('Y-m-d')): ?>
+        Prochain don de sang possible à partir du <strong><?= htmlspecialchars(date('d/m/Y', strtotime($prochainSang))) ?></strong> (3 mois après votre dernier don).
+      <?php else: ?>
+        Vous pouvez de nouveau donner votre sang. <a href="faire-don.php?type=physique">Faire un don de sang</a>
+      <?php endif; ?>
+    </p>
+  <?php endif; ?>
   <?php if ($prochainBadge): ?>
     <p class="mb-1 mt-3"><strong>Prochain badge : <span aria-hidden="true"><?= $prochainBadge['icone'] ?></span> <?= htmlspecialchars($prochainBadge['nom']) ?></strong></p>
     <div class="progress progression-campagne mb-1" role="progressbar" aria-label="Progression vers le badge <?= htmlspecialchars($prochainBadge['nom']) ?>" aria-valuenow="<?= $prochainBadge['progression'] ?>" aria-valuemin="0" aria-valuemax="100">
