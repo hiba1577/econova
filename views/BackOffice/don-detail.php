@@ -125,6 +125,7 @@ include __DIR__ . '/includes/header.php';
                     </form>
                   <?php endif; ?>
                 <?php endforeach; ?>
+                <a href="../FrontOffice/recu-don.php?id=<?= (int) $don['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-receipt" aria-hidden="true"></i> Reçu</a>
                 <a href="dons-liste.php<?= $physique ? '?type=physique' : '' ?>" class="btn btn-sm btn-outline-secondary ms-auto">Retour à la liste</a>
               </div>
             </div>

@@ -1065,3 +1065,141 @@ html.contraste-fort .badge-donateur.obtenu {
 html.contraste-fort .badge-donateur.obtenu .etat-badge {
   color: #ffd60a;
 }
+
+.recu-don {
+  background: #fff;
+  color: #1a1a1a;
+  padding: 32px;
+  border: 2px solid var(--vivora-fonce);
+  border-radius: 10px;
+}
+
+.recu-don .nom-site {
+  font-family: var(--heading-font);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--vivora-fonce);
+}
+
+.recu-don .numero-recu {
+  font-family: monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.recu-don dt {
+  font-weight: 600;
+}
+
+.recu-don .montant-recu {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.qrcode-recu {
+  display: inline-block;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #ccc;
+  min-width: 158px;
+  min-height: 158px;
+}
+
+.qrcode-recu img,
+.qrcode-recu canvas {
+  display: block;
+  margin: 0 auto;
+}
+
+.note-recu {
+  border-top: 1px dashed #999;
+  padding-top: 12px;
+  font-size: 0.95rem;
+}
+
+html.contraste-fort .recu-don {
+  background: #000 !important;
+  color: #fff;
+  border-color: #fff;
+}
+
+html.contraste-fort .recu-don .nom-site {
+  color: #fff;
+}
+
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 12pt;
+  }
+
+  .header,
+  .footer,
+  .page-title,
+  .actions-recu,
+  .scroll-top,
+  #preloader,
+  .lien-evitement,
+  .alert,
+  .barre-accessibilite,
+  .lecture-vocale {
+    display: none !important;
+  }
+
+  .section {
+    padding: 0 !important;
+  }
+
+  .container,
+  .col-lg-8 {
+    max-width: 100% !important;
+    width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  html body,
+  html.contraste-fort body,
+  html.contraste-fort .section,
+  html .recu-don,
+  html.contraste-fort .recu-don {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #000 !important;
+    box-shadow: none;
+  }
+
+  html .recu-don *,
+  html.contraste-fort .recu-don * {
+    color: #000 !important;
+    letter-spacing: normal !important;
+  }
+
+  .recu-don .badge {
+    border: 1px solid #000;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .recu-don .row {
+    display: flex !important;
+  }
+
+  .recu-don .col-sm-8 {
+    width: 66% !important;
+  }
+
+  .recu-don .col-sm-4 {
+    width: 34% !important;
+  }
+
+  .recu-don a {
+    color: #000;
+    text-decoration: none;
+  }
+}

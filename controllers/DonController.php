@@ -360,6 +360,12 @@ class DonController
         }
     }
 
+    // Numéro de reçu : VIV-ANNÉE-ID (ex. VIV-2026-00018)
+    public function numeroRecu($don)
+    {
+        return 'VIV-' . date('Y', strtotime($don['date_don'])) . '-' . str_pad($don['id'], 5, '0', STR_PAD_LEFT);
+    }
+
     private function niveauAtteint($niveau, $stats)
     {
         return $stats['nombre'] >= $niveau['dons'] || ($niveau['montant'] !== null && $stats['total'] >= $niveau['montant']);

@@ -63,6 +63,7 @@ include __DIR__ . '/includes/header.php';
                   <th>Paiement</th>
                   <th>Message</th>
                   <th>Statut</th>
+                  <th><span class="visually-hidden">Reçu</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -76,6 +77,7 @@ include __DIR__ . '/includes/header.php';
                     <td><?= htmlspecialchars($moyens[$d['moyen_paiement']] ?? '-') ?></td>
                     <td><?= htmlspecialchars($d['message'] ?? '') ?></td>
                     <td><span class="badge <?= $statuts[$d['statut']][1] ?>"><?= $statuts[$d['statut']][0] ?></span></td>
+                    <td><a href="recu-don.php?id=<?= (int) $d['id'] ?>" class="btn btn-sm btn-outline-vivora" aria-label="Reçu du don du <?= htmlspecialchars(date('d/m/Y', strtotime($d['date_don']))) ?>"><i class="bi bi-receipt" aria-hidden="true"></i> Reçu</a></td>
                   </tr>
                 <?php endforeach; ?>
               </tbody>

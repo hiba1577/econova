@@ -195,7 +195,8 @@ include __DIR__ . '/includes/header.php';
                 <?php endif; ?>
               </dl>
               <div class="mt-4 d-flex flex-wrap gap-2">
-                <a href="mes-dons.php" class="btn btn-vivora">Voir mes dons</a>
+                <a href="recu-don.php?id=<?= (int) $confirmation['id'] ?>" class="btn btn-vivora"><i class="bi bi-receipt" aria-hidden="true"></i> Voir le reçu</a>
+                <a href="mes-dons.php" class="btn btn-outline-vivora">Voir mes dons</a>
                 <a href="faire-don.php" class="btn btn-outline-vivora">Faire un autre don</a>
               </div>
             </div>
