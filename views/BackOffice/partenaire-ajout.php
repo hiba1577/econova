@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_POST['statut'],
                 $_POST['date_debut']
             );
+            $partenaireController->criteresDepuisFormulaire($partenaire, $_POST);
             $id = $partenaireController->Create($partenaire);
             if ($id) {
                 $_SESSION['message'] = 'Le partenaire a été ajouté.';
@@ -104,6 +105,7 @@ include __DIR__ . '/includes/header.php';
                   <input type="date" id="date_debut" name="date_debut" class="form-control" data-regle="date" value="<?= htmlspecialchars($valeurs['date_debut'] ?? '') ?>">
                   <div class="erreur-champ"><?= htmlspecialchars($erreurs['date_debut'] ?? '') ?></div>
                 </div>
+                <?php include __DIR__ . '/includes/criteres-accessibilite.php'; ?>
               </div>
             </div>
             <div class="card-footer d-flex gap-2">

@@ -715,3 +715,49 @@ html.contraste-fort [tabindex]:focus-visible,
 html.contraste-fort .btn:focus-visible {
   outline: 3px solid #ffd60a !important;
 }
+
+.etoiles {
+  color: #b8860b;
+  font-size: 1.15rem;
+  letter-spacing: 2px;
+}
+
+.etoiles.grand {
+  font-size: 1.5rem;
+}
+
+.bloc-score {
+  background: var(--vivora-pale);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.liste-criteres li {
+  margin-bottom: 4px;
+}
+
+.liste-criteres li.oui i {
+  color: #1F7A72;
+}
+
+.liste-criteres li.non {
+  color: #555;
+}
+
+.liste-criteres li.non i {
+  color: #b02a37;
+}
+
+html.contraste-fort .etoiles {
+  color: #ffd60a;
+}
+
+html.contraste-fort .bloc-score {
+  background: #000;
+  border: 2px solid #fff;
+}
+
+html.contraste-fort .liste-criteres li,
+html.contraste-fort .liste-criteres li i {
+  color: #fff;
+}

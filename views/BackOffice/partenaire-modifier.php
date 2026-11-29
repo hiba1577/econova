@@ -20,6 +20,9 @@ $types = ['association' => 'Association', 'clinique' => 'Clinique', 'pharmacie' 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifierFormulaire();
     $valeurs = array_merge($partenaire, $_POST);
+    foreach (array_keys(PartenaireController::CRITERES) as $cle) {
+        $valeurs[$cle] = isset($_POST[$cle]) ? 1 : 0;
+    }
     $erreurs = $partenaireController->valider($_POST);
 
     if (empty($erreurs)) {
@@ -46,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_POST['statut'],
                 $_POST['date_debut']
             );
+            $partenaireController->criteresDepuisFormulaire($modifie, $_POST);
             if ($partenaireController->Update($modifie, $id)) {
                 $_SESSION['message'] = 'Le partenaire a été modifié.';
                 header('Location: partenaire-detail.php?id=' . $id);
@@ -121,6 +125,7 @@ include __DIR__ . '/includes/header.php';
                   <input type="date" id="date_debut" name="date_debut" class="form-control" data-regle="date" value="<?= htmlspecialchars($valeurs['date_debut'] ?? '') ?>">
                   <div class="erreur-champ"><?= htmlspecialchars($erreurs['date_debut'] ?? '') ?></div>
                 </div>
+                <?php include __DIR__ . '/includes/criteres-accessibilite.php'; ?>
               </div>
             </div>
             <div class="card-footer d-flex gap-2">

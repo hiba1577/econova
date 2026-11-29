@@ -16,13 +16,24 @@ class PartenaireController
         }
     }
 
-    public function readPartenairesActifs($type = '')
+    const CRITERES = [
+        'rampe_acces' => 'Rampe d\'accès',
+        'ascenseur' => 'Ascenseur',
+        'parking_handicap' => 'Parking handicapé',
+        'toilettes_adaptees' => 'Toilettes adaptées',
+        'langue_des_signes' => 'Accueil en langue des signes'
+    ];
+
+    public function readPartenairesActifs($type = '', $fauteuil = false)
     {
         $sql = 'SELECT * FROM partenaire WHERE statut = :statut';
         $params = ['statut' => 'actif'];
         if ($type !== '') {
             $sql .= ' AND type = :type';
             $params['type'] = $type;
+        }
+        if ($fauteuil) {
+            $sql .= ' AND rampe_acces = 1 AND ascenseur = 1';
         }
         $sql .= ' ORDER BY nom';
         $db = config::getConnexion();
@@ -51,22 +62,14 @@ class PartenaireController
 
     public function Create(Partenaire $partenaire)
     {
-        $sql = 'INSERT INTO partenaire (nom, type, email, telephone, adresse, description, logo, statut, date_debut)
-                VALUES (:nom, :type, :email, :telephone, :adresse, :description, :logo, :statut, :date_debut)';
+        $sql = 'INSERT INTO partenaire (nom, type, email, telephone, adresse, description, logo, statut, date_debut,
+                rampe_acces, ascenseur, parking_handicap, toilettes_adaptees, langue_des_signes)
+                VALUES (:nom, :type, :email, :telephone, :adresse, :description, :logo, :statut, :date_debut,
+                :rampe_acces, :ascenseur, :parking_handicap, :toilettes_adaptees, :langue_des_signes)';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
-            $query->execute([
-                'nom' => $partenaire->getNom(),
-                'type' => $partenaire->getType(),
-                'email' => $partenaire->getEmail(),
-                'telephone' => $partenaire->getTelephone(),
-                'adresse' => $partenaire->getAdresse(),
-                'description' => $partenaire->getDescription(),
-                'logo' => $partenaire->getLogo(),
-                'statut' => $partenaire->getStatut(),
-                'date_debut' => $partenaire->getDateDebut()
-            ]);
+            $query->execute($this->parametres($partenaire));
             return $db->lastInsertId();
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
@@ -78,27 +81,62 @@ class PartenaireController
     {
         $sql = 'UPDATE partenaire SET nom = :nom, type = :type, email = :email, telephone = :telephone,
                 adresse = :adresse, description = :description, logo = :logo, statut = :statut,
-                date_debut = :date_debut WHERE id = :id';
+                date_debut = :date_debut, rampe_acces = :rampe_acces, ascenseur = :ascenseur,
+                parking_handicap = :parking_handicap, toilettes_adaptees = :toilettes_adaptees,
+                langue_des_signes = :langue_des_signes WHERE id = :id';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
-            $query->execute([
-                'id' => $id,
-                'nom' => $partenaire->getNom(),
-                'type' => $partenaire->getType(),
-                'email' => $partenaire->getEmail(),
-                'telephone' => $partenaire->getTelephone(),
-                'adresse' => $partenaire->getAdresse(),
-                'description' => $partenaire->getDescription(),
-                'logo' => $partenaire->getLogo(),
-                'statut' => $partenaire->getStatut(),
-                'date_debut' => $partenaire->getDateDebut()
-            ]);
+            $query->execute(array_merge(['id' => $id], $this->parametres($partenaire)));
             return true;
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
             return false;
         }
+    }
+
+    private function parametres(Partenaire $partenaire)
+    {
+        return [
+            'nom' => $partenaire->getNom(),
+            'type' => $partenaire->getType(),
+            'email' => $partenaire->getEmail(),
+            'telephone' => $partenaire->getTelephone(),
+            'adresse' => $partenaire->getAdresse(),
+            'description' => $partenaire->getDescription(),
+            'logo' => $partenaire->getLogo(),
+            'statut' => $partenaire->getStatut(),
+            'date_debut' => $partenaire->getDateDebut(),
+            'rampe_acces' => $partenaire->getRampeAcces(),
+            'ascenseur' => $partenaire->getAscenseur(),
+            'parking_handicap' => $partenaire->getParkingHandicap(),
+            'toilettes_adaptees' => $partenaire->getToilettesAdaptees(),
+            'langue_des_signes' => $partenaire->getLangueDesSignes()
+        ];
+    }
+
+    // Score sur 5 : un point par critère d'accessibilité
+    public function scoreAccessibilite($p)
+    {
+        $score = 0;
+        foreach (array_keys(self::CRITERES) as $critere) {
+            $score += (int) $p[$critere];
+        }
+        return $score;
+    }
+
+    public function etoiles($score)
+    {
+        return str_repeat('★', $score) . str_repeat('☆', 5 - $score);
+    }
+
+    public function criteresDepuisFormulaire(Partenaire $partenaire, $donnees)
+    {
+        $partenaire->setRampeAcces(isset($donnees['rampe_acces']) ? 1 : 0);
+        $partenaire->setAscenseur(isset($donnees['ascenseur']) ? 1 : 0);
+        $partenaire->setParkingHandicap(isset($donnees['parking_handicap']) ? 1 : 0);
+        $partenaire->setToilettesAdaptees(isset($donnees['toilettes_adaptees']) ? 1 : 0);
+        $partenaire->setLangueDesSignes(isset($donnees['langue_des_signes']) ? 1 : 0);
     }
 
     public function Delete($id)

@@ -9,7 +9,8 @@ if (!isset($types[$type])) {
 }
 
 $partenaireController = new PartenaireController();
-$partenaires = $partenaireController->readPartenairesActifs($type);
+$fauteuil = ($_GET['fauteuil'] ?? '') === '1';
+$partenaires = $partenaireController->readPartenairesActifs($type, $fauteuil);
 
 $titre = 'Nos partenaires';
 $sousTitre = 'Associations, cliniques, pharmacies et sponsors engagés pour l\'inclusion';
@@ -21,15 +22,23 @@ include __DIR__ . '/includes/header.php';
       <div class="container">
 
         <div class="filtres-partenaires text-center mb-4">
-          <a href="partenaires.php" class="btn <?= $type === '' ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1">Tous</a>
+          <a href="partenaires.php<?= $fauteuil ? '?fauteuil=1' : '' ?>" class="btn <?= $type === '' ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" <?= $type === '' ? 'aria-current="true"' : '' ?>>Tous</a>
           <?php foreach ($types as $cle => $libelle): ?>
-            <a href="partenaires.php?type=<?= htmlspecialchars($cle) ?>" class="btn <?= $type === $cle ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1"><?= htmlspecialchars($libelle) ?></a>
+            <a href="partenaires.php?<?= htmlspecialchars(http_build_query(array_filter(['type' => $cle, 'fauteuil' => $fauteuil ? '1' : '']))) ?>" class="btn <?= $type === $cle ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" <?= $type === $cle ? 'aria-current="true"' : '' ?>><?= htmlspecialchars($libelle) ?></a>
           <?php endforeach; ?>
+          <div class="mt-2">
+            <a href="partenaires.php?<?= htmlspecialchars(http_build_query(array_filter(['type' => $type, 'fauteuil' => $fauteuil ? '' : '1']))) ?>" class="btn <?= $fauteuil ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" aria-pressed="<?= $fauteuil ? 'true' : 'false' ?>">
+              <i class="bi bi-person-wheelchair" aria-hidden="true"></i> Partenaires accessibles en fauteuil
+            </a>
+          </div>
+          <?php if ($fauteuil): ?>
+            <p class="small mt-2 mb-0">Seuls les lieux avec une rampe d'accès et un ascenseur sont affichés.</p>
+          <?php endif; ?>
         </div>
 
         <div class="row gy-4">
           <?php if (empty($partenaires)): ?>
-            <p class="text-center">Aucun partenaire dans cette catégorie.</p>
+            <p class="text-center">Aucun partenaire ne correspond à ces critères.</p>
           <?php endif; ?>
           <?php foreach ($partenaires as $p): ?>
             <div class="col-lg-4 col-md-6">
@@ -45,6 +54,11 @@ include __DIR__ . '/includes/header.php';
                     <span class="badge badge-vivora"><?= htmlspecialchars(ucfirst($p['type'])) ?></span>
                   </div>
                 </div>
+                <?php $score = $partenaireController->scoreAccessibilite($p); ?>
+                <p class="mb-2">
+                  <span class="etoiles" role="img" aria-label="Score d'accessibilité : <?= $score ?> sur 5"><?= $partenaireController->etoiles($score) ?></span>
+                  <span class="small"><?= $score ?>/5 accessibilité</span>
+                </p>
                 <p><?= htmlspecialchars(mb_strimwidth($p['description'] ?? '', 0, 140, '...')) ?></p>
                 <p class="small mb-3"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($p['adresse']) ?></p>
                 <a href="partenaire-detail.php?id=<?= (int) $p['id'] ?>" class="btn btn-outline-vivora btn-sm">Voir la fiche</a>

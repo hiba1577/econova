@@ -12,8 +12,13 @@ class Partenaire
     private $logo;
     private $statut;
     private $dateDebut;
+    private $rampeAcces;
+    private $ascenseur;
+    private $parkingHandicap;
+    private $toilettesAdaptees;
+    private $langueDesSignes;
 
-    public function __construct($id, $nom, $type, $email, $telephone, $adresse, $description, $logo = null, $statut = 'actif', $dateDebut = null)
+    public function __construct($id, $nom, $type, $email, $telephone, $adresse, $description, $logo = null, $statut = 'actif', $dateDebut = null, $rampeAcces = 0, $ascenseur = 0, $parkingHandicap = 0, $toilettesAdaptees = 0, $langueDesSignes = 0)
     {
         $this->id = $id;
         $this->nom = $nom;
@@ -25,6 +30,11 @@ class Partenaire
         $this->logo = $logo;
         $this->statut = $statut;
         $this->dateDebut = $dateDebut;
+        $this->rampeAcces = $rampeAcces;
+        $this->ascenseur = $ascenseur;
+        $this->parkingHandicap = $parkingHandicap;
+        $this->toilettesAdaptees = $toilettesAdaptees;
+        $this->langueDesSignes = $langueDesSignes;
     }
 
     public function getId()
@@ -125,5 +135,55 @@ class Partenaire
     public function setDateDebut($dateDebut)
     {
         $this->dateDebut = $dateDebut;
+    }
+
+    public function getRampeAcces()
+    {
+        return $this->rampeAcces;
+    }
+
+    public function setRampeAcces($rampeAcces)
+    {
+        $this->rampeAcces = $rampeAcces;
+    }
+
+    public function getAscenseur()
+    {
+        return $this->ascenseur;
+    }
+
+    public function setAscenseur($ascenseur)
+    {
+        $this->ascenseur = $ascenseur;
+    }
+
+    public function getParkingHandicap()
+    {
+        return $this->parkingHandicap;
+    }
+
+    public function setParkingHandicap($parkingHandicap)
+    {
+        $this->parkingHandicap = $parkingHandicap;
+    }
+
+    public function getToilettesAdaptees()
+    {
+        return $this->toilettesAdaptees;
+    }
+
+    public function setToilettesAdaptees($toilettesAdaptees)
+    {
+        $this->toilettesAdaptees = $toilettesAdaptees;
+    }
+
+    public function getLangueDesSignes()
+    {
+        return $this->langueDesSignes;
+    }
+
+    public function setLangueDesSignes($langueDesSignes)
+    {
+        $this->langueDesSignes = $langueDesSignes;
     }
 }

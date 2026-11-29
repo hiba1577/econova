@@ -42,6 +42,22 @@ include __DIR__ . '/includes/header.php';
                 <li class="mb-2"><i class="bi bi-telephone" aria-hidden="true"></i> <?= htmlspecialchars($partenaire['telephone']) ?></li>
                 <li class="mb-2"><i class="bi bi-calendar-check" aria-hidden="true"></i> Partenaire depuis le <?= htmlspecialchars(date('d/m/Y', strtotime($partenaire['date_debut']))) ?></li>
               </ul>
+              <?php $score = $partenaireController->scoreAccessibilite($partenaire); ?>
+              <div class="bloc-score text-start mb-3">
+                <h3 class="h6 mb-1">Accessibilité du lieu</h3>
+                <p class="mb-2">
+                  <span class="etoiles grand" role="img" aria-label="Score d'accessibilité : <?= $score ?> sur 5"><?= $partenaireController->etoiles($score) ?></span>
+                  <strong><?= $score ?>/5</strong>
+                </p>
+                <ul class="list-unstyled liste-criteres mb-0">
+                  <?php foreach (PartenaireController::CRITERES as $cle => $libelle): ?>
+                    <li class="<?= $partenaire[$cle] ? 'oui' : 'non' ?>">
+                      <i class="bi <?= $partenaire[$cle] ? 'bi-check-circle-fill' : 'bi-x-circle' ?>" aria-hidden="true"></i>
+                      <?= htmlspecialchars($libelle) ?> : <?= $partenaire[$cle] ? 'oui' : 'non' ?>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+              </div>
               <a href="faire-don.php?partenaire=<?= (int) $partenaire['id'] ?>" class="btn btn-vivora btn-lg w-100"><i class="bi bi-heart" aria-hidden="true"></i> Faire un don</a>
             </div>
           </div>

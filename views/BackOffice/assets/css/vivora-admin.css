@@ -244,3 +244,13 @@ html.contraste-fort [tabindex]:focus-visible,
 html.contraste-fort .btn:focus-visible {
   outline: 3px solid #ffd60a !important;
 }
+
+.etoiles {
+  color: #b8860b;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+}
+
+html.contraste-fort .etoiles {
+  color: #ffd60a;
+}

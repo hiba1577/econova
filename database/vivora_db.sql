@@ -39,7 +39,12 @@ CREATE TABLE partenaire (
     description TEXT,
     logo VARCHAR(255) DEFAULT NULL,
     statut ENUM('actif','inactif') NOT NULL DEFAULT 'actif',
-    date_debut DATE NOT NULL
+    date_debut DATE NOT NULL,
+    rampe_acces TINYINT(1) NOT NULL DEFAULT 0,
+    ascenseur TINYINT(1) NOT NULL DEFAULT 0,
+    parking_handicap TINYINT(1) NOT NULL DEFAULT 0,
+    toilettes_adaptees TINYINT(1) NOT NULL DEFAULT 0,
+    langue_des_signes TINYINT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE publicite (
@@ -105,11 +110,11 @@ INSERT INTO profil_accessibilite (user_id, besoin_visuel, besoin_moteur, besoin_
 (4, 0, 0, 1, 'normal', 0, 1),
 (5, 1, 0, 1, 'tres-grand', 0, 1);
 
-INSERT INTO partenaire (id, nom, type, email, telephone, adresse, description, logo, statut, date_debut) VALUES
-(1, 'Association Pas à Pas', 'association', 'contact@pasapas.tn', '71111222', '12 rue de la Liberté, Tunis', 'Association qui accompagne les personnes à mobilité réduite dans leurs activités sportives.', NULL, 'actif', '2026-09-01'),
-(2, 'Clinique Horizon Santé', 'clinique', 'accueil@horizon-sante.tn', '71333444', 'Avenue Habib Bourguiba, Ariana', 'Clinique avec des cabinets accessibles et un accueil en langue des signes.', NULL, 'actif', '2026-09-10'),
-(3, 'Pharmacie du Lac Vert', 'pharmacie', 'pharmacie@lacvert.tn', '71555666', '5 rue du Lac, Les Berges du Lac', 'Pharmacie de garde avec livraison à domicile pour les personnes âgées.', NULL, 'actif', '2026-10-01'),
-(4, 'BienEtre Sport', 'sponsor', 'sponsor@bienetresport.tn', '71777888', 'Zone industrielle, La Marsa', 'Marque de matériel de sport adapté, sponsor des événements Vivora.', NULL, 'inactif', '2026-10-15');
+INSERT INTO partenaire (id, nom, type, email, telephone, adresse, description, logo, statut, date_debut, rampe_acces, ascenseur, parking_handicap, toilettes_adaptees, langue_des_signes) VALUES
+(1, 'Association Pas à Pas', 'association', 'contact@pasapas.tn', '71111222', '12 rue de la Liberté, Tunis', 'Association qui accompagne les personnes à mobilité réduite dans leurs activités sportives.', NULL, 'actif', '2026-09-01', 1, 1, 1, 1, 0),
+(2, 'Clinique Horizon Santé', 'clinique', 'accueil@horizon-sante.tn', '71333444', 'Avenue Habib Bourguiba, Ariana', 'Clinique avec des cabinets accessibles et un accueil en langue des signes.', NULL, 'actif', '2026-09-10', 1, 1, 1, 1, 1),
+(3, 'Pharmacie du Lac Vert', 'pharmacie', 'pharmacie@lacvert.tn', '71555666', '5 rue du Lac, Les Berges du Lac', 'Pharmacie de garde avec livraison à domicile pour les personnes âgées.', NULL, 'actif', '2026-10-01', 1, 0, 0, 0, 0),
+(4, 'BienEtre Sport', 'sponsor', 'sponsor@bienetresport.tn', '71777888', 'Zone industrielle, La Marsa', 'Marque de matériel de sport adapté, sponsor des événements Vivora.', NULL, 'inactif', '2026-10-15', 1, 1, 0, 1, 0);
 
 INSERT INTO publicite (partenaire_id, titre, description, image, lien, date_debut, date_fin, statut) VALUES
 (1, 'Marche solidaire du dimanche', 'Une marche adaptée de 3 km ouverte à tous, avec accompagnateurs.', 'pub1.jpg', 'https://www.example.com/marche', DATE_SUB(CURDATE(), INTERVAL 10 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'active'),

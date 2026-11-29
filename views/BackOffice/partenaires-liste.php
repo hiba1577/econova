@@ -28,6 +28,7 @@ include __DIR__ . '/includes/header.php';
                   <th>Type</th>
                   <th>E-mail</th>
                   <th>Téléphone</th>
+                  <th>Accessibilité</th>
                   <th>Statut</th>
                   <th>Depuis</th>
                   <th class="text-end">Actions</th>
@@ -35,7 +36,7 @@ include __DIR__ . '/includes/header.php';
               </thead>
               <tbody>
                 <?php if (empty($partenaires)): ?>
-                  <tr><td colspan="8" class="text-center">Aucun partenaire.</td></tr>
+                  <tr><td colspan="9" class="text-center">Aucun partenaire.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($partenaires as $p): ?>
                   <tr>
@@ -50,6 +51,7 @@ include __DIR__ . '/includes/header.php';
                     <td><?= htmlspecialchars(ucfirst($p['type'])) ?></td>
                     <td><?= htmlspecialchars($p['email']) ?></td>
                     <td><?= htmlspecialchars($p['telephone']) ?></td>
+                    <td><span class="etoiles" role="img" aria-label="Score d'accessibilité : <?= $partenaireController->scoreAccessibilite($p) ?> sur 5"><?= $partenaireController->etoiles($partenaireController->scoreAccessibilite($p)) ?></span></td>
                     <td><span class="badge <?= $p['statut'] === 'actif' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= htmlspecialchars(ucfirst($p['statut'])) ?></span></td>
                     <td><?= htmlspecialchars(date('d/m/Y', strtotime($p['date_debut']))) ?></td>
                     <td class="text-end text-nowrap">
