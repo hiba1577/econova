@@ -3,6 +3,10 @@ require_once __DIR__ . '/../../avatar.php';
 $titre = $titre ?? 'Vivora';
 $pageActive = $pageActive ?? '';
 $connecte = estConnecte();
+// Module 5
+require_once __DIR__ . '/../../../controllers/ArticleController.php';
+$articleController = $articleController ?? new ArticleController();
+// End Module 5
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -38,6 +42,10 @@ $connecte = estConnecte();
         </div>
         <div class="social-links d-none d-md-flex align-items-center">
           <?php if ($connecte): ?>
+            <?php // Module 5
+            if ($articleController->peutPublier($_SESSION['user'])): ?>
+              <a href="mes-articles.php" class="text-white me-2">Mes articles</a>
+            <?php endif; // Module 5 ?>
             <a href="mon-profil.php" class="text-white me-2 lien-profil-entete"><?= afficherAvatar($_SESSION['user']['prenom'], $_SESSION['user']['nom'], $_SESSION['user']['photo'] ?? null, 'mini') ?> <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?></a>
           <?php else: ?>
             <span class="text-white me-2"><i class="bi bi-universal-access"></i> Santé et bien-être inclusif</span>
@@ -56,6 +64,9 @@ $connecte = estConnecte();
           <ul>
             <li><a href="index.php" class="<?= $pageActive === 'accueil' ? 'active' : '' ?>">Accueil</a></li>
             <li><a href="#">Autres modules</a></li>
+            <!-- Module 5 -->
+            <li><a href="articles.php" class="<?= $pageActive === 'communaute' ? 'active' : '' ?>">Communauté</a></li>
+            <!-- /Module 5 -->
             <?php if ($connecte): ?>
               <li><a href="mon-profil.php" class="<?= $pageActive === 'profil' ? 'active' : '' ?>">Mon profil</a></li>
               <?php if (estAdmin()): ?>

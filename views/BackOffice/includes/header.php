@@ -3,6 +3,11 @@ require_once __DIR__ . '/../../avatar.php';
 $titre = $titre ?? 'Back office';
 $menu = $menu ?? '';
 $groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout', 'journal'], true);
+// Module 5
+$groupeCommunaute = in_array($menu, ['articles', 'commentaires'], true);
+require_once __DIR__ . '/../../../controllers/CommentaireController.php';
+$nbCommentairesSignales = (new CommentaireController())->compterSignales();
+// End Module 5
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -96,6 +101,28 @@ $groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout', 'jou
               <p>Autres modules</p>
             </a>
           </li>
+          <!-- Module 5 -->
+          <li class="nav-header">COMMUNAUTÉ</li>
+
+          <li class="nav-item <?= $groupeCommunaute ? 'menu-open' : '' ?>">
+            <a href="#" class="nav-link <?= $groupeCommunaute ? 'active' : '' ?>">
+              <i class="nav-icon bi bi-chat-square-text"></i>
+              <p>Communauté <i class="nav-arrow bi bi-chevron-right"></i></p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="articles-liste.php" class="nav-link <?= $menu === 'articles' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Articles</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="commentaires-liste.php" class="nav-link <?= $menu === 'commentaires' ? 'active' : '' ?>">
+                  <i class="nav-icon bi bi-circle"></i><p>Commentaires
+                  <?php if ($nbCommentairesSignales > 0): ?><span class="badge text-bg-danger float-end"><?= (int) $nbCommentairesSignales ?></span><?php endif; ?>
+                  </p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <!-- /Module 5 -->
         </ul>
       </nav>
     </div>

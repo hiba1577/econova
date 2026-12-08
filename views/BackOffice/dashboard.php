@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
+// Module 5
+require_once __DIR__ . '/../../controllers/ArticleController.php';
+require_once __DIR__ . '/../../controllers/CommentaireController.php';
+// End Module 5
 
 exigerAdmin();
 
@@ -10,6 +14,13 @@ $nbUtilisateurs = $utilisateurController->compterUtilisateurs();
 $nbBloques = $utilisateurController->compterBloques();
 $nbActifs = $nbUtilisateurs - $nbBloques;
 $derniersInscrits = $utilisateurController->rechercherUtilisateurs('', '', '', 'recent', 1, 5);
+// Module 5
+$articleController = new ArticleController();
+$commentaireController = new CommentaireController();
+$nbArticles = $articleController->compterArticles();
+$nbCommentaires = $commentaireController->compterTousCommentaires();
+$nbCommentairesSignales = $commentaireController->compterSignales();
+// End Module 5
 
 // Données des graphiques (Chart.js) : un graphique = des libellés et des valeurs
 $inscriptions = $utilisateurController->inscriptionsParMois(6);
@@ -86,6 +97,29 @@ include __DIR__ . '/includes/header.php';
               <a href="utilisateurs-liste.php?statut=non_verifie" class="small-box-footer link-dark link-underline-opacity-0">Voir les comptes <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
             </div>
           </div>
+          <!-- Module 5 -->
+          <div class="col-lg-3 col-md-6">
+            <div class="small-box text-bg-vivora">
+              <div class="inner"><h3><?= (int) $nbArticles ?></h3><p>Articles publiés</p></div>
+              <i class="small-box-icon bi bi-newspaper"></i>
+              <a href="articles-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les articles <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="small-box text-bg-info">
+              <div class="inner"><h3><?= (int) $nbCommentaires ?></h3><p>Commentaires</p></div>
+              <i class="small-box-icon bi bi-chat-left-text"></i>
+              <a href="commentaires-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les commentaires <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="small-box text-bg-danger">
+              <div class="inner"><h3><?= (int) $nbCommentairesSignales ?></h3><p>Commentaires signalés</p></div>
+              <i class="small-box-icon bi bi-flag-fill"></i>
+              <a href="commentaires-liste.php?filtre=signales" class="small-box-footer link-light link-underline-opacity-0">Modérer <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <!-- /Module 5 -->
         </div>
 
         <div class="row">
