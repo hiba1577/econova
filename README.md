@@ -46,9 +46,9 @@ Les préférences d'accessibilité s'appliquent à tout le site grâce à des cl
 | Groupe | Pages |
 |--------|-------|
 | Tableau de bord | `dashboard.php` : utilisateurs, comptes bloqués et non vérifiés, partenaires, publicités actives, total des dons validés, dons en attente, derniers dons, alerte des publicités qui expirent dans moins de 7 jours, 7 graphiques Chart.js (inscriptions par mois, répartition des comptes et 5 graphiques des dons) |
-| Utilisateurs | `utilisateurs-liste.php` (jointure avec le profil, recherche en direct AJAX, filtres par rôle, statut et e-mail non vérifié, tri, pagination de 10, actions groupées, export CSV), `utilisateurs-recherche.php` (JSON), `utilisateurs-groupe.php`, `utilisateurs-export.php`, `utilisateur-ajout.php`, `utilisateur-modifier.php`, `utilisateur-detail.php` (photo, profil, historique de connexion, dons), `utilisateur-supprimer.php`, `utilisateur-statut.php`, `utilisateur-role.php`, `utilisateurs-par-besoin.php` (INNER JOIN), `journal.php` (journal d'audit) |
-| Partenariats | `partenaires-liste.php`, `partenaire-ajout.php`, `partenaire-modifier.php`, `partenaire-detail.php` (avec ses publicités et ses dons), `partenaire-supprimer.php`, `publicites-liste.php`, `publicite-ajout.php`, `publicite-modifier.php`, `publicite-supprimer.php`, `publicite-statut.php` (activer / désactiver). Partenaire : niveau de sponsor et 5 critères d'accessibilité. Publicités : vues, clics, taux de clic, tri par performance, badge « Expirée » |
-| Dons | `dons-liste.php` (filtre par type, catégorie, statut, partenaire et campagne, bouton « Exporter en CSV »), `dons-export.php`, `don-detail.php` (lien vers le reçu), `don-statut.php` (valider, refuser, marquer comme reçu + notification au donateur), `don-supprimer.php`, `dons-par-partenaire.php` (total par partenaire) |
+| Utilisateurs | `utilisateurs-liste.php` (jointure avec le profil, recherche en direct AJAX, filtres par rôle, statut et e-mail non vérifié, tri, pagination de 10, actions groupées, export PDF), `utilisateurs-recherche.php` (JSON), `utilisateurs-groupe.php`, `utilisateurs-export-pdf.php`, `utilisateur-ajout.php`, `utilisateur-modifier.php`, `utilisateur-detail.php` (photo, profil, historique de connexion, dons), `utilisateur-supprimer.php`, `utilisateur-statut.php`, `utilisateur-role.php`, `utilisateurs-par-besoin.php` (INNER JOIN), `journal.php` (journal d'audit) |
+| Partenariats | `partenaires-liste.php` (export PDF avec détails, accessibilité et agrégats des dons), `partenaires-export-pdf.php`, `partenaire-ajout.php`, `partenaire-modifier.php`, `partenaire-detail.php` (avec ses publicités et ses dons), `partenaire-supprimer.php`, `publicites-liste.php`, `publicite-ajout.php`, `publicite-modifier.php`, `publicite-supprimer.php`, `publicite-statut.php` (activer / désactiver). Partenaire : niveau de sponsor et 5 critères d'accessibilité. Publicités : vues, clics, taux de clic, tri par performance, badge « Expirée » |
+| Dons | `dons-liste.php` (filtre par type, catégorie, statut, partenaire et campagne, bouton « Exporter en PDF »), `dons-export-pdf.php`, `don-detail.php` (lien vers le reçu), `don-statut.php` (valider, refuser, marquer comme reçu + notification au donateur), `don-supprimer.php`, `dons-par-partenaire.php` (total par partenaire) |
 | Campagnes | `campagnes-liste.php` (progression, jours restants, urgence), `campagne-ajout.php`, `campagne-modifier.php`, `campagne-supprimer.php` |
 
 Chaque action d'un admin sur un compte (ajout, modification, suppression, blocage, déblocage, rôle, export) est inscrite dans le journal d'audit.
@@ -126,6 +126,20 @@ Les diagrammes sont dans `docs/` :
 Pour obtenir les images PNG, ouvrir les fichiers avec l'extension PlantUML de VS Code
 (clic droit, « Export Current Diagram ») ou avec `java -jar plantuml.jar docs/*.puml`.
 
+## SMS, Face ID et facture PDF
+
+Installer les dépendances après avoir activé les extensions `gd` et `zip` dans XAMPP :
+
+```bash
+C:\xampp\php\php.exe C:\xampp\php\composer.phar install
+```
+
+- Copier `config-sms.exemple.php` vers `config-sms.php` (ignoré par Git). Tant que `actif` vaut `false`, les SMS sont écrits dans `logs/sms.log`.
+- Copier `config-face.exemple.php` vers `config-face.php` (ignoré par Git). Importer `database/faceid.sql` dans MySQL puis saisir les identifiants Face++.
+- Face++ conserve uniquement le `face_token` en base et utilise un FaceSet. Aucune photo n'est conservée. Les comptes admin sont exclus de la connexion par visage.
+- Copier `config-app.exemple.php` vers `config-app.php` (ignoré par Git) et remplacer le secret QR. `url_site` doit pointer vers la racine Vivora pour les QR téléphonés.
+- Les factures PDF sont disponibles uniquement pour les dons validés ou reçus. La vérification publique masque les données personnelles inutiles.
+
 ## Dons physiques
 
 En plus des dons financiers, un utilisateur connecté peut faire un **don physique** depuis `faire-don.php` :
@@ -192,8 +206,7 @@ Les données de test contiennent 2 dons de sang, 2 équipements, 1 lot de médic
 - 5 graphiques Chart.js (cdnjs) : dons financiers validés par mois (6 derniers mois), dons physiques par catégorie,
   top 5 des partenaires qui reçoivent le plus, progression des campagnes, taux de clic des publicités.
   Une seule couleur vérifiée (contraste, daltonisme), un `aria-label` et un tableau « Voir les données du graphique » sous chaque graphique.
-- « Exporter en CSV » dans la liste des dons (admin seulement) : `dons-export.php` reprend les filtres appliqués
-  (fichier commun `includes/filtres-dons.php`). UTF-8 avec BOM et `;` pour Excel.
+- Les exports PDF des dons reprennent les filtres appliqués (`includes/filtres-dons.php`) et joignent un QR code de vérification. Les exports PDF partenaires et utilisateurs incluent leurs détails pertinents et un QR code vérifiable sans exposer de données personnelles sur la page publique.
 
 Chart.js et qrcodejs sont chargés depuis cdnjs avec l'attribut `integrity` (SRI) : il faut une connexion Internet.
 Sans Internet, le site fonctionne, les graphiques sont remplacés par un message (les tableaux de données restent) et le reçu affiche l'adresse au lieu du QR code.
@@ -393,7 +406,7 @@ vivora/
 │       │                       filtres-utilisateurs.php, lignes-utilisateurs.php, pagination-utilisateurs.php, carte-graphique.php
 │       ├── assets/             template AdminLTE + css/vivora-admin.css + js/validation.js, graphiques.js, mot-de-passe.js,
 │       │                       recherche-utilisateurs.js, actions-groupees.js
-│       └── dashboard.php, campagnes-liste.php, dons-export.php, journal.php, utilisateurs-*.php, ...
+│       └── dashboard.php, campagnes-liste.php, dons-export-pdf.php, journal.php, utilisateurs-*.php, ...
 ├── uploads/                    images des publicités et logos ; profils/ : photos de profil (un .htaccess bloque les scripts)
 ├── database/vivora_db.sql      base de données et données de test
 └── docs/                       diagrammes PlantUML, explication-code.md

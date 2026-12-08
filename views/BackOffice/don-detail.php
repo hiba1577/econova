@@ -126,6 +126,10 @@ include __DIR__ . '/includes/header.php';
                   <?php endif; ?>
                 <?php endforeach; ?>
                 <a href="../FrontOffice/recu-don.php?id=<?= (int) $don['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-receipt" aria-hidden="true"></i> Reçu</a>
+                <?php if (($don['type_don'] === 'financier' && $don['statut'] === 'valide')
+                    || ($don['type_don'] === 'physique' && in_array($don['statut'], ['valide', 'recu'], true))): ?>
+                  <a href="don-facture-pdf.php?id=<?= (int) $don['id'] ?>" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Télécharger le reçu PDF</a>
+                <?php endif; ?>
                 <a href="dons-liste.php<?= $physique ? '?type=physique' : '' ?>" class="btn btn-sm btn-outline-secondary ms-auto">Retour à la liste</a>
               </div>
             </div>

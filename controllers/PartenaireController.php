@@ -45,13 +45,25 @@ class PartenaireController
         }
     }
 
-    public function readPartenairesActifs($type = '', $fauteuil = false)
+    public function readPartenairesActifs($type = '', $fauteuil = false, $recherche = '', $niveau = '')
     {
         $sql = 'SELECT * FROM partenaire WHERE statut = :statut';
         $params = ['statut' => 'actif'];
         if ($type !== '') {
             $sql .= ' AND type = :type';
             $params['type'] = $type;
+        }
+        $q = trim((string) $recherche);
+        if ($q !== '') {
+            $sql .= ' AND (nom LIKE :q1 OR description LIKE :q2 OR adresse LIKE :q3)';
+            $terme = '%' . $q . '%';
+            $params['q1'] = $terme;
+            $params['q2'] = $terme;
+            $params['q3'] = $terme;
+        }
+        if (in_array($niveau, ['bronze', 'argent', 'or'], true)) {
+            $sql .= ' AND niveau_sponsor = :niveau';
+            $params['niveau'] = $niveau;
         }
         if ($fauteuil) {
             $sql .= ' AND rampe_acces = 1 AND ascenseur = 1';

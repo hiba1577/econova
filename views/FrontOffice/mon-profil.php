@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
+require_once __DIR__ . '/../../lib/FaceService.php';
 
 exigerConnexion();
 
@@ -162,6 +163,25 @@ include __DIR__ . '/includes/header.php';
         <?php include __DIR__ . '/includes/badges.php'; ?>
 
         <div class="row gy-4">
+          <?php $faceServiceProfil = new FaceService(); ?>
+          <?php if ($faceServiceProfil->estActif()): ?>
+          <div class="col-12">
+            <div class="formulaire-vivora">
+              <h3><i class="bi bi-person-bounding-box" aria-hidden="true"></i> Connexion par Face ID</h3>
+              <p>Votre visage est une donnée biométrique utilisée uniquement pour vous connecter. Face++ traite la comparaison technique et vous pouvez retirer votre visage à tout moment.</p>
+              <?php if (!empty($utilisateur['face_actif'])): ?>
+                <p class="text-success"><strong>Face ID activé.</strong></p>
+                <a href="face-enregistrer.php" class="btn btn-outline-vivora">Modifier mon visage</a>
+                <form method="post" action="face-supprimer.php" class="d-inline">
+                  <?= champJeton() ?>
+                  <button type="submit" class="btn btn-outline-danger">Supprimer mon visage</button>
+                </form>
+              <?php else: ?>
+                <a href="face-enregistrer.php" class="btn btn-vivora">Enregistrer mon visage</a>
+              <?php endif; ?>
+            </div>
+          </div>
+          <?php endif; ?>
 
           <div class="col-12">
             <div class="formulaire-vivora bloc-photo">

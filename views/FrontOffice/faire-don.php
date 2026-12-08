@@ -3,6 +3,8 @@ require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
 require_once __DIR__ . '/../../controllers/CampagneController.php';
+require_once __DIR__ . '/../../controllers/UtilisateurController.php';
+require_once __DIR__ . '/../../lib/SmsService.php';
 
 exigerConnexion();
 
@@ -117,6 +119,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($id) {
             $_SESSION['message'] = 'Merci pour votre don ! Il sera vérifié par notre équipe.';
+            $utilisateur = (new UtilisateurController())->getUtilisateurById($_SESSION['user']['id']);
+            try {
+                if ($utilisateur && !SmsService::envoyer($utilisateur['telephone'], 'Vivora : votre don a bien ete enregistre, il sera valide prochainement. Merci !')) {
+                    $_SESSION['erreur'] = 'Le SMS n\'a pas pu etre envoye.';
+                }
+            } catch (Throwable $e) {
+                $_SESSION['erreur'] = 'Le SMS n\'a pas pu etre envoye.';
+            }
             header('Location: faire-don.php?confirmation=' . $id);
             exit;
         }

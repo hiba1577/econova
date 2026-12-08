@@ -1,5 +1,10 @@
 # Identifiants SMTP réels : jamais sur Git (voir config-mail.exemple.php)
 config-mail.php
+config-sms.php
+config-face.php
+config-app.php
+vendor/
+logs/
 
 # Photos de profil envoyées par les utilisateurs
 uploads/profils/*

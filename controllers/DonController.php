@@ -2,9 +2,26 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../models/Don.php';
 require_once __DIR__ . '/DonPhysiqueController.php';
+require_once __DIR__ . '/../lib/DonReceiptPdfService.php';
 
 class DonController
 {
+    public function signatureFacture($don, $horodatage = null)
+    {
+        return DonReceiptPdfService::signature($don, $horodatage === null ? time() : $horodatage);
+    }
+
+    public function urlVerificationFacture($don, $horodatage = null)
+    {
+        $horodatage = $horodatage === null ? time() : $horodatage;
+        return DonReceiptPdfService::urlVerification($don, $horodatage);
+    }
+
+    public function numeroFacture($don)
+    {
+        return 'FAC-' . date('Y', strtotime($don['date_don'])) . '-' . str_pad((string) $don['id'], 5, '0', STR_PAD_LEFT);
+    }
+
     const COLONNES_PHYSIQUE = 'dp.categorie, dp.groupe_sanguin, dp.type_equipement, dp.etat, dp.quantite,
                 dp.nom_medicament, dp.domaine_service, dp.heures_par_mois, dp.description';
 
@@ -79,7 +96,9 @@ class DonController
                 dp.description, dp.autre_article,
                 u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom, u.email AS utilisateur_email,
                 u.telephone AS utilisateur_telephone,
-                p.nom AS partenaire_nom, p.type AS partenaire_type, p.adresse AS partenaire_adresse, ca.titre AS campagne_titre
+                p.nom AS partenaire_nom, p.type AS partenaire_type, p.adresse AS partenaire_adresse,
+                p.telephone AS partenaire_telephone, p.email AS partenaire_email,
+                ca.titre AS campagne_titre, ca.description AS campagne_description
                 FROM don d
                 LEFT JOIN don_physique dp ON dp.don_id = d.id
                 LEFT JOIN utilisateur u ON u.id = d.utilisateur_id
@@ -97,18 +116,53 @@ class DonController
         }
     }
 
-    public function readDonsByUtilisateur($utilisateurId)
+    public function readDonsByUtilisateur($utilisateurId, $filtres = [])
     {
         $sql = 'SELECT d.*, p.nom AS partenaire_nom, p.type AS partenaire_type, ' . self::COLONNES_PHYSIQUE . '
                 FROM don d
                 INNER JOIN partenaire p ON p.id = d.partenaire_id
                 LEFT JOIN don_physique dp ON dp.don_id = d.id
-                WHERE d.utilisateur_id = :utilisateur_id
-                ORDER BY d.date_don DESC';
+                WHERE d.utilisateur_id = :utilisateur_id';
+        $params = ['utilisateur_id' => $utilisateurId];
+        $q = trim((string) ($filtres['q'] ?? ''));
+        if ($q !== '') {
+            $sql .= ' AND (p.nom LIKE :q1 OR d.message LIKE :q2 OR dp.nom_medicament LIKE :q3 OR dp.description LIKE :q4)';
+            $terme = '%' . $q . '%';
+            $params['q1'] = $terme;
+            $params['q2'] = $terme;
+            $params['q3'] = $terme;
+            $params['q4'] = $terme;
+        }
+        $type = (string) ($filtres['type'] ?? '');
+        if (in_array($type, ['financier', 'physique'], true)) {
+            $sql .= ' AND d.type_don = :type';
+            $params['type'] = $type;
+        }
+        $statut = (string) ($filtres['statut'] ?? '');
+        if (in_array($statut, ['en_attente', 'valide', 'refuse', 'recu'], true)) {
+            $sql .= ' AND d.statut = :statut';
+            $params['statut'] = $statut;
+        }
+        $categorie = (string) ($filtres['categorie'] ?? '');
+        if (isset(DonPhysiqueController::CATEGORIES[$categorie])) {
+            $sql .= ' AND dp.categorie = :categorie';
+            $params['categorie'] = $categorie;
+        }
+        foreach (['du', 'au'] as $champ) {
+            $date = (string) ($filtres[$champ] ?? '');
+            if ($date !== '') {
+                $validee = DateTime::createFromFormat('!Y-m-d', $date);
+                if ($validee && $validee->format('Y-m-d') === $date) {
+                    $sql .= $champ === 'du' ? ' AND DATE(d.date_don) >= :du' : ' AND DATE(d.date_don) <= :au';
+                    $params[$champ] = $date;
+                }
+            }
+        }
+        $sql .= ' ORDER BY d.date_don DESC';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
-            $query->execute(['utilisateur_id' => $utilisateurId]);
+            $query->execute($params);
             return $query->fetchAll();
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
@@ -388,41 +442,6 @@ class DonController
             echo 'Error ' . $e->getMessage();
         }
         return array_values($mois);
-    }
-
-    const ENTETE_CSV = ['N° de reçu', 'Date', 'Donateur', 'E-mail', 'Partenaire', 'Campagne', 'Type', 'Catégorie', 'Montant (DT)', 'Détail', 'Paiement', 'Statut', 'Message'];
-
-    // Une ligne du fichier CSV pour un don
-    public function ligneCsv($d)
-    {
-        $statuts = ['en_attente' => 'En attente', 'valide' => 'Validé', 'refuse' => 'Refusé', 'recu' => 'Reçu'];
-        $moyens = ['carte' => 'Carte', 'virement' => 'Virement', 'especes' => 'Espèces'];
-        $ligne = [
-            $this->numeroRecu($d),
-            date('d/m/Y H:i', strtotime($d['date_don'])),
-            $d['utilisateur_nom'] !== null ? $d['utilisateur_prenom'] . ' ' . $d['utilisateur_nom'] : 'Compte supprimé',
-            $d['utilisateur_email'] ?? '',
-            $d['partenaire_nom'],
-            $d['campagne_titre'] ?? '',
-            $d['type_don'] === 'physique' ? 'Physique' : 'Financier',
-            $d['categorie'] !== null ? DonPhysiqueController::CATEGORIES[$d['categorie']] : '',
-            $d['montant'] !== null ? number_format((float) $d['montant'], 2, ',', '') : '',
-            $d['type_don'] === 'physique' ? $this->detail($d) : '',
-            $moyens[$d['moyen_paiement']] ?? '',
-            $statuts[$d['statut']],
-            $d['message'] ?? ''
-        ];
-        return array_map([$this, 'protegerCsv'], $ligne);
-    }
-
-    // Empêche l'injection de formules dans Excel (une cellule qui commence par = + - @)
-    public function protegerCsv($valeur)
-    {
-        $valeur = (string) $valeur;
-        if ($valeur !== '' && in_array($valeur[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'" . $valeur;
-        }
-        return $valeur;
     }
 
     // Numéro de reçu : VIV-ANNÉE-ID (ex. VIV-2026-00018)

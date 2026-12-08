@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/ConnexionController.php';
+require_once __DIR__ . '/../../lib/FaceService.php';
 
 if (estConnecte()) {
     header('Location: ' . ($_SESSION['user']['role'] === 'admin' ? '../BackOffice/dashboard.php' : 'mon-profil.php'));
@@ -131,6 +132,10 @@ include __DIR__ . '/includes/header.php';
               <?php endif; ?>
               <div class="text-center">
                 <button type="submit" class="btn btn-vivora btn-lg w-100">Se connecter</button>
+                <?php $faceConnexion = new FaceService(); ?>
+                <?php if ($faceConnexion->estActif()): ?>
+                  <a href="connexion-face.php" class="btn btn-outline-vivora btn-lg w-100 mt-2"><i class="bi bi-person-bounding-box" aria-hidden="true"></i> Se connecter avec mon visage</a>
+                <?php endif; ?>
                 <p class="mt-3">Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
               </div>
             </form>

@@ -222,9 +222,9 @@ Les vues ne font jamais de SQL.
   infobulles en français, et sous chaque graphique un tableau « Voir les données du graphique » pour les lecteurs d'écran.
 - `donsParMois(6)` prépare les 6 derniers mois à 0, puis remplit avec un `GROUP BY DATE_FORMAT(date_don, '%Y-%m')` :
   un mois sans don apparaît quand même.
-- **Export CSV** : `includes/filtres-dons.php` lit et vérifie les filtres (utilisé par la liste ET par l'export, donc les mêmes
-  résultats). `dons-export.php` envoie `Content-Type: text/csv` et `Content-Disposition: attachment`, écrit le BOM UTF-8,
-  puis une ligne par don avec `fputcsv(..., ';')`. `protegerCsv()` ajoute une apostrophe devant `=`, `+`, `-`, `@`.
+- **Export PDF** : `includes/filtres-dons.php` lit et vérifie les filtres (utilisé par la liste ET par
+  `dons-export-pdf.php`, donc les mêmes résultats). `ExportPdfService::liste()` génère le tableau en paysage,
+  plafonne l'export à 1000 lignes et ajoute un QR code signé pour `verifier-export.php`.
 
 ## 9. Questions de tuteur (fonctionnalités avancées)
 
@@ -354,8 +354,8 @@ Le journal d'audit a un modèle `JournalAdmin` car on y crée des entrées depui
 - Actions groupées : les cases sont liées au formulaire `actions-groupees` par l'attribut `form` (on ne peut pas mettre
   un formulaire dans un autre). `utilisateurs-groupe.php` vérifie le jeton, l'action et chaque compte (jamais le sien,
   jamais le dernier admin) et écrit une ligne de journal par compte.
-- Export CSV : `utilisateurs-export.php` envoie `text/csv` en pièce jointe, le BOM UTF-8, puis `fputcsv(..., ';')`.
-  `protegerCsv()` ajoute une apostrophe devant `=`, `+`, `-` et `@`.
+- Export PDF : `utilisateurs-export-pdf.php` reprend les filtres GET, exporte uniquement les colonnes d'identité,
+  de statut et les besoins d'accessibilité (aucun mot de passe, jeton ou face_token), puis signe un QR de vérification.
 - Journal d'audit : `JournalController::ajouter()` après chaque action réussie ; `journal.php` filtre par action et par période.
 - Tableau de bord : `inscriptionsParMois(6)` (les mois sans inscription valent 0) et `repartitionComptes()`,
   dessinés par `graphiques.js` (le même fichier que pour les graphiques des dons).
@@ -406,3 +406,11 @@ Le journal d'audit a un modèle `JournalAdmin` car on y crée des entrées depui
     Il garde la trace de qui a fait quoi et quand (ajout, blocage, suppression, rôle, export) : utile en cas d'erreur ou d'abus d'un admin.
     La description (nom et e-mail) est copiée en texte, car après une suppression le compte n'existe plus en base : le journal
     doit rester lisible. `admin_id` passe à `NULL` si l'admin lui-même est supprimé (`ON DELETE SET NULL`).
+
+## 19. SMS, Face ID et facture PDF
+
+- `lib/SmsService.php` valide les numéros tunisiens sur 8 chiffres puis ajoute `+216`. Sans `config-sms.php` actif, le message est écrit dans `logs/sms.log`. En mode réel, Twilio reçoit les informations via cURL. Un échec ne bloque jamais l'enregistrement ou le changement de statut d'un don.
+- Les filtres Front office utilisent des clauses PDO supplémentaires uniquement pour les valeurs autorisées. Les statistiques des dons restent calculées sur tous les dons de l'utilisateur, pas sur la liste filtrée.
+- `lib/FaceService.php` envoie les images au service Face++ en `image_base64`, conserve seulement le `face_token` dans MySQL et utilise un FaceSet. L'enregistrement exige le mot de passe, le consentement et une seule face détectée. La suppression retire le token du FaceSet puis vide les colonnes.
+- La connexion par visage utilise aussi `tentative_connexion`, le blocage de 15 minutes, `historique_connexion` et `session_regenerate_id()`. Tous les échecs affichent le même message. Les comptes admin sont rejetés pour l'usage du visage seul.
+- `lib/PdfService.php` et `lib/QrService.php` utilisent Dompdf et Endroid. `don-facture-pdf.php` vérifie le statut, génère `FAC-ANNÉE-ID` et signe l'identifiant du don avec HMAC-SHA256. `verifier-facture.php` compare la signature en temps constant avec `hash_equals()` sans afficher l'e-mail ou le téléphone.

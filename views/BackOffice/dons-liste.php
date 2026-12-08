@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../controllers/CampagneController.php';
 exigerAdmin();
 
 include __DIR__ . '/includes/filtres-dons.php';
+$dons = $donController->readDon($statut, $partenaireId, $type, $categorie, $campagneId);
 
 $total = 0;
 foreach ($dons as $d) {
@@ -79,7 +80,7 @@ include __DIR__ . '/includes/header.php';
         <div class="card mb-4">
           <div class="card-header">
             <h3 class="card-title"><?= count($dons) ?> don(s) - total financier validé : <strong><?= htmlspecialchars(number_format($total, 2, ',', ' ')) ?> DT</strong></h3>
-            <div class="card-tools"><a href="dons-export.php<?= empty($filtres) ? '' : '?' . htmlspecialchars(http_build_query($filtres)) ?>" class="btn btn-sm btn-vivora"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Exporter en CSV</a></div>
+            <div class="card-tools"><a href="dons-export-pdf.php?<?= htmlspecialchars(http_build_query($filtres)) ?>" class="btn btn-sm btn-vivora"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Exporter en PDF</a></div>
           </div>
           <div class="card-body p-0 table-responsive">
             <table class="table table-hover table-striped align-middle mb-0">
@@ -119,6 +120,10 @@ include __DIR__ . '/includes/header.php';
                     <td><span class="badge <?= $statuts[$d['statut']][1] ?>"><?= $statuts[$d['statut']][0] ?></span></td>
                     <td class="text-end text-nowrap">
                       <a href="don-detail.php?id=<?= (int) $d['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Détail" aria-label="Détail"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                      <?php if (($d['type_don'] === 'financier' && $d['statut'] === 'valide')
+                          || ($d['type_don'] === 'physique' && in_array($d['statut'], ['valide', 'recu'], true))): ?>
+                        <a href="don-facture-pdf.php?id=<?= (int) $d['id'] ?>" class="btn btn-sm btn-outline-danger" title="Télécharger le reçu PDF" aria-label="Télécharger le reçu PDF"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></a>
+                      <?php endif; ?>
                       <?php if ($d['statut'] === 'en_attente' || $d['statut'] === 'refuse'): ?>
                         <form method="post" action="don-statut.php" class="d-inline">
                           <?= champJeton() ?>

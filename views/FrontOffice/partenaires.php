@@ -11,7 +11,9 @@ if (!isset($types[$type])) {
 
 $partenaireController = new PartenaireController();
 $fauteuil = ($_GET['fauteuil'] ?? '') === '1';
-$partenaires = $partenaireController->readPartenairesActifs($type, $fauteuil);
+$recherche = trim((string) ($_GET['q'] ?? ''));
+$niveau = in_array($_GET['niveau'] ?? '', ['bronze', 'argent', 'or'], true) ? $_GET['niveau'] : '';
+$partenaires = $partenaireController->readPartenairesActifs($type, $fauteuil, $recherche, $niveau);
 
 // Mettre en avant les partenaires adaptés aux besoins de l'utilisateur connecté
 $profil = false;
@@ -40,12 +42,13 @@ include __DIR__ . '/includes/header.php';
       <div class="container">
 
         <div class="filtres-partenaires text-center mb-4">
-          <a href="partenaires.php<?= $fauteuil ? '?fauteuil=1' : '' ?>" class="btn <?= $type === '' ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" <?= $type === '' ? 'aria-current="true"' : '' ?>>Tous</a>
+          <?php $paramsBase = array_filter(['q' => $recherche, 'niveau' => $niveau, 'fauteuil' => $fauteuil ? '1' : '']); ?>
+          <a href="partenaires.php<?= $paramsBase ? '?' . htmlspecialchars(http_build_query($paramsBase)) : '' ?>" class="btn <?= $type === '' ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" <?= $type === '' ? 'aria-current="true"' : '' ?>>Tous</a>
           <?php foreach ($types as $cle => $libelle): ?>
-            <a href="partenaires.php?<?= htmlspecialchars(http_build_query(array_filter(['type' => $cle, 'fauteuil' => $fauteuil ? '1' : '']))) ?>" class="btn <?= $type === $cle ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" <?= $type === $cle ? 'aria-current="true"' : '' ?>><?= htmlspecialchars($libelle) ?></a>
+            <a href="partenaires.php?<?= htmlspecialchars(http_build_query(array_filter(array_merge($paramsBase, ['type' => $cle])))) ?>" class="btn <?= $type === $cle ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" <?= $type === $cle ? 'aria-current="true"' : '' ?>><?= htmlspecialchars($libelle) ?></a>
           <?php endforeach; ?>
           <div class="mt-2">
-            <a href="partenaires.php?<?= htmlspecialchars(http_build_query(array_filter(['type' => $type, 'fauteuil' => $fauteuil ? '' : '1']))) ?>" class="btn <?= $fauteuil ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" aria-pressed="<?= $fauteuil ? 'true' : 'false' ?>">
+            <a href="partenaires.php?<?= htmlspecialchars(http_build_query(array_filter(array_merge($paramsBase, ['type' => $type, 'fauteuil' => $fauteuil ? '' : '1'])))) ?>" class="btn <?= $fauteuil ? 'btn-vivora' : 'btn-outline-vivora' ?> btn-sm m-1" aria-pressed="<?= $fauteuil ? 'true' : 'false' ?>">
               <i class="bi bi-person-wheelchair" aria-hidden="true"></i> Partenaires accessibles en fauteuil
             </a>
           </div>
@@ -53,6 +56,30 @@ include __DIR__ . '/includes/header.php';
             <p class="small mt-2 mb-0">Seuls les lieux avec une rampe d'accès et un ascenseur sont affichés.</p>
           <?php endif; ?>
         </div>
+
+        <form method="get" action="partenaires.php" class="formulaire-vivora mb-4" role="search">
+          <?php if ($type !== ''): ?><input type="hidden" name="type" value="<?= htmlspecialchars($type) ?>"><?php endif; ?>
+          <?php if ($fauteuil): ?><input type="hidden" name="fauteuil" value="1"><?php endif; ?>
+          <div class="row g-3 align-items-end justify-content-center">
+            <div class="col-md-5">
+              <label for="q" class="form-label">Recherche</label>
+              <input type="search" id="q" name="q" class="form-control" value="<?= htmlspecialchars($recherche) ?>">
+            </div>
+            <div class="col-md-3">
+              <label for="niveau" class="form-label">Niveau sponsor</label>
+              <select id="niveau" name="niveau" class="form-select">
+                <option value="">Tous les niveaux</option>
+                <?php foreach (['bronze' => 'Bronze', 'argent' => 'Argent', 'or' => 'Or'] as $cle => $libelle): ?>
+                  <option value="<?= $cle ?>" <?= $niveau === $cle ? 'selected' : '' ?>><?= $libelle ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+              <button type="submit" class="btn btn-vivora">Filtrer</button>
+              <a href="partenaires.php" class="btn btn-outline-vivora">Réinitialiser</a>
+            </div>
+          </div>
+        </form>
 
         <?php if (estConnecte()): ?>
           <div class="bandeau-besoins mb-4" role="status">
@@ -70,7 +97,7 @@ include __DIR__ . '/includes/header.php';
 
         <div class="row gy-4">
           <?php if (empty($partenaires)): ?>
-            <p class="text-center">Aucun partenaire ne correspond à ces critères.</p>
+            <p class="text-center">Aucun partenaire trouvé.</p>
           <?php endif; ?>
           <?php foreach ($partenaires as $p): ?>
             <div class="col-lg-4 col-md-6">

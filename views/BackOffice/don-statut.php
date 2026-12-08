@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
 require_once __DIR__ . '/../../controllers/NotificationController.php';
+require_once __DIR__ . '/../../lib/SmsService.php';
+require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 
 exigerAdmin();
 verifierFormulaire();
@@ -33,6 +35,20 @@ if (!$don || !isset($messages[$statut])) {
     if ($don['utilisateur_id'] !== null && $texte !== null) {
         $notificationController->Create(new Notification(null, $don['utilisateur_id'], $texte));
         $_SESSION['message'] .= ' Le donateur a reçu une notification.';
+    }
+    if (in_array($statut, ['valide', 'recu'], true) && !empty($don['utilisateur_telephone'])) {
+        $numero = 'VIV-' . date('Y', strtotime($don['date_don'])) . '-' . str_pad((string) $don['id'], 5, '0', STR_PAD_LEFT);
+        $actionTexte = $statut === 'recu' ? 'recu' : 'valide';
+        $numeroFacture = $donController->numeroFacture($don);
+        try {
+            $lien = $donController->urlVerificationFacture($don);
+            $envoye = SmsService::envoyer($don['utilisateur_telephone'], 'Vivora : votre don ' . $numeroFacture . ' a ete ' . $actionTexte . '. Merci ! ' . $lien);
+            if (!$envoye) {
+                $_SESSION['erreur'] = 'Le SMS n\'a pas pu etre envoye.';
+            }
+        } catch (Throwable $e) {
+            $_SESSION['erreur'] = 'Le SMS n\'a pas pu etre envoye.';
+        }
     }
 }
 
