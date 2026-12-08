@@ -339,3 +339,62 @@ actions groupées, export CSV, journal d'audit, graphiques) ont aussi été réa
   quand un message d'erreur s'affichait.
 - **Ce qui reste à faire par Hiba** : tester elle-même chaque fonctionnalité, configurer un vrai compte Gmail si elle veut
   montrer l'envoi réel, relire le code avec `docs/explication-code.md` et s'entraîner avec les questions de tuteur.
+
+## Module 5 – Communauté (Article – Commentaire)
+
+Responsable : **Skander Ben Maiz**, groupe Econova **2A9**.
+
+### Installation
+
+Après l'installation de la base commune, importer `database/module5-communaute.sql` dans `vivora_db`,
+après `database/vivora_db.sql`.
+
+### Tables et relations
+
+| Table | Colonnes |
+|---|---|
+| `article` | `id`, `auteur_id`, `titre`, `contenu`, `date_publication`, `date_modification` |
+| `commentaire` | `id`, `article_id`, `utilisateur_id`, `contenu`, `date_commentaire`, `signale`, `statut` |
+
+Un article possède plusieurs commentaires (relation 1-N via `commentaire.article_id`).
+`article.auteur_id` et `commentaire.utilisateur_id` référencent `utilisateur.id`.
+
+### Front office
+
+| Page | Rôle |
+|---|---|
+| `articles.php` | Consulter, rechercher et parcourir les articles |
+| `article-detail.php` | Lire un article et ses commentaires visibles |
+| `article-ajout.php` | Publier un article (tout utilisateur connecté pour l’instant) |
+| `article-modifier.php` | Modifier son article, ou un article en tant qu’administrateur |
+| `article-supprimer.php` | Supprimer son article depuis le Front office |
+| `mes-articles.php` | Consulter et gérer ses articles |
+| `commentaire-ajout.php` | Ajouter un commentaire (limite anti-spam de 10 secondes) |
+| `commentaire-signaler.php` | Signaler le commentaire d’un autre utilisateur |
+| `commentaire-supprimer.php` | Supprimer son propre commentaire |
+
+### Back office
+
+| Page | Rôle |
+|---|---|
+| `articles-liste.php` | Rechercher, trier et gérer les articles |
+| `article-supprimer.php` | Supprimer un article |
+| `commentaires-liste.php` | Modérer les commentaires avec les filtres Tous / Signalés / Masqués |
+| `commentaire-statut.php` | Masquer, rendre visible, ignorer le signalement ou supprimer un commentaire |
+
+### Règles
+
+- La publication est actuellement ouverte à tout utilisateur connecté (`ROLES_PUBLICATION = null`), dans l’attente de la validation de l’équipe pour le rôle professionnel.
+- Seul l’auteur ou un administrateur peut modifier ou supprimer un article.
+- La suppression publique d’un commentaire est réservée à son propriétaire ; la modération est réservée à l’administrateur dans le Back office.
+- Un commentaire ne peut pas être signalé par son propre auteur.
+- Un utilisateur doit attendre 10 secondes entre deux commentaires.
+- Supprimer un article supprime ses commentaires (`ON DELETE CASCADE`).
+- Tous les formulaires POST sont protégés par un jeton CSRF.
+
+### Comptes de démonstration
+
+Utiliser les comptes déjà présents dans `database/vivora_db.sql`, par exemple `admin@vivora.tn`,
+`sami.benali@vivora.tn` et `amira.trabelsi@vivora.tn`. Aucun nouveau mot de passe n’est défini pour
+ce module ; les comptes utilisateurs connectés peuvent publier tant que le rôle professionnel n’est
+pas validé par l’équipe.
