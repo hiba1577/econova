@@ -1,0 +1,263 @@
+/* ============================================================
+   VIVORA – Surcharges Front Office (Medilab)
+   Charte graphique : teal #1F7A72, coral #E07A5F, dark #123B3A
+   Chargé APRÈS main.css — toutes les règles ici l'emportent.
+   ============================================================ */
+
+/* ── Google Fonts ───────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap');
+
+/* ── Variables Vivora ───────────────────────────────────────── */
+:root {
+  --vivora-vert-profond  : #123B3A;
+  --vivora-sarcelle      : #1F7A72;
+  --vivora-corail        : #E07A5F;
+  --vivora-blanc-casse   : #F6F4EE;
+  --vivora-sarcelle-clair: #d0ecea;
+  --vivora-vert-hover    : #165c56;
+  --vivora-corail-hover  : #c95f44;
+
+  /* Écrase les variables Medilab bleues */
+  --accent-color             : #1F7A72;
+  --heading-color            : #123B3A;
+  --nav-color                : #123B3A;
+  --nav-hover-color          : #1F7A72;
+  --nav-dropdown-color       : #123B3A;
+  --nav-dropdown-hover-color : #1F7A72;
+  --background-color         : #F6F4EE;
+}
+
+.light-background {
+  --background-color : #E3EFEA;
+  --accent-color     : #1F7A72;
+}
+
+/* ── Typographie ────────────────────────────────────────────── */
+body {
+  font-family: 'Atkinson Hyperlegible', Arial, sans-serif;
+  background-color: #F6F4EE;
+  color: #333;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Lexend', sans-serif;
+  color: #123B3A;
+}
+
+/* ── Header – logo ──────────────────────────────────────────── */
+.header .logo .sitename {
+  font-family: 'Lexend', sans-serif;
+  color: #123B3A !important;
+}
+
+/* ── Header – bouton CTA (Administration / Créer un compte) ─── */
+.header .cta-btn,
+.header .cta-btn:focus {
+  background-color: #E07A5F !important;
+  border-color:     #E07A5F !important;
+  color: #fff !important;
+  border-radius: 50px !important;
+}
+.header .cta-btn:hover {
+  background-color: #c95f44 !important;
+  border-color:     #c95f44 !important;
+  color: #fff !important;
+}
+
+/* ── Navigation – liens ─────────────────────────────────────── */
+.navmenu a,
+.navmenu a:focus {
+  color: #123B3A !important;
+}
+.navmenu li:hover > a,
+.navmenu .active,
+.navmenu .active:focus {
+  color: #1F7A72 !important;
+}
+.navmenu > ul > li > a::before {
+  background-color: #1F7A72 !important;
+}
+
+/* ── Hero – why-box (vert sarcelle) ────────────────────────── */
+.hero .content .why-box {
+  background: #1F7A72 !important;
+}
+.hero .content .why-box h3 {
+  color: #fff !important;
+}
+.hero .content .why-box p {
+  color: rgba(255,255,255,0.92) !important;
+}
+.hero .content .why-box .more-btn {
+  color: #fff !important;
+  background: rgba(255,255,255,0.18) !important;
+}
+.hero .content .why-box .more-btn:hover {
+  background: #fff !important;
+  color: #1F7A72 !important;
+}
+
+/* ── Hero – texte de bienvenue ──────────────────────────────── */
+.hero .welcome h2 { color: #123B3A !important; }
+.hero .welcome p  { color: #123B3A !important; }
+
+/* ── Hero – icon boxes ──────────────────────────────────────── */
+.hero .content .icon-box i  { color: #1F7A72 !important; }
+.hero .content .icon-box h4 { color: #123B3A !important; }
+
+/* ── Scroll-to-top ──────────────────────────────────────────── */
+.scroll-top              { background-color: #1F7A72 !important; }
+.scroll-top:hover        { background-color: #165c56 !important; }
+
+/* ── Section title underline ────────────────────────────────── */
+.section-title h2::after { background: #1F7A72 !important; }
+
+/* ── Barre d'accessibilité (module 1) ──────────────────────── */
+#barre-accessibilite {
+  background-color: #123B3A;
+  color: #F6F4EE;
+  padding: 6px 0;
+  font-size: 0.85rem;
+  text-align: right;
+}
+#barre-accessibilite button {
+  background: none;
+  border: 1px solid rgba(246,244,238,0.4);
+  color: #F6F4EE;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: background-color 0.2s;
+}
+#barre-accessibilite button:hover,
+#barre-accessibilite button:focus {
+  background-color: #1F7A72;
+}
+
+/* ── Boutons custom ─────────────────────────────────────────── */
+.btn-vivora-primary {
+  background-color: #E07A5F;
+  border-color: #E07A5F;
+  color: #fff;
+  font-family: 'Lexend', sans-serif;
+  font-weight: 500;
+  border-radius: 50px;
+  padding: 10px 28px;
+  transition: background-color 0.25s, border-color 0.25s, transform 0.15s;
+}
+.btn-vivora-primary:hover,
+.btn-vivora-primary:focus {
+  background-color: #c95f44;
+  border-color: #c95f44;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.btn-vivora-secondary {
+  background-color: #1F7A72;
+  border-color: #1F7A72;
+  color: #fff;
+  font-family: 'Lexend', sans-serif;
+  font-weight: 500;
+  border-radius: 50px;
+  padding: 10px 28px;
+  transition: background-color 0.25s, transform 0.15s;
+}
+.btn-vivora-secondary:hover,
+.btn-vivora-secondary:focus {
+  background-color: #165c56;
+  border-color: #165c56;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ── Cards lieux & événements ───────────────────────────────── */
+.card-lieu,
+.card-evenement {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(18,59,58,0.10);
+  transition: transform 0.25s, box-shadow 0.25s;
+  background-color: #fff;
+}
+.card-lieu:hover,
+.card-evenement:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 30px rgba(18,59,58,0.18);
+}
+.card-lieu .card-title,
+.card-evenement .card-title {
+  font-family: 'Lexend', sans-serif;
+  color: #123B3A;
+  font-size: 1.1rem;
+}
+.card-lieu .card-img-top,
+.card-evenement .card-img-top {
+  border-radius: 12px 12px 0 0;
+  height: 200px;
+  object-fit: cover;
+}
+
+/* ── Badges accessibilité ───────────────────────────────────── */
+.badge-accessibilite {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 50px;
+  margin: 2px;
+}
+.badge-oui {
+  background-color: #d0ecea;
+  color: #123B3A;
+  border: 1px solid #1F7A72;
+}
+.badge-non {
+  background-color: #fce8e3;
+  color: #9b3a28;
+  border: 1px solid #e07a5f;
+}
+
+/* ── Score d'accessibilité ──────────────────────────────────── */
+.accessibilite-score .progress        { height: 10px; border-radius: 50px; }
+.accessibilite-score .progress-bar    { background-color: #1F7A72; border-radius: 50px; }
+
+/* ── Filtres liste lieux ────────────────────────────────────── */
+.filtres-accessibilite .form-check-input:checked { background-color: #1F7A72; border-color: #1F7A72; }
+.filtres-accessibilite .btn-filter               { background-color: #123B3A; color: #fff; border-radius: 50px; }
+.filtres-accessibilite .btn-filter:hover         { background-color: #1F7A72; }
+
+/* ── Formulaire inscription ─────────────────────────────────── */
+.form-inscription .form-control:focus,
+.form-inscription .form-select:focus {
+  border-color: #1F7A72;
+  box-shadow: 0 0 0 0.2rem rgba(31,122,114,0.25);
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+#footer {
+  background-color: #123B3A;
+  color: #F6F4EE;
+}
+#footer a           { color: #d0ecea; }
+#footer a:hover     { color: #E07A5F; }
+#footer .footer-top h4 { color: #fff; font-family: 'Lexend', sans-serif; }
+
+/* ── Focus clavier (accessibilité) ─────────────────────────── */
+*:focus-visible {
+  outline: 3px solid #E07A5F;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .card-lieu .card-img-top,
+  .card-evenement .card-img-top { height: 160px; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; }
+}

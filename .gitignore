@@ -1,0 +1,16 @@
+# Dossier vendor (dépendances externes)
+/vendor/
+
+# Fichiers de configuration sensibles
+/config/database.php
+
+# Images uploadées (non versionnées)
+/public/assets/front/img/evenements/*
+/public/assets/front/img/lieux/*
+!public/assets/front/img/evenements/.gitkeep
+!public/assets/front/img/lieux/.gitkeep
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+*.log
