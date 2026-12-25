@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/controllers/ConnexionController.php';
 
-// Démarrer une session sécurisée (cookie inaccessible au JavaScript)
+
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', 1);
     ini_set('session.use_only_cookies', 1);
@@ -14,7 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 
-// Expiration après 30 minutes d'inactivité
+
 if (isset($_SESSION['derniere_activite']) && time() - $_SESSION['derniere_activite'] > 1800) {
     fermerSession();
     session_start();
@@ -22,7 +22,7 @@ if (isset($_SESSION['derniere_activite']) && time() - $_SESSION['derniere_activi
 }
 $_SESSION['derniere_activite'] = time();
 
-// « Se souvenir de moi » : pas de session mais un cookie valable -> reconnexion automatique
+
 if (!isset($_SESSION['user']) && isset($_COOKIE[ConnexionController::COOKIE])) {
     $connexionSouvenir = new ConnexionController();
     $utilisateurSouvenir = $connexionSouvenir->connecterParCookie();
@@ -32,7 +32,7 @@ if (!isset($_SESSION['user']) && isset($_COOKIE[ConnexionController::COOKIE])) {
     }
 }
 
-// Connexion réussie : nouvel identifiant de session (contre la fixation de session) et infos du compte
+
 function ouvrirSession($utilisateur)
 {
     session_regenerate_id(true);
@@ -58,7 +58,7 @@ function estAdmin()
     return estConnecte() && $_SESSION['user']['role'] === 'admin';
 }
 
-// Rediriger vers la connexion si l'utilisateur n'est pas connecté
+
 function exigerConnexion()
 {
     if (!estConnecte()) {
@@ -67,7 +67,7 @@ function exigerConnexion()
         exit;
     }
 
-    // Relire le compte en base : il a pu être bloqué, supprimé ou changer de rôle
+    
     $query = config::getConnexion()->prepare('SELECT role, statut FROM utilisateur WHERE id = :id');
     $query->execute(['id' => $_SESSION['user']['id']]);
     $compte = $query->fetch();
@@ -81,7 +81,7 @@ function exigerConnexion()
     $_SESSION['user']['role'] = $compte['role'];
 }
 
-// Vérifier que l'utilisateur est admin, sinon erreur 403
+
 function exigerAdmin()
 {
     exigerConnexion();
@@ -92,7 +92,7 @@ function exigerAdmin()
     }
 }
 
-// Jeton CSRF : créé une fois par session
+
 function creerJeton()
 {
     if (empty($_SESSION['jeton'])) {
@@ -111,7 +111,7 @@ function champJeton()
     return '<input type="hidden" name="jeton" value="' . creerJeton() . '">';
 }
 
-// Refuser un formulaire qui n'est pas en POST ou sans jeton valide
+
 function verifierFormulaire()
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verifierJeton($_POST['jeton'] ?? '')) {
