@@ -2,12 +2,27 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
+require_once __DIR__ . '/../../controllers/CampagneController.php';
+require_once __DIR__ . '/../../controllers/UtilisateurController.php';
+require_once __DIR__ . '/../../lib/SmsService.php';
 
-requireAuth();
+exigerConnexion();
 
 $partenaireController = new PartenaireController();
 $donController = new DonController();
 $donPhysiqueController = new DonPhysiqueController();
+$campagneController = new CampagneController();
+
+// Campagnes en cours : id => partenaire de la campagne
+$campagnes = $campagneController->readCampagnesEnCours();
+$partenairesCampagnes = [];
+foreach ($campagnes as $c) {
+    $partenairesCampagnes[(string) $c['id']] = (string) $c['partenaire_id'];
+}
+
+// Don de sang : 3 mois minimum après le dernier don de sang validé
+$prochainSang = $donController->prochainDonSang($_SESSION['user']['id']);
+$sangBloque = $prochainSang !== null && $prochainSang > date('Y-m-d');
 
 $partenaires = $partenaireController->readPartenairesActifs();
 $idsValides = [];
@@ -43,8 +58,17 @@ $valeurs = [
     'quantite_equipement' => '1',
     'quantite_medicament' => '1',
     'mode_remise' => 'depot',
-    'jours' => []
+    'jours' => [],
+    'campagne_id' => ''
 ];
+
+// Bouton « Contribuer » d'une campagne : partenaire et campagne pré-remplis
+$campagneDemandee = (string) ($_GET['campagne'] ?? '');
+if (isset($partenairesCampagnes[$campagneDemandee])) {
+    $valeurs['campagne_id'] = $campagneDemandee;
+    $valeurs['partenaire_id'] = $partenairesCampagnes[$campagneDemandee];
+    $valeurs['type_don'] = $valeurs['type_don'] !== '' ? $valeurs['type_don'] : 'financier';
+}
 
 $confirmation = null;
 if (isset($_GET['confirmation'])) {
@@ -55,12 +79,22 @@ if (isset($_GET['confirmation'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifierPost();
+    verifierFormulaire();
     $valeurs = array_merge($valeurs, $_POST);
     if (!isset($_POST['jours']) || !is_array($_POST['jours'])) {
         $valeurs['jours'] = [];
     }
     $erreurs = $donController->valider($_POST, $idsValides, $idsSante);
+    $campagneId = (string) ($_POST['campagne_id'] ?? '');
+    if ($campagneId !== '' && !isset($partenairesCampagnes[$campagneId])) {
+        $erreurs['campagne_id'] = 'Cette campagne n\'est plus en cours.';
+    } elseif ($campagneId !== '' && $partenairesCampagnes[$campagneId] !== (string) ($_POST['partenaire_id'] ?? '')) {
+        $erreurs['campagne_id'] = 'Cette campagne appartient à un autre partenaire.';
+    }
+    $donDeSang = ($_POST['type_don'] ?? '') === 'physique' && ($_POST['categorie'] ?? '') === 'sang';
+    if ($donDeSang && $sangBloque && !isset($erreurs['date_disponibilite']) && ($_POST['date_disponibilite'] ?? '') < $prochainSang) {
+        $erreurs['date_disponibilite'] = 'Vous pourrez redonner votre sang à partir du ' . date('d/m/Y', strtotime($prochainSang)) . ' (3 mois après votre dernier don).';
+    }
 
     if (empty($erreurs)) {
         $id = false;
@@ -75,15 +109,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_POST['moyen_paiement'],
                 $message === '' ? null : $message,
                 'en_attente',
-                'financier'
+                'financier',
+                $campagneId === '' ? null : (int) $campagneId
             );
             $id = $donController->Create($don);
         } else {
-            $don = new Don(null, $_SESSION['user']['id'], (int) $_POST['partenaire_id'], null, null, null, null, 'en_attente', 'physique');
+            $don = new Don(null, $_SESSION['user']['id'], (int) $_POST['partenaire_id'], null, null, null, null, 'en_attente', 'physique', $campagneId === '' ? null : (int) $campagneId);
             $id = $donController->CreatePhysique($don, $donPhysiqueController->depuisFormulaire($_POST));
         }
         if ($id) {
             $_SESSION['message'] = 'Merci pour votre don ! Il sera vérifié par notre équipe.';
+            $utilisateur = (new UtilisateurController())->getUtilisateurById($_SESSION['user']['id']);
+            try {
+                if ($utilisateur && !SmsService::envoyer($utilisateur['telephone'], 'Vivora : votre don a bien ete enregistre, il sera valide prochainement. Merci !')) {
+                    $_SESSION['erreur'] = 'Le SMS n\'a pas pu etre envoye.';
+                }
+            } catch (Throwable $e) {
+                $_SESSION['erreur'] = 'Le SMS n\'a pas pu etre envoye.';
+            }
             header('Location: faire-don.php?confirmation=' . $id);
             exit;
         }
@@ -102,13 +145,18 @@ include __DIR__ . '/includes/header.php';
           <div class="col-lg-9">
 
           <?php if ($confirmation): ?>
-            <div class="formulaire-vivora">
-              <h3 class="mb-3"><i class="bi bi-check-circle"></i> Récapitulatif de votre don</h3>
+            <div class="formulaire-vivora" id="recapitulatif-don">
+              <h3 class="mb-3"><i class="bi bi-check-circle" aria-hidden="true"></i> Récapitulatif de votre don</h3>
+              <?php $zoneLecture = 'recapitulatif-don'; include __DIR__ . '/includes/lecture-vocale.php'; ?>
               <dl class="row mb-0">
                 <dt class="col-sm-4">Type</dt>
                 <dd class="col-sm-8"><?= $confirmation['type_don'] === 'physique' ? 'Don physique' : 'Don financier' ?></dd>
                 <dt class="col-sm-4">Partenaire</dt>
                 <dd class="col-sm-8"><?= htmlspecialchars($confirmation['partenaire_nom']) ?></dd>
+                <?php if (!empty($confirmation['campagne_titre'])): ?>
+                  <dt class="col-sm-4">Campagne</dt>
+                  <dd class="col-sm-8"><?= htmlspecialchars($confirmation['campagne_titre']) ?></dd>
+                <?php endif; ?>
                 <dt class="col-sm-4">Date</dt>
                 <dd class="col-sm-8"><?= htmlspecialchars(date('d/m/Y H:i', strtotime($confirmation['date_don']))) ?></dd>
                 <dt class="col-sm-4">Statut</dt>
@@ -157,14 +205,15 @@ include __DIR__ . '/includes/header.php';
                 <?php endif; ?>
               </dl>
               <div class="mt-4 d-flex flex-wrap gap-2">
-                <a href="mes-dons.php" class="btn btn-vivora">Voir mes dons</a>
+                <a href="recu-don.php?id=<?= (int) $confirmation['id'] ?>" class="btn btn-vivora"><i class="bi bi-receipt" aria-hidden="true"></i> Voir le reçu</a>
+                <a href="mes-dons.php" class="btn btn-outline-vivora">Voir mes dons</a>
                 <a href="faire-don.php" class="btn btn-outline-vivora">Faire un autre don</a>
               </div>
             </div>
           <?php else: ?>
 
             <form method="post" action="faire-don.php" class="formulaire-vivora" novalidate>
-              <?= champCsrf() ?>
+              <?= champJeton() ?>
 
               <fieldset class="mb-4">
                 <legend class="h5">Étape 1 : quel type de don ?</legend>
@@ -207,8 +256,22 @@ include __DIR__ . '/includes/header.php';
                 <div class="erreur-champ"><?= htmlspecialchars($erreurs['partenaire_id'] ?? '') ?></div>
               </div>
 
+              <div class="mb-4">
+                <label for="campagne_id" class="form-label">Campagne (facultatif)</label>
+                <select id="campagne_id" name="campagne_id" class="form-select" data-regle="campagne" data-champ="partenaire_id">
+                  <option value="">-- Aucune campagne --</option>
+                  <?php foreach ($campagnes as $c): ?>
+                    <option value="<?= (int) $c['id'] ?>" data-partenaire="<?= (int) $c['partenaire_id'] ?>" <?= (string) ($valeurs['campagne_id'] ?? '') === (string) $c['id'] ? 'selected' : '' ?>>
+                      <?= $c['urgence'] ? 'URGENT - ' : '' ?><?= htmlspecialchars($c['titre']) ?> (<?= htmlspecialchars($c['partenaire_nom']) ?>)
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <div class="form-text">Choisir une campagne sélectionne aussi son partenaire.</div>
+                <div class="erreur-champ"><?= htmlspecialchars($erreurs['campagne_id'] ?? '') ?></div>
+              </div>
+
               <div class="bloc-don" data-si-nom="type_don" data-si-valeur="financier">
-                <h3 class="mb-3"><i class="bi bi-cash-coin"></i> Don financier</h3>
+                <h3 class="mb-3"><i class="bi bi-cash-coin" aria-hidden="true"></i> Don financier</h3>
                 <div class="mb-3">
                   <label for="montant" class="form-label">Montant (DT)</label>
                   <input type="text" id="montant" name="montant" class="form-control" data-regle="montant" inputmode="decimal" value="<?= htmlspecialchars($valeurs['montant'] ?? '') ?>">
@@ -252,7 +315,14 @@ include __DIR__ . '/includes/header.php';
                 </fieldset>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="sang">
-                  <h3 class="mb-3"><i class="bi bi-droplet-fill"></i> Don de sang</h3>
+                  <h3 class="mb-3"><i class="bi bi-droplet-fill" aria-hidden="true"></i> Don de sang</h3>
+                  <?php if ($sangBloque): ?>
+                    <div class="alert alert-warning" id="aide-delai-sang">
+                      <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                      Il faut attendre 3 mois entre deux dons de sang. Vous pourrez redonner votre sang à partir du
+                      <strong><?= htmlspecialchars(date('d/m/Y', strtotime($prochainSang))) ?></strong> : choisissez une date de disponibilité à partir de ce jour.
+                    </div>
+                  <?php endif; ?>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="groupe_sanguin" class="form-label">Groupe sanguin</label>
@@ -266,7 +336,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col-md-6 mb-3">
                       <label for="date_disponibilite" class="form-label">Date de disponibilité</label>
-                      <input type="date" id="date_disponibilite" name="date_disponibilite" class="form-control" data-regle="datefuture" min="<?= date('Y-m-d') ?>" value="<?= htmlspecialchars($valeurs['date_disponibilite'] ?? '') ?>">
+                      <input type="date" id="date_disponibilite" name="date_disponibilite" class="form-control" data-regle="datefuture" min="<?= $sangBloque ? htmlspecialchars($prochainSang) : date('Y-m-d') ?>" <?= $sangBloque ? 'data-apres="' . htmlspecialchars($prochainSang) . '" aria-describedby="aide-delai-sang"' : '' ?> value="<?= htmlspecialchars($valeurs['date_disponibilite'] ?? '') ?>">
                       <div class="erreur-champ"><?= htmlspecialchars($erreurs['date_disponibilite'] ?? '') ?></div>
                     </div>
                   </div>
@@ -288,7 +358,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="equipement">
-                  <h3 class="mb-3"><i class="bi bi-person-wheelchair"></i> Équipement médical</h3>
+                  <h3 class="mb-3"><i class="bi bi-person-wheelchair" aria-hidden="true"></i> Équipement médical</h3>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="type_equipement" class="form-label">Type d'équipement</label>
@@ -336,7 +406,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="medicament">
-                  <h3 class="mb-3"><i class="bi bi-capsule"></i> Médicaments</h3>
+                  <h3 class="mb-3"><i class="bi bi-capsule" aria-hidden="true"></i> Médicaments</h3>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="nom_medicament" class="form-label">Nom du médicament</label>
@@ -363,7 +433,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="service">
-                  <h3 class="mb-3"><i class="bi bi-heart-pulse"></i> Service de santé bénévole</h3>
+                  <h3 class="mb-3"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Service de santé bénévole</h3>
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label for="domaine_service" class="form-label">Domaine</label>
@@ -400,7 +470,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="bloc-categorie" data-si-nom="categorie" data-si-valeur="autre">
-                  <h3 class="mb-3"><i class="bi bi-box-seam"></i> Autre don</h3>
+                  <h3 class="mb-3"><i class="bi bi-box-seam" aria-hidden="true"></i> Autre don</h3>
                   <div class="mb-3">
                     <label for="description_autre" class="form-label">Description du don</label>
                     <textarea id="description_autre" name="description_autre" class="form-control" rows="3" data-regle="texte" data-min="10" data-max="500"><?= htmlspecialchars($valeurs['description_autre'] ?? '') ?></textarea>
@@ -417,7 +487,7 @@ include __DIR__ . '/includes/header.php';
               </div>
 
               <div class="text-center mt-4">
-                <button type="submit" class="btn btn-vivora btn-lg"><i class="bi bi-heart"></i> Valider mon don</button>
+                <button type="submit" class="btn btn-vivora btn-lg"><i class="bi bi-heart" aria-hidden="true"></i> Valider mon don</button>
               </div>
             </form>
           <?php endif; ?>

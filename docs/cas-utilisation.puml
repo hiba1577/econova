@@ -22,6 +22,11 @@ rectangle "Vivora" {
   usecase "S'authentifier" as UC_Auth
   usecase "Consulter les publicités actives" as UC_Pubs
   usecase "Consulter les partenaires" as UC_Partenaires
+  usecase "Filtrer les partenaires\naccessibles en fauteuil" as UC_Fauteuil
+  usecase "Régler l'affichage\n(barre d'accessibilité)" as UC_Barre
+  usecase "Écouter la page\n(lecture vocale)" as UC_Ecouter
+  usecase "Consulter les campagnes de dons" as UC_Campagnes
+  usecase "Ouvrir une publicité\n(clic compté)" as UC_ClicPub
 
   usecase "Gérer son profil" as UC_Profil
   usecase "Modifier ses informations" as UC_ProfilInfos
@@ -38,6 +43,13 @@ rectangle "Vivora" {
   usecase "Faire un autre don physique" as UC_DonAutre
   usecase "Ajouter un article non mentionné" as UC_AutreArticle
   usecase "Consulter ses dons" as UC_MesDons
+  usecase "Contribuer à une campagne" as UC_Contribuer
+  usecase "Voir les partenaires\nadaptés à ses besoins" as UC_Adaptes
+  usecase "Enregistrer ses préférences\nd'affichage dans son profil" as UC_Preferences
+  usecase "Voir ses badges de donateur" as UC_Badges
+  usecase "Imprimer / scanner\nle reçu d'un don" as UC_Recu
+  usecase "Consulter ses notifications" as UC_Notifs
+  usecase "Tout marquer comme lu" as UC_ToutLu
 
   usecase "Gérer les utilisateurs" as UC_GU
   usecase "Ajouter un utilisateur" as UC_GU_A
@@ -63,24 +75,42 @@ rectangle "Vivora" {
   usecase "Valider / refuser un don" as UC_GD_V
   usecase "Marquer un don physique comme reçu" as UC_GD_R
   usecase "Supprimer un don" as UC_GD_S
+  usecase "Exporter les dons en CSV" as UC_GD_CSV
+  usecase "Notifier le donateur" as UC_Notifier
 
-  usecase "Consulter le tableau de bord" as UC_Dash
+  usecase "Gérer les campagnes" as UC_GC
+  usecase "Ajouter une campagne" as UC_GC_A
+  usecase "Consulter les campagnes (admin)" as UC_GC_C
+  usecase "Modifier une campagne" as UC_GC_M
+  usecase "Supprimer une campagne" as UC_GC_S
+
+  usecase "Consulter les statistiques\ndes publicités" as UC_StatsPub
+
+  usecase "Consulter le tableau de bord\n(graphiques, alertes)" as UC_Dash
 }
 
 V --> UC_Inscrire
 V --> UC_Auth
 V --> UC_Pubs
 V --> UC_Partenaires
+V --> UC_Barre
+V --> UC_Ecouter
+V --> UC_Campagnes
+V --> UC_ClicPub
 
 U --> UC_Profil
 U --> UC_Don
 U --> UC_MesDons
+U --> UC_Notifs
+U --> UC_Recu
 
 A --> UC_GU
 A --> UC_GP
 A --> UC_GPub
 A --> UC_GD
 A --> UC_Dash
+A --> UC_GC
+A --> UC_StatsPub
 
 UC_ProfilInfos --|> UC_Profil
 UC_ProfilMdp --|> UC_Profil
@@ -95,6 +125,13 @@ UC_DonMedoc --|> UC_DonPhy
 UC_DonService --|> UC_DonPhy
 UC_DonAutre --|> UC_DonPhy
 UC_AutreArticle .> UC_DonPhy : <<extend>>
+UC_Contribuer .> UC_Don : <<extend>>
+UC_Contribuer .> UC_Campagnes : <<extend>>
+UC_Fauteuil .> UC_Partenaires : <<extend>>
+UC_Adaptes .> UC_Partenaires : <<extend>>
+UC_Preferences .> UC_Barre : <<extend>>
+UC_Badges .> UC_MesDons : <<extend>>
+UC_ToutLu .> UC_Notifs : <<extend>>
 
 UC_GU_A --|> UC_GU
 UC_GU_C --|> UC_GU
@@ -116,6 +153,14 @@ UC_GD_C --|> UC_GD
 UC_GD_V --|> UC_GD
 UC_GD_R --|> UC_GD
 UC_GD_S --|> UC_GD
+UC_GD_CSV --|> UC_GD
+UC_GD_V ..> UC_Notifier : <<include>>
+UC_GD_R ..> UC_Notifier : <<include>>
+
+UC_GC_A --|> UC_GC
+UC_GC_C --|> UC_GC
+UC_GC_M --|> UC_GC
+UC_GC_S --|> UC_GC
 
 UC_Profil ..> UC_Auth : <<include>>
 UC_Don ..> UC_Auth : <<include>>
@@ -125,5 +170,10 @@ UC_GP ..> UC_Auth : <<include>>
 UC_GPub ..> UC_Auth : <<include>>
 UC_GD ..> UC_Auth : <<include>>
 UC_Dash ..> UC_Auth : <<include>>
+UC_GC ..> UC_Auth : <<include>>
+UC_StatsPub ..> UC_Auth : <<include>>
+UC_Notifs ..> UC_Auth : <<include>>
+UC_Recu ..> UC_Auth : <<include>>
+UC_Preferences ..> UC_Auth : <<include>>
 
 @enduml

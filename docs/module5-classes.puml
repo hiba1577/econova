@@ -1,0 +1,37 @@
+@startuml
+
+class Utilisateur {
+  id : int
+  nom : string
+  prenom : string
+  role : string
+}
+
+class Professionnel
+class Administrateur
+
+class Article {
+  id : int
+  auteur_id : int
+  titre : string
+  contenu : text
+  date_publication : datetime
+  date_modification : datetime
+}
+
+class Commentaire {
+  id : int
+  article_id : int
+  utilisateur_id : int
+  contenu : text
+  date_commentaire : datetime
+  signale : boolean
+  statut : visible | masque
+}
+
+Professionnel --|> Utilisateur
+Administrateur --|> Utilisateur
+Utilisateur "1" -- "0..*" Article : auteur
+Article "1" *-- "0..*" Commentaire
+Utilisateur "1" -- "0..*" Commentaire : auteur
+@enduml

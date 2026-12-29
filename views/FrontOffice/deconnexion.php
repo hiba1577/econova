@@ -1,10 +1,14 @@
 <?php
 require_once __DIR__ . '/../../session.php';
 
-if (!verifyCsrfToken($_GET['jeton'] ?? '') && !verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+if (!verifierJeton($_GET['jeton'] ?? '')) {
     header('Location: index.php');
     exit;
 }
+
+// Oublier cet appareil : supprimer le jeton « se souvenir de moi » et son cookie
+$connexionController = new ConnexionController();
+$connexionController->oublierCetAppareil();
 
 fermerSession();
 session_start();

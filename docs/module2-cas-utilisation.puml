@@ -1,0 +1,42 @@
+@startuml module2-cas-utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #E3EFEA
+  BorderColor #1F7A72
+  ArrowColor #123B3A
+}
+
+title Vivora - Module 2 : Activités adaptées
+
+actor "Visiteur" as V
+actor "Utilisateur" as U
+actor "Administrateur" as A
+
+U --|> V
+A --|> U
+
+rectangle "Vivora" {
+  usecase "Consulter les activités" as UC_Consulter
+  usecase "Filtrer les activités" as UC_Filtrer
+  usecase "Consulter la fiche d'une activité" as UC_Fiche
+  usecase "Consulter le programme de la semaine" as UC_Programme
+  usecase "Voir les activités adaptées à mon profil" as UC_Profil
+
+  usecase "Gérer les activités" as UC_GererAct
+  usecase "Gérer les catégories" as UC_GererCat
+  usecase "Consulter les statistiques" as UC_Stats
+}
+
+V --> UC_Consulter
+V --> UC_Fiche
+V --> UC_Programme
+UC_Filtrer .> UC_Consulter : <<extend>>
+U --> UC_Profil
+UC_Profil .> UC_Consulter : <<extend>>
+
+A --> UC_GererAct
+A --> UC_GererCat
+A --> UC_Stats
+@enduml

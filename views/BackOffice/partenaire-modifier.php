@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 
-requireRole('admin');
+exigerAdmin();
 
 $partenaireController = new PartenaireController();
 $id = (int) ($_GET['id'] ?? 0);
@@ -18,8 +18,11 @@ $valeurs = $partenaire;
 $types = ['association' => 'Association', 'clinique' => 'Clinique', 'pharmacie' => 'Pharmacie', 'sponsor' => 'Sponsor'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifierPost();
+    verifierFormulaire();
     $valeurs = array_merge($partenaire, $_POST);
+    foreach (array_keys(PartenaireController::CRITERES) as $cle) {
+        $valeurs[$cle] = isset($_POST[$cle]) ? 1 : 0;
+    }
     $erreurs = $partenaireController->valider($_POST);
 
     if (empty($erreurs)) {
@@ -46,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_POST['statut'],
                 $_POST['date_debut']
             );
+            $partenaireController->criteresDepuisFormulaire($modifie, $_POST);
             if ($partenaireController->Update($modifie, $id)) {
                 $_SESSION['message'] = 'Le partenaire a été modifié.';
                 header('Location: partenaire-detail.php?id=' . $id);
@@ -63,7 +67,7 @@ include __DIR__ . '/includes/header.php';
         <div class="card card-vivora mb-4">
           <div class="card-header"><h3 class="card-title"><?= htmlspecialchars($partenaire['nom']) ?></h3></div>
           <form method="post" action="partenaire-modifier.php?id=<?= $id ?>" enctype="multipart/form-data" novalidate>
-            <?= champCsrf() ?>
+            <?= champJeton() ?>
             <div class="card-body">
               <div class="row">
                 <div class="col-md-6 mb-3">
@@ -121,10 +125,11 @@ include __DIR__ . '/includes/header.php';
                   <input type="date" id="date_debut" name="date_debut" class="form-control" data-regle="date" value="<?= htmlspecialchars($valeurs['date_debut'] ?? '') ?>">
                   <div class="erreur-champ"><?= htmlspecialchars($erreurs['date_debut'] ?? '') ?></div>
                 </div>
+                <?php include __DIR__ . '/includes/partenaire-options.php'; ?>
               </div>
             </div>
             <div class="card-footer d-flex gap-2">
-              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg"></i> Enregistrer</button>
+              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
               <a href="partenaire-detail.php?id=<?= $id ?>" class="btn btn-outline-secondary">Annuler</a>
             </div>
           </form>

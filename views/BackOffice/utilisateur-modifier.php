@@ -2,8 +2,9 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
+require_once __DIR__ . '/../../controllers/JournalController.php';
 
-requireRole('admin');
+exigerAdmin();
 
 $utilisateurController = new UtilisateurController();
 $profilController = new ProfilAccessibiliteController();
@@ -23,7 +24,7 @@ $valeurs['id'] = $utilisateur['id'];
 $erreurs = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifierPost();
+    verifierFormulaire();
     $donnees = $_POST;
     if ($moiMeme) {
         $donnees['role'] = 'admin';
@@ -32,9 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $valeurs = array_merge($valeurs, $donnees);
     $changerMdp = ($donnees['mot_de_passe'] ?? '') !== '';
     $erreurs = array_merge(
-        $utilisateurController->valider($donnees, $id, $changerMdp),
+        $utilisateurController->validerUtilisateur($donnees, $id, $changerMdp),
         $profilController->valider($donnees)
     );
+    $retireAdmin = ($donnees['role'] ?? '') !== 'admin' || ($donnees['statut'] ?? '') !== 'actif';
+    if ($retireAdmin && $utilisateurController->estDernierAdmin($utilisateur)) {
+        $erreurs['role'] = 'Il doit toujours rester au moins un administrateur.';
+    }
 
     if (empty($erreurs)) {
         $modifie = new Utilisateur(
@@ -42,16 +47,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             trim($donnees['nom']),
             trim($donnees['prenom']),
             trim($donnees['email']),
-            $utilisateur['mot_de_passe'],
+            $changerMdp ? password_hash($donnees['mot_de_passe'], PASSWORD_DEFAULT) : '',
             trim($donnees['telephone']),
             $donnees['role'],
             $donnees['statut']
         );
         $utilisateurController->Update($modifie, $id);
-        if ($changerMdp) {
-            $utilisateurController->changerMotDePasse($id, $donnees['mot_de_passe']);
-        }
         $profilController->enregistrer($profilController->depuisFormulaire($donnees, $id));
+        $journalController = new JournalController();
+        $journalController->ajouter('modification', $id, 'Compte modifié : ' . $journalController->decrire($donnees) . ($changerMdp ? ', mot de passe changé' : ''));
         if ($moiMeme) {
             $_SESSION['user']['nom'] = $modifie->getNom();
             $_SESSION['user']['prenom'] = $modifie->getPrenom();
@@ -70,7 +74,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
         <form method="post" action="utilisateur-modifier.php?id=<?= $id ?>" novalidate>
-          <?= champCsrf() ?>
+          <?= champJeton() ?>
           <div class="row">
             <div class="col-lg-7">
               <div class="card card-vivora mb-4">
@@ -99,7 +103,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col-md-6 mb-3">
                       <label for="mot_de_passe" class="form-label">Nouveau mot de passe</label>
-                      <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-optionnel="1">
+                      <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-force="1" data-optionnel="1">
                       <div class="form-text">Laisser vide pour ne pas le changer.</div>
                       <div class="erreur-champ"><?= htmlspecialchars($erreurs['mot_de_passe'] ?? '') ?></div>
                     </div>
@@ -166,10 +170,22 @@ include __DIR__ . '/includes/header.php';
                     <input class="form-check-input" type="checkbox" id="lecture_facile" name="lecture_facile" value="1" <?= !empty($valeurs['lecture_facile']) ? 'checked' : '' ?>>
                     <label class="form-check-label" for="lecture_facile">Lecture facile</label>
                   </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="police_dyslexie" name="police_dyslexie" value="1" <?= !empty($valeurs['police_dyslexie']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="police_dyslexie">Police adaptée à la dyslexie</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="surligner_liens" name="surligner_liens" value="1" <?= !empty($valeurs['surligner_liens']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="surligner_liens">Surligner les liens</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="grand_curseur" name="grand_curseur" value="1" <?= !empty($valeurs['grand_curseur']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="grand_curseur">Curseur agrandi</label>
+                  </div>
                 </div>
               </div>
               <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg"></i> Enregistrer</button>
+                <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
                 <a href="utilisateur-detail.php?id=<?= $id ?>" class="btn btn-outline-secondary">Annuler</a>
               </div>
             </div>

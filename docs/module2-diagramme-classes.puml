@@ -1,0 +1,87 @@
+@startuml module2-diagramme-classes
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F6F4EE
+  BorderColor #1F7A72
+  ArrowColor #123B3A
+  HeaderBackgroundColor #E3EFEA
+}
+
+title Vivora - Module 2 : diagramme de classes
+
+enum Jour {
+  lundi
+  mardi
+  mercredi
+  jeudi
+  vendredi
+  samedi
+  dimanche
+}
+
+enum Niveau {
+  debutant
+  intermediaire
+  avance
+}
+
+enum StatutActivite {
+  active
+  inactive
+}
+
+class Categorie {
+  - id : int
+  - nom : string
+  - description : string
+  - icone : string
+  + getters / setters
+}
+
+class Activite {
+  - id : int
+  - categorieId : int
+  - nom : string
+  - description : string
+  - jour : Jour
+  - heure : time
+  - dureeMinutes : int
+  - niveau : Niveau
+  - adapteVisuel : bool
+  - adapteAuditif : bool
+  - adapteMoteur : bool
+  - adapteCognitif : bool
+  - statut : StatutActivite
+  + getters / setters
+}
+
+class CategorieController {
+  + readCategorie() : array
+  + getCategorieById(id) : array
+  + Create(Categorie) : int
+  + Update(Categorie, id) : bool
+  + Delete(id) : bool
+  + peutSupprimer(id) : bool
+  + valider(donnees, idIgnore) : array
+}
+
+class ActiviteController {
+  + readActivites(filtres, tri) : array
+  + getActiviteById(id) : array
+  + Create(Activite) : int
+  + Update(Activite, id) : bool
+  + Delete(id) : bool
+  + changerStatut(id, statut) : bool
+  + statistiquesParCategorie() : array
+  + getBesoinsUtilisateur(userId) : array
+  + estRecommandee(activite, besoins) : bool
+  + valider(donnees, idIgnore) : array
+}
+
+Categorie "1" -- "0..*" Activite : contient
+Activite ..> Jour
+Activite ..> Niveau
+Activite ..> StatutActivite
+CategorieController ..> Categorie
+ActiviteController ..> Activite
+@enduml

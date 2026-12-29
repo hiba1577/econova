@@ -16,7 +16,36 @@ class PartenaireController
         }
     }
 
-    public function readPartenairesActifs($type = '')
+    const CRITERES = [
+        'rampe_acces' => 'Rampe d\'accès',
+        'ascenseur' => 'Ascenseur',
+        'parking_handicap' => 'Parking handicapé',
+        'toilettes_adaptees' => 'Toilettes adaptées',
+        'langue_des_signes' => 'Accueil en langue des signes'
+    ];
+
+    const NIVEAUX = ['aucun' => 'Aucun', 'bronze' => 'Bronze', 'argent' => 'Argent', 'or' => 'Or'];
+
+    const ICONES_NIVEAUX = ['bronze' => '🥉', 'argent' => '🥈', 'or' => '🥇'];
+
+    // Les sponsors Or d'abord, puis Argent, puis Bronze
+    const ORDRE_SPONSOR = " ORDER BY FIELD(niveau_sponsor, 'or', 'argent', 'bronze', 'aucun')";
+
+    public function readSponsors()
+    {
+        $sql = 'SELECT * FROM partenaire WHERE statut = :statut AND niveau_sponsor <> :aucun' . self::ORDRE_SPONSOR . ', nom';
+        $db = config::getConnexion();
+        try {
+            $query = $db->prepare($sql);
+            $query->execute(['statut' => 'actif', 'aucun' => 'aucun']);
+            return $query->fetchAll();
+        } catch (Exception $e) {
+            echo 'Error ' . $e->getMessage();
+            return [];
+        }
+    }
+
+    public function readPartenairesActifs($type = '', $fauteuil = false, $recherche = '', $niveau = '')
     {
         $sql = 'SELECT * FROM partenaire WHERE statut = :statut';
         $params = ['statut' => 'actif'];
@@ -24,7 +53,22 @@ class PartenaireController
             $sql .= ' AND type = :type';
             $params['type'] = $type;
         }
-        $sql .= ' ORDER BY nom';
+        $q = trim((string) $recherche);
+        if ($q !== '') {
+            $sql .= ' AND (nom LIKE :q1 OR description LIKE :q2 OR adresse LIKE :q3)';
+            $terme = '%' . $q . '%';
+            $params['q1'] = $terme;
+            $params['q2'] = $terme;
+            $params['q3'] = $terme;
+        }
+        if (in_array($niveau, ['bronze', 'argent', 'or'], true)) {
+            $sql .= ' AND niveau_sponsor = :niveau';
+            $params['niveau'] = $niveau;
+        }
+        if ($fauteuil) {
+            $sql .= ' AND rampe_acces = 1 AND ascenseur = 1';
+        }
+        $sql .= self::ORDRE_SPONSOR . ', nom';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
@@ -51,22 +95,14 @@ class PartenaireController
 
     public function Create(Partenaire $partenaire)
     {
-        $sql = 'INSERT INTO partenaire (nom, type, email, telephone, adresse, description, logo, statut, date_debut)
-                VALUES (:nom, :type, :email, :telephone, :adresse, :description, :logo, :statut, :date_debut)';
+        $sql = 'INSERT INTO partenaire (nom, type, email, telephone, adresse, description, logo, statut, date_debut,
+                rampe_acces, ascenseur, parking_handicap, toilettes_adaptees, langue_des_signes, niveau_sponsor)
+                VALUES (:nom, :type, :email, :telephone, :adresse, :description, :logo, :statut, :date_debut,
+                :rampe_acces, :ascenseur, :parking_handicap, :toilettes_adaptees, :langue_des_signes, :niveau_sponsor)';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
-            $query->execute([
-                'nom' => $partenaire->getNom(),
-                'type' => $partenaire->getType(),
-                'email' => $partenaire->getEmail(),
-                'telephone' => $partenaire->getTelephone(),
-                'adresse' => $partenaire->getAdresse(),
-                'description' => $partenaire->getDescription(),
-                'logo' => $partenaire->getLogo(),
-                'statut' => $partenaire->getStatut(),
-                'date_debut' => $partenaire->getDateDebut()
-            ]);
+            $query->execute($this->parametres($partenaire));
             return $db->lastInsertId();
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
@@ -78,27 +114,64 @@ class PartenaireController
     {
         $sql = 'UPDATE partenaire SET nom = :nom, type = :type, email = :email, telephone = :telephone,
                 adresse = :adresse, description = :description, logo = :logo, statut = :statut,
-                date_debut = :date_debut WHERE id = :id';
+                date_debut = :date_debut, rampe_acces = :rampe_acces, ascenseur = :ascenseur,
+                parking_handicap = :parking_handicap, toilettes_adaptees = :toilettes_adaptees,
+                langue_des_signes = :langue_des_signes, niveau_sponsor = :niveau_sponsor WHERE id = :id';
         $db = config::getConnexion();
         try {
             $query = $db->prepare($sql);
-            $query->execute([
-                'id' => $id,
-                'nom' => $partenaire->getNom(),
-                'type' => $partenaire->getType(),
-                'email' => $partenaire->getEmail(),
-                'telephone' => $partenaire->getTelephone(),
-                'adresse' => $partenaire->getAdresse(),
-                'description' => $partenaire->getDescription(),
-                'logo' => $partenaire->getLogo(),
-                'statut' => $partenaire->getStatut(),
-                'date_debut' => $partenaire->getDateDebut()
-            ]);
+            $query->execute(array_merge(['id' => $id], $this->parametres($partenaire)));
             return true;
         } catch (Exception $e) {
             echo 'Error ' . $e->getMessage();
             return false;
         }
+    }
+
+    private function parametres(Partenaire $partenaire)
+    {
+        return [
+            'nom' => $partenaire->getNom(),
+            'type' => $partenaire->getType(),
+            'email' => $partenaire->getEmail(),
+            'telephone' => $partenaire->getTelephone(),
+            'adresse' => $partenaire->getAdresse(),
+            'description' => $partenaire->getDescription(),
+            'logo' => $partenaire->getLogo(),
+            'statut' => $partenaire->getStatut(),
+            'date_debut' => $partenaire->getDateDebut(),
+            'rampe_acces' => $partenaire->getRampeAcces(),
+            'ascenseur' => $partenaire->getAscenseur(),
+            'parking_handicap' => $partenaire->getParkingHandicap(),
+            'toilettes_adaptees' => $partenaire->getToilettesAdaptees(),
+            'langue_des_signes' => $partenaire->getLangueDesSignes(),
+            'niveau_sponsor' => $partenaire->getNiveauSponsor()
+        ];
+    }
+
+    // Score sur 5 : un point par critère d'accessibilité
+    public function scoreAccessibilite($p)
+    {
+        $score = 0;
+        foreach (array_keys(self::CRITERES) as $critere) {
+            $score += (int) $p[$critere];
+        }
+        return $score;
+    }
+
+    public function etoiles($score)
+    {
+        return str_repeat('★', $score) . str_repeat('☆', 5 - $score);
+    }
+
+    public function criteresDepuisFormulaire(Partenaire $partenaire, $donnees)
+    {
+        $partenaire->setRampeAcces(isset($donnees['rampe_acces']) ? 1 : 0);
+        $partenaire->setAscenseur(isset($donnees['ascenseur']) ? 1 : 0);
+        $partenaire->setParkingHandicap(isset($donnees['parking_handicap']) ? 1 : 0);
+        $partenaire->setToilettesAdaptees(isset($donnees['toilettes_adaptees']) ? 1 : 0);
+        $partenaire->setLangueDesSignes(isset($donnees['langue_des_signes']) ? 1 : 0);
+        $partenaire->setNiveauSponsor($donnees['niveau_sponsor']);
     }
 
     public function Delete($id)
@@ -123,6 +196,21 @@ class PartenaireController
             echo 'Error ' . $e->getMessage();
             return 0;
         }
+    }
+
+    // Besoin moteur : rampe et ascenseur ; besoin auditif : langue des signes
+    public function correspondAuProfil($p, $profil)
+    {
+        if (!$profil || (!$profil['besoin_moteur'] && !$profil['besoin_auditif'])) {
+            return false;
+        }
+        if ($profil['besoin_moteur'] && (!$p['rampe_acces'] || !$p['ascenseur'])) {
+            return false;
+        }
+        if ($profil['besoin_auditif'] && !$p['langue_des_signes']) {
+            return false;
+        }
+        return true;
     }
 
     public function uploadLogo($fichier)
@@ -174,6 +262,9 @@ class PartenaireController
         $date = DateTime::createFromFormat('Y-m-d', $donnees['date_debut'] ?? '');
         if (!$date || $date->format('Y-m-d') !== $donnees['date_debut']) {
             $erreurs['date_debut'] = 'Date de début invalide.';
+        }
+        if (!isset(self::NIVEAUX[$donnees['niveau_sponsor'] ?? ''])) {
+            $erreurs['niveau_sponsor'] = 'Veuillez choisir un niveau de sponsor valide.';
         }
         return $erreurs;
     }

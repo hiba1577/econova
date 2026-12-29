@@ -1,0 +1,66 @@
+/* Module 4 : Lieux et événements - Back Office (repris de l'ancien vivora-back.css) */
+:root {
+  --vivora-vert-profond: #123B3A;
+  --vivora-sarcelle: #1F7A72;
+  --vivora-corail: #E07A5F;
+  --vivora-sarcelle-clair: #d0ecea;
+}
+
+.small-box.bg-vivora-vert {
+  background-color: var(--vivora-vert-profond) !important;
+  color: #fff;
+}
+.small-box.bg-vivora-sarcelle {
+  background-color: var(--vivora-sarcelle) !important;
+  color: #fff;
+}
+.small-box.bg-vivora-corail {
+  background-color: var(--vivora-corail) !important;
+  color: #fff;
+}
+.small-box.bg-vivora-clair {
+  background-color: var(--vivora-sarcelle-clair) !important;
+  color: var(--vivora-vert-profond);
+}
+.small-box > .inner > h3,
+.small-box > .inner > p {
+  font-family: 'Lexend', sans-serif;
+}
+.small-box .small-box-footer {
+  background-color: rgba(0,0,0,0.15);
+  color: rgba(255,255,255,0.85);
+}
+.small-box .small-box-footer:hover {
+  background-color: rgba(0,0,0,0.25);
+  color: #fff;
+}
+
+
+.btn-vivora-cta {
+  background-color: var(--vivora-corail);
+  border-color: var(--vivora-corail);
+  color: #fff;
+  font-family: 'Lexend', sans-serif;
+  font-weight: 500;
+}
+.btn-vivora-cta:hover, .btn-vivora-cta:focus {
+  background-color: var(--vivora-corail-hover);
+  border-color: var(--vivora-corail-hover);
+  color: #fff;
+}
+
+
+.badge-oui-bo {
+  background-color: var(--vivora-sarcelle);
+  color: #fff;
+}
+.badge-non-bo {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+/* ── Formulaires ─────────────────────────────────────────────── */
+
+.table-sortable thead th { cursor: pointer; white-space: nowrap; }
+.table-sortable thead th.tri-asc::after { content: ' \25B2'; font-size: .7em; }
+.table-sortable thead th.tri-desc::after { content: ' \25BC'; font-size: .7em; }

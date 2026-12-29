@@ -1,0 +1,187 @@
+/* Vivora - Module 2 : Activités adaptées (Front Office) */
+
+.carte-activite {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(18, 59, 58, .10);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.carte-activite:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 26px rgba(18, 59, 58, .16);
+}
+
+.carte-activite .bandeau {
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: #fff;
+  position: relative;
+}
+
+.carte-activite .corps {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.bandeau.couleur-1 { background: var(--vivora-principal); }
+.bandeau.couleur-2 { background: var(--vivora-fonce); }
+.bandeau.couleur-3 { background: #2f8f6b; }
+.bandeau.couleur-0 { background: var(--vivora-corail); color: var(--vivora-fonce); }
+
+.badge-recommandee {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #fff;
+  color: var(--vivora-fonce);
+  font-size: .75rem;
+  font-weight: 700;
+  padding: .3rem .7rem;
+  border-radius: 50px;
+}
+
+.badge-recommandee i { color: var(--vivora-corail); }
+
+.pastille-info {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .9rem;
+  color: #3b4f4d;
+  margin-right: .75rem;
+}
+
+.pastille-info i { color: var(--vivora-principal); }
+
+.pastille-besoin {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  background: var(--vivora-pale);
+  color: var(--vivora-fonce);
+  border: 1px solid #b9d9d4;
+  border-radius: 50px;
+  font-size: .8rem;
+  font-weight: 600;
+  padding: .2rem .65rem;
+  margin: 0 .25rem .25rem 0;
+}
+
+/* Filtres */
+.filtres-activites {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 18px rgba(18, 59, 58, .08);
+}
+
+.puce-besoin { position: relative; display: inline-block; margin: 0 .25rem .25rem 0; }
+.puce-besoin input { position: absolute; opacity: 0; }
+
+.puce-besoin span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border: 2px solid var(--vivora-principal);
+  color: var(--vivora-principal);
+  background: #fff;
+  border-radius: 50px;
+  padding: .3rem .9rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.puce-besoin input:checked + span { background: var(--vivora-principal); color: #fff; }
+.puce-besoin input:focus-visible + span { outline: 3px solid var(--vivora-corail); outline-offset: 2px; }
+
+.bandeau-profil {
+  background: var(--vivora-pale);
+  border-left: 5px solid var(--vivora-principal);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+/* Fiche détail */
+.fiche-activite {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 18px rgba(18, 59, 58, .08);
+}
+
+.liste-adaptations { list-style: none; padding: 0; margin: 0; }
+.liste-adaptations li { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid #eee8d8; }
+.liste-adaptations li:last-child { border-bottom: 0; }
+.liste-adaptations .oui { color: var(--vivora-principal); font-size: 1.3rem; }
+.liste-adaptations .non { color: #8a8f8e; font-size: 1.3rem; }
+.liste-adaptations .texte-non { color: #6b7574; }
+
+/* Programme de la semaine */
+.programme-jour {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(18, 59, 58, .08);
+  height: 100%;
+}
+
+.programme-jour h3 {
+  background: var(--vivora-fonce);
+  color: #fff;
+  font-size: 1rem;
+  margin: 0;
+  padding: .75rem 1rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.creneau {
+  display: block;
+  padding: .85rem 1rem;
+  border-bottom: 1px solid #eee8d8;
+  color: inherit;
+  text-decoration: none;
+}
+
+.creneau:last-child { border-bottom: 0; }
+.creneau:hover { background: var(--vivora-pale); }
+.creneau .heure { font-weight: 700; color: var(--vivora-principal); }
+.creneau.recommandee { border-left: 5px solid var(--vivora-corail); }
+.vide-jour { padding: 1rem; color: #6b7574; font-size: .9rem; }
+
+/* Contraste fort */
+html.contraste-fort .carte-activite,
+html.contraste-fort .filtres-activites,
+html.contraste-fort .fiche-activite,
+html.contraste-fort .programme-jour {
+  background: #000;
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+html.contraste-fort .bandeau { background: #000 !important; color: #ffe600 !important; border-bottom: 2px solid #fff; }
+html.contraste-fort .pastille-info,
+html.contraste-fort .pastille-info i,
+html.contraste-fort .creneau .heure { color: #ffe600; }
+html.contraste-fort .pastille-besoin { background: #000; color: #fff; border-color: #fff; }
+html.contraste-fort .puce-besoin span { background: #000; color: #fff; border-color: #fff; }
+html.contraste-fort .puce-besoin input:checked + span { background: #ffe600; color: #000; border-color: #ffe600; }
+html.contraste-fort .bandeau-profil { background: #000; border: 2px solid #ffe600; color: #fff; }
+html.contraste-fort .programme-jour h3 { background: #000; color: #ffe600; border-bottom: 2px solid #fff; }
+html.contraste-fort .creneau { border-color: #555; }
+html.contraste-fort .liste-adaptations li { border-color: #555; }
+html.contraste-fort .liste-adaptations .oui { color: #ffe600; }
+html.contraste-fort .liste-adaptations .texte-non { color: #ddd; }
+html.contraste-fort .badge-recommandee { background: #ffe600; color: #000; }
+
+html.lecture-facile .carte-activite:hover { transform: none; }

@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 
-requireRole('admin');
+exigerAdmin();
 
 $partenaireController = new PartenaireController();
 $erreurs = [];
@@ -10,7 +10,7 @@ $valeurs = ['statut' => 'actif', 'date_debut' => date('Y-m-d')];
 $types = ['association' => 'Association', 'clinique' => 'Clinique', 'pharmacie' => 'Pharmacie', 'sponsor' => 'Sponsor'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifierPost();
+    verifierFormulaire();
     $valeurs = $_POST;
     $erreurs = $partenaireController->valider($_POST);
 
@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_POST['statut'],
                 $_POST['date_debut']
             );
+            $partenaireController->criteresDepuisFormulaire($partenaire, $_POST);
             $id = $partenaireController->Create($partenaire);
             if ($id) {
                 $_SESSION['message'] = 'Le partenaire a été ajouté.';
@@ -49,7 +50,7 @@ include __DIR__ . '/includes/header.php';
         <div class="card card-vivora mb-4">
           <div class="card-header"><h3 class="card-title">Nouveau partenaire</h3></div>
           <form method="post" action="partenaire-ajout.php" enctype="multipart/form-data" novalidate>
-            <?= champCsrf() ?>
+            <?= champJeton() ?>
             <div class="card-body">
               <div class="row">
                 <div class="col-md-6 mb-3">
@@ -104,10 +105,11 @@ include __DIR__ . '/includes/header.php';
                   <input type="date" id="date_debut" name="date_debut" class="form-control" data-regle="date" value="<?= htmlspecialchars($valeurs['date_debut'] ?? '') ?>">
                   <div class="erreur-champ"><?= htmlspecialchars($erreurs['date_debut'] ?? '') ?></div>
                 </div>
+                <?php include __DIR__ . '/includes/partenaire-options.php'; ?>
               </div>
             </div>
             <div class="card-footer d-flex gap-2">
-              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg"></i> Ajouter</button>
+              <button type="submit" class="btn btn-vivora"><i class="bi bi-check-lg" aria-hidden="true"></i> Ajouter</button>
               <a href="partenaires-liste.php" class="btn btn-outline-secondary">Annuler</a>
             </div>
           </form>

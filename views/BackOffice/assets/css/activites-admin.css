@@ -1,0 +1,65 @@
+/* Vivora - Module 2 : Activités adaptées (Back Office) */
+
+.pastille-besoin {
+  display: inline-block;
+  background: #e3efea;
+  color: #123B3A;
+  border: 1px solid #b9d9d4;
+  border-radius: 50px;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .1rem .55rem;
+  margin: 0 .2rem .2rem 0;
+}
+
+.icone-categorie {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #1F7A72;
+  color: #fff;
+  font-size: 1.3rem;
+}
+
+.icone-categorie.grande { width: 64px; height: 64px; font-size: 2rem; border-radius: 16px; }
+
+/* Choix de l'icône d'une catégorie */
+.choix-icone { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choix-icone label { position: relative; cursor: pointer; margin: 0; }
+.choix-icone input { position: absolute; opacity: 0; }
+
+.choix-icone span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  width: 110px;
+  padding: .6rem .4rem;
+  border: 2px solid #dee2e6;
+  border-radius: 12px;
+  font-size: .75rem;
+  text-align: center;
+  background: #fff;
+}
+
+.choix-icone span i { font-size: 1.6rem; color: #1F7A72; }
+.choix-icone input:checked + span { border-color: #1F7A72; background: #e3efea; font-weight: 700; }
+.choix-icone input:focus-visible + span { outline: 3px solid #E07A5F; outline-offset: 2px; }
+.choix-icone input.is-invalid + span { border-color: #dc3545; }
+
+/* Barres de statistiques */
+.barre-stat { height: 14px; background: #e9ecef; border-radius: 50px; overflow: hidden; }
+.barre-stat > div { height: 100%; background: #1F7A72; border-radius: 50px; }
+.barre-stat.corail > div { background: #E07A5F; }
+
+.fin-prevue { font-size: .85rem; color: #6c757d; margin-top: .25rem; }
+
+html.contraste-fort .pastille-besoin { background: #000; color: #fff; border-color: #fff; }
+html.contraste-fort .choix-icone span { background: #000; color: #fff; border-color: #fff; }
+html.contraste-fort .choix-icone input:checked + span { border-color: #ffe600; }
+html.contraste-fort .choix-icone span i { color: #ffe600; }
+html.contraste-fort .barre-stat { background: #333; }
+html.contraste-fort .barre-stat > div { background: #ffe600; }

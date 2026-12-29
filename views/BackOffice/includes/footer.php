@@ -11,5 +11,9 @@
 <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="assets/js/adminlte.min.js"></script>
 <script src="assets/js/validation.js"></script>
+<?php foreach (($jsPage ?? []) as $js): ?>
+<script src="<?= htmlspecialchars($js) ?>"></script>
+<?php endforeach; ?>
+<script src="assets/js/mot-de-passe.js"></script>
 </body>
 </html>

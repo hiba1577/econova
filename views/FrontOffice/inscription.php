@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
+require_once __DIR__ . '/includes/verification-email.php';
 
 if (estConnecte()) {
     header('Location: mon-profil.php');
@@ -14,9 +15,9 @@ $erreurs = [];
 $valeurs = ['taille_texte' => 'normal'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifierPost();
+    verifierFormulaire();
     $valeurs = $_POST;
-    $erreurs = array_merge($utilisateurController->valider($_POST), $profilController->valider($_POST));
+    $erreurs = array_merge($utilisateurController->validerUtilisateur($_POST), $profilController->valider($_POST));
 
     if (empty($erreurs)) {
         $utilisateur = new Utilisateur(
@@ -32,10 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = $utilisateurController->Create($utilisateur);
         if ($id) {
             $profilController->Create($profilController->depuisFormulaire($_POST, $id));
-            $_SESSION['message'] = 'Votre compte a été créé. Vous pouvez maintenant vous connecter.';
+            $envoye = envoyerLienVerification($id, $utilisateur->getEmail(), $utilisateur->getPrenom());
+            $_SESSION['message'] = $envoye
+                ? 'Compte créé ! Un e-mail d’activation vient d’être envoyé à ' . $utilisateur->getEmail() . '.'
+                : 'L’e-mail n’a pas pu être envoyé, réessayez plus tard ou utilisez “Renvoyer l’e-mail”.';
             header('Location: connexion.php');
             exit;
         }
+        $erreurs['general'] = 'L\'inscription a échoué. Veuillez réessayer.';
+    } else {
+        $erreurs['general'] = 'Veuillez corriger les erreurs indiquées en rouge.';
     }
 }
 
@@ -50,7 +57,10 @@ include __DIR__ . '/includes/header.php';
         <div class="row justify-content-center">
           <div class="col-lg-8">
             <form method="post" action="inscription.php" class="formulaire-vivora" novalidate>
-              <?= champCsrf() ?>
+              <?= champJeton() ?>
+              <?php if (isset($erreurs['general'])): ?>
+                <div class="alert alert-danger"><?= htmlspecialchars($erreurs['general']) ?></div>
+              <?php endif; ?>
 
               <h3 class="mb-3">Mes informations</h3>
               <div class="row">
@@ -76,7 +86,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
                 <div class="col-md-6 mb-3">
                   <label for="mot_de_passe" class="form-label">Mot de passe</label>
-                  <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse">
+                  <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" data-regle="motdepasse" data-force="1" autocomplete="new-password">
                   <div class="form-text">8 caractères minimum, une majuscule et un chiffre.</div>
                   <div class="erreur-champ"><?= htmlspecialchars($erreurs['mot_de_passe'] ?? '') ?></div>
                 </div>
@@ -122,6 +132,18 @@ include __DIR__ . '/includes/header.php';
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="lecture_facile" name="lecture_facile" value="1" <?= !empty($valeurs['lecture_facile']) ? 'checked' : '' ?>>
                     <label class="form-check-label" for="lecture_facile">Lecture facile</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="police_dyslexie" name="police_dyslexie" value="1" <?= !empty($valeurs['police_dyslexie']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="police_dyslexie">Police adaptée à la dyslexie</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="surligner_liens" name="surligner_liens" value="1" <?= !empty($valeurs['surligner_liens']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="surligner_liens">Surligner les liens</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="grand_curseur" name="grand_curseur" value="1" <?= !empty($valeurs['grand_curseur']) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="grand_curseur">Curseur agrandi</label>
                   </div>
                 </div>
               </div>

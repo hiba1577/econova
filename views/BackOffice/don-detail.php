@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/DonController.php';
 
-requireRole('admin');
+exigerAdmin();
 
 $donController = new DonController();
 $id = (int) ($_GET['id'] ?? 0);
@@ -117,14 +117,19 @@ include __DIR__ . '/includes/header.php';
                 <?php foreach ($actions as $nouveau => $a): ?>
                   <?php if ($don['statut'] !== $nouveau): ?>
                     <form method="post" action="don-statut.php">
-                      <?= champCsrf() ?>
+                      <?= champJeton() ?>
                       <input type="hidden" name="id" value="<?= $id ?>">
                       <input type="hidden" name="statut" value="<?= $nouveau ?>">
                       <input type="hidden" name="retour" value="detail">
-                      <button type="submit" class="btn btn-sm <?= $a[1] ?>"><i class="bi <?= $a[2] ?>"></i> <?= $a[0] ?></button>
+                      <button type="submit" class="btn btn-sm <?= $a[1] ?>"><i class="bi <?= $a[2] ?>" aria-hidden="true"></i> <?= $a[0] ?></button>
                     </form>
                   <?php endif; ?>
                 <?php endforeach; ?>
+                <a href="../FrontOffice/recu-don.php?id=<?= (int) $don['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-receipt" aria-hidden="true"></i> Reçu</a>
+                <?php if (($don['type_don'] === 'financier' && $don['statut'] === 'valide')
+                    || ($don['type_don'] === 'physique' && in_array($don['statut'], ['valide', 'recu'], true))): ?>
+                  <a href="don-facture-pdf.php?id=<?= (int) $don['id'] ?>" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Télécharger le reçu PDF</a>
+                <?php endif; ?>
                 <a href="dons-liste.php<?= $physique ? '?type=physique' : '' ?>" class="btn btn-sm btn-outline-secondary ms-auto">Retour à la liste</a>
               </div>
             </div>
@@ -136,8 +141,8 @@ include __DIR__ . '/includes/header.php';
               <div class="card-body">
                 <?php if ($don['utilisateur_nom'] !== null): ?>
                   <p class="mb-1"><strong><?= htmlspecialchars($don['utilisateur_prenom'] . ' ' . $don['utilisateur_nom']) ?></strong></p>
-                  <p class="mb-1"><i class="bi bi-envelope"></i> <?= htmlspecialchars($don['utilisateur_email']) ?></p>
-                  <p class="mb-2"><i class="bi bi-telephone"></i> <?= htmlspecialchars($don['utilisateur_telephone']) ?></p>
+                  <p class="mb-1"><i class="bi bi-envelope" aria-hidden="true"></i> <?= htmlspecialchars($don['utilisateur_email']) ?></p>
+                  <p class="mb-2"><i class="bi bi-telephone" aria-hidden="true"></i> <?= htmlspecialchars($don['utilisateur_telephone']) ?></p>
                   <a href="utilisateur-detail.php?id=<?= (int) $don['utilisateur_id'] ?>" class="btn btn-sm btn-outline-secondary">Voir l'utilisateur</a>
                 <?php else: ?>
                   <p class="mb-0"><em>Compte supprimé</em></p>
@@ -148,7 +153,7 @@ include __DIR__ . '/includes/header.php';
               <div class="card-header"><h3 class="card-title">Partenaire</h3></div>
               <div class="card-body">
                 <p class="mb-1"><strong><?= htmlspecialchars($don['partenaire_nom']) ?></strong> (<?= htmlspecialchars($don['partenaire_type']) ?>)</p>
-                <p class="mb-2"><i class="bi bi-geo-alt"></i> <?= htmlspecialchars($don['partenaire_adresse']) ?></p>
+                <p class="mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($don['partenaire_adresse']) ?></p>
                 <a href="partenaire-detail.php?id=<?= (int) $don['partenaire_id'] ?>" class="btn btn-sm btn-outline-secondary">Voir le partenaire</a>
               </div>
             </div>

@@ -11,8 +11,9 @@ class Don
     private $message;
     private $statut;
     private $typeDon;
+    private $campagneId;
 
-    public function __construct($id, $utilisateurId, $partenaireId, $montant, $dateDon, $moyenPaiement, $message, $statut = 'en_attente', $typeDon = 'financier')
+    public function __construct($id, $utilisateurId, $partenaireId, $montant, $dateDon, $moyenPaiement, $message, $statut = 'en_attente', $typeDon = 'financier', $campagneId = null)
     {
         $this->id = $id;
         $this->utilisateurId = $utilisateurId;
@@ -23,6 +24,7 @@ class Don
         $this->message = $message;
         $this->statut = $statut;
         $this->typeDon = $typeDon;
+        $this->campagneId = $campagneId;
     }
 
     public function getId()
@@ -113,5 +115,15 @@ class Don
     public function setTypeDon($typeDon)
     {
         $this->typeDon = $typeDon;
+    }
+
+    public function getCampagneId()
+    {
+        return $this->campagneId;
+    }
+
+    public function setCampagneId($campagneId)
+    {
+        $this->campagneId = $campagneId;
     }
 }

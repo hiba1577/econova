@@ -202,3 +202,200 @@ html.lecture-facile *::after {
 html.contraste-fort .small-box {
   border: 2px solid #ffffff;
 }
+
+.lien-evitement {
+  position: absolute;
+  left: 10px;
+  top: -60px;
+  z-index: 100000;
+  padding: 10px 18px;
+  background: #123B3A;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 0 0 8px 8px;
+  text-decoration: underline;
+  transition: none;
+}
+
+.lien-evitement:focus {
+  top: 0;
+  outline: 3px solid #E07A5F;
+}
+
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+[tabindex]:not([tabindex="-1"]):focus-visible,
+[role="button"]:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline: 3px solid #E07A5F !important;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+html.contraste-fort a:focus-visible,
+html.contraste-fort button:focus-visible,
+html.contraste-fort input:focus-visible,
+html.contraste-fort select:focus-visible,
+html.contraste-fort textarea:focus-visible,
+html.contraste-fort [tabindex]:focus-visible,
+html.contraste-fort .btn:focus-visible {
+  outline: 3px solid #ffd60a !important;
+}
+
+.etoiles {
+  color: #b8860b;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+}
+
+html.contraste-fort .etoiles {
+  color: #ffd60a;
+}
+
+.sponsor-or {
+  background: #f5c542;
+  color: #3d2e00;
+}
+
+.sponsor-argent {
+  background: #d9dde1;
+  color: #222;
+}
+
+.sponsor-bronze {
+  background: #e3b08a;
+  color: #3b1f0b;
+.saisie-mot-de-passe {
+  position: relative;
+}
+
+.saisie-mot-de-passe .form-control {
+  padding-right: 48px;
+}
+
+.bouton-oeil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: calc(1.5em + 0.75rem + 2px);
+  width: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 1.1rem;
+  opacity: 0.6;
+}
+
+.bouton-oeil[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.force-mot-de-passe {
+  margin-top: 6px;
+}
+
+.barre-force {
+  height: 8px;
+  border-radius: 4px;
+  background: #e9ecef;
+  overflow: hidden;
+}
+
+.barre-force span {
+  display: block;
+  height: 100%;
+  width: 0;
+  transition: width 0.2s;
+}
+
+.barre-force .faible {
+  background: #c0392b;
+}
+
+.barre-force .moyen {
+  background: #e67e22;
+}
+
+.barre-force .fort {
+  background: #7cb342;
+}
+
+.barre-force .tres-fort {
+  background: #1e7e34;
+}
+
+.texte-force {
+  font-size: 0.85rem;
+  margin: 4px 0 2px;
+  font-weight: 600;
+}
+
+.regles-mdp {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.regles-mdp li.ok {
+  color: #1e7e34;
+  font-weight: 600;
+}
+
+.saisie-mot-de-passe .form-control.is-invalid,
+.saisie-mot-de-passe .form-control.is-valid {
+  padding-right: 78px;
+  background-position: right 48px center;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.avatar-initiales {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.avatar-mini {
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+}
+
+.avatar-petit {
+  width: 40px;
+  height: 40px;
+  font-size: 0.95rem;
+}
+
+.avatar-grand {
+  width: 120px;
+  height: 120px;
+  font-size: 2.4rem;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.lien-profil-entete {
+  text-decoration: none;
+}
+
+.zone-graphique {
+  position: relative;
+  height: 260px;
+}
+
+.zone-graphique canvas {
+  max-width: 100%;
+}

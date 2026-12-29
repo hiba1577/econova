@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+
+actor Utilisateur
+actor Professionnel
+actor Administrateur
+
+Professionnel --|> Utilisateur
+Administrateur --|> Utilisateur
+
+rectangle "Module 5 - Communaute" {
+  usecase "Consulter les articles" as UC_ConsulterArticles
+  usecase "Rechercher et parcourir les articles" as UC_RechercherArticles
+  usecase "Publier un article" as UC_PublierArticle
+  usecase "Modifier ou supprimer son article" as UC_GererArticle
+  usecase "Commenter un article" as UC_Commenter
+  usecase "Signaler un commentaire" as UC_Signaler
+  usecase "Moderer les articles et commentaires" as UC_Moderer
+}
+
+Utilisateur --> UC_ConsulterArticles
+Utilisateur --> UC_RechercherArticles
+Utilisateur --> UC_Commenter
+Utilisateur --> UC_Signaler
+Professionnel --> UC_PublierArticle
+Professionnel --> UC_GererArticle
+Administrateur --> UC_PublierArticle
+Administrateur --> UC_GererArticle
+Administrateur --> UC_Moderer
+@enduml

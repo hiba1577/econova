@@ -7,7 +7,7 @@ skinparam class {
   HeaderBackgroundColor #E3EFEA
 }
 
-title Vivora - Module 1 : diagramme de classes
+title Vivora - Module 1 : diagramme de classes (accessibilité, partenariats, dons)
 
 enum Role {
   utilisateur
@@ -30,6 +30,13 @@ enum TypePartenaire {
   clinique
   pharmacie
   sponsor
+}
+
+enum NiveauSponsor {
+  aucun
+  bronze
+  argent
+  or
 }
 
 enum MoyenPaiement {
@@ -81,7 +88,10 @@ class ProfilAccessibilite {
   - tailleTexte : TailleTexte
   - contrasteFort : bool
   - lectureFacile : bool
-  + __construct(id, userId, besoinVisuel, besoinMoteur, besoinAuditif, tailleTexte, contrasteFort, lectureFacile)
+  - policeDyslexie : bool
+  - surlignerLiens : bool
+  - grandCurseur : bool
+  + __construct(id, userId, besoinVisuel, besoinMoteur, besoinAuditif, tailleTexte, contrasteFort, lectureFacile, policeDyslexie, surlignerLiens, grandCurseur)
   + getters / setters()
 }
 
@@ -96,7 +106,13 @@ class Partenaire {
   - logo : string
   - statut : string
   - dateDebut : date
-  + __construct(id, nom, type, email, telephone, adresse, description, logo, statut, dateDebut)
+  - rampeAcces : bool
+  - ascenseur : bool
+  - parkingHandicap : bool
+  - toilettesAdaptees : bool
+  - langueDesSignes : bool
+  - niveauSponsor : NiveauSponsor
+  + __construct(id, nom, type, email, telephone, adresse, description, logo, statut, dateDebut, rampeAcces, ascenseur, parkingHandicap, toilettesAdaptees, langueDesSignes, niveauSponsor)
   + getters / setters()
 }
 
@@ -110,7 +126,9 @@ class Publicite {
   - dateDebut : date
   - dateFin : date
   - statut : string
-  + __construct(id, partenaireId, titre, description, image, lien, dateDebut, dateFin, statut)
+  - vues : int
+  - clics : int
+  + __construct(id, partenaireId, titre, description, image, lien, dateDebut, dateFin, statut, vues, clics)
   + getters / setters()
 }
 
@@ -124,7 +142,8 @@ class Don {
   - message : string
   - statut : StatutDon
   - typeDon : TypeDon
-  + __construct(id, utilisateurId, partenaireId, montant, dateDon, moyenPaiement, message, statut, typeDon)
+  - campagneId : int [0..1]
+  + __construct(id, utilisateurId, partenaireId, montant, dateDon, moyenPaiement, message, statut, typeDon, campagneId)
   + getters / setters()
 }
 
@@ -151,6 +170,30 @@ class DonPhysique {
   + getters / setters()
 }
 
+class Campagne {
+  - id : int
+  - partenaireId : int
+  - titre : string
+  - description : string
+  - objectifMontant : decimal
+  - dateDebut : date
+  - dateFin : date
+  - statut : string
+  - urgence : bool
+  + __construct(id, partenaireId, titre, description, objectifMontant, dateDebut, dateFin, statut, urgence)
+  + getters / setters()
+}
+
+class Notification {
+  - id : int
+  - utilisateurId : int
+  - message : string
+  - lu : bool
+  - dateCreation : datetime
+  + __construct(id, utilisateurId, message, lu, dateCreation)
+  + getters / setters()
+}
+
 class UtilisateurController {
   + readUtilisateur() : array
   + getUtilisateurById(id) : array
@@ -172,24 +215,36 @@ class ProfilAccessibiliteController {
   + Create(ProfilAccessibilite p) : int
   + Update(ProfilAccessibilite p, id) : bool
   + Delete(id) : bool
+  + enregistrerPreferences(userId, donnees) : bool
+  + validerPreferences(donnees) : array
   + valider(donnees) : array
 }
 
 class PartenaireController {
   + readPartenaire() : array
-  + readPartenairesActifs(type) : array
+  + readPartenairesActifs(type, fauteuil) : array
+  + readSponsors() : array
   + getPartenaireById(id) : array
   + Create(Partenaire p) : int
   + Update(Partenaire p, id) : bool
   + Delete(id) : bool
+  + scoreAccessibilite(partenaire) : int
+  + etoiles(score) : string
+  + correspondAuProfil(partenaire, profil) : bool
   + uploadLogo(fichier) : array
   + valider(donnees) : array
 }
 
 class PubliciteController {
-  + readPublicite(partenaireId, statut) : array
+  + readPublicite(partenaireId, statut, tri) : array
   + readPublicitesActives(partenaireId) : array
   + getPubliciteById(id) : array
+  + getPubliciteAffichable(id) : array
+  + ajouterVues(ids)
+  + ajouterClic(id)
+  + lienValide(lien) : bool
+  + bientotExpirees(jours) : array
+  + estExpiree(publicite) : bool
   + Create(Publicite p) : int
   + Update(Publicite p, id) : bool
   + Delete(id) : bool
@@ -199,7 +254,7 @@ class PubliciteController {
 }
 
 class DonController {
-  + readDon(statut, partenaireId) : array
+  + readDon(statut, partenaireId, type, categorie, campagneId) : array
   + getDonById(id) : array
   + readDonsByUtilisateur(utilisateurId) : array
   + getDonDetail(id) : array
@@ -211,6 +266,13 @@ class DonController {
   + totalValide() : float
   + compterPhysiques() : int
   + donsParPartenaire() : array
+  + donsParMois(nombre) : array
+  + statistiquesDonateur(utilisateurId) : array
+  + badges(stats) : array
+  + prochainBadge(stats) : array
+  + prochainDonSang(utilisateurId) : date
+  + numeroRecu(don) : string
+  + ligneCsv(don) : array
   + detail(don) : string
   + valider(donnees, partenairesValides, partenairesSante) : array
 }
@@ -228,6 +290,28 @@ class DonPhysiqueController {
   + valider(donnees, partenairesValides, partenairesSante) : array
 }
 
+class CampagneController {
+  + readCampagne() : array
+  + readCampagnesEnCours(urgentesSeulement) : array
+  + getCampagneById(id) : array
+  + Create(Campagne c) : int
+  + Update(Campagne c, id) : bool
+  + Delete(id) : bool
+  + depuisFormulaire(donnees) : Campagne
+  + progression(campagne) : int
+  + joursRestants(campagne) : int
+  + valider(donnees, partenairesValides) : array
+}
+
+class NotificationController {
+  + readNotificationsByUtilisateur(utilisateurId) : array
+  + compterNonLues(utilisateurId) : int
+  + Create(Notification n) : int
+  + marquerToutLu(utilisateurId) : int
+  + Delete(id) : bool
+  + messageStatutDon(don, detail, statut) : string
+}
+
 class config {
   - {static} pdo : PDO
   + {static} getConnexion() : PDO
@@ -238,6 +322,9 @@ Partenaire "1" *-- "0..*" Publicite : publie >
 Partenaire "1" -- "0..*" Don : reçoit >
 Utilisateur "1" -- "0..*" Don : fait >
 Don "1" *-- "0..1" DonPhysique : détaille >
+Partenaire "1" *-- "0..*" Campagne : lance >
+Campagne "0..1" -- "0..*" Don : regroupe >
+Utilisateur "1" *-- "0..*" Notification : reçoit >
 
 UtilisateurController ..> Utilisateur
 ProfilAccessibiliteController ..> ProfilAccessibilite
@@ -246,6 +333,8 @@ PubliciteController ..> Publicite
 DonController ..> Don
 DonController ..> DonPhysiqueController : transaction
 DonPhysiqueController ..> DonPhysique
+CampagneController ..> Campagne
+NotificationController ..> Notification
 DonPhysiqueController ..> config
 
 UtilisateurController ..> config
@@ -253,5 +342,7 @@ ProfilAccessibiliteController ..> config
 PartenaireController ..> config
 PubliciteController ..> config
 DonController ..> config
+CampagneController ..> config
+NotificationController ..> config
 
 @enduml

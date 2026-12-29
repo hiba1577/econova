@@ -1,0 +1,43 @@
+
+:root {
+  --vv-deep: #123B3A; --vv-teal: #1F7A72; --vv-coral: #E07A5F; --vv-bg: #F6F4EE;
+}
+html.easy-read body { line-height: 1.9; letter-spacing: .02em; }
+html.contrast-high body { background: #000 !important; color: #fff !important; }
+html.contrast-high .card, html.contrast-high .vv-card, html.contrast-high .navbar, html.contrast-high footer,
+html.contrast-high .form-control, html.contrast-high .form-select { background: #000 !important; color: #fff !important; border-color: #fff !important; }
+html.contrast-high a { color: #ffe600 !important; }
+html.contrast-high .btn-vv { background: #ffe600 !important; color: #000 !important; }
+
+
+.vv-badge { display: inline-block; padding: .25em .65em; border-radius: 1rem; font-size: .8rem; font-weight: 600; color: #fff; }
+.vv-en_attente { background: #e0a800; color: #000; }
+.vv-confirme, .vv-valide { background: var(--vv-teal); }
+.vv-refuse { background: #c0392b; }
+.vv-annule { background: #6c757d; }
+.vv-expire { background: #adb5bd; color: #000; }
+
+
+.vivora-admin .main-sidebar, .vivora-admin .brand-link { background: var(--vv-deep) !important; }
+.vivora-admin .nav-sidebar .nav-link.active { background: var(--vv-teal) !important; color: #fff !important; }
+.vivora-admin .btn-primary, .vivora-admin .card-primary:not(.card-outline) > .card-header { background: var(--vv-teal); border-color: var(--vv-teal); }
+
+
+body.vivora-front { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; background: var(--vv-bg); color: #1d2b2a; }
+.vivora-front h1, .vivora-front h2, .vivora-front h3, .vivora-front h4, .vivora-front .navbar-brand { font-family: 'Lexend', sans-serif; color: var(--vv-deep); }
+.vv-access { background: var(--vv-deep); color: #fff; font-size: .85rem; }
+.vv-access .btn { color: #fff; border-color: rgba(255,255,255,.5); }
+.vv-navbar { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.vv-navbar .nav-link.active { color: var(--vv-teal); font-weight: 700; border-bottom: 3px solid var(--vv-coral); }
+.btn-vv { background: var(--vv-coral); color: #fff; border: 0; border-radius: 2rem; padding: .55rem 1.4rem; font-weight: 600; }
+.btn-vv:hover { background: #cf6a4f; color: #fff; }
+.btn-vv-outline { border: 2px solid var(--vv-teal); color: var(--vv-teal); border-radius: 2rem; font-weight: 600; background: transparent; }
+.btn-vv-outline:hover { background: var(--vv-teal); color: #fff; }
+.vv-hero { background: linear-gradient(135deg, var(--vv-deep), var(--vv-teal)); color: #fff; padding: 4rem 0; }
+.vv-hero h1 { color: #fff; }
+.vv-card { background: #fff; border: 0; border-radius: 1rem; box-shadow: 0 4px 16px rgba(18,59,58,.08); height: 100%; }
+.vv-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--vv-teal); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Lexend', sans-serif; font-weight: 600; }
+.vv-pill { display: inline-block; background: #e3f1ef; color: var(--vv-deep); border-radius: 1rem; padding: .15rem .7rem; font-size: .8rem; }
+.vv-pill.pmr { background: #d6f0e0; }
+.vivora-front a:focus-visible, .vivora-front button:focus-visible, .vivora-front input:focus-visible, .vivora-front select:focus-visible { outline: 3px solid var(--vv-coral); outline-offset: 2px; }
+footer.vv-footer { background: var(--vv-deep); color: #cfe3e0; }

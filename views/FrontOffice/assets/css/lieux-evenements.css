@@ -1,0 +1,145 @@
+/* Module 4 : Lieux et événements - Front Office (repris de l'ancien vivora-front.css) */
+:root {
+  --vivora-vert-profond: #123B3A;
+  --vivora-sarcelle: #1F7A72;
+  --vivora-corail: #E07A5F;
+  --vivora-sarcelle-clair: #d0ecea;
+  --vivora-vert-hover: #165c56;
+  --vivora-corail-hover: #c95f44;
+}
+
+.card-lieu {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(18, 59, 58, 0.10);
+  transition: transform 0.25s, box-shadow 0.25s;
+  background-color: #fff;
+}
+
+.btn-vivora-primary {
+  background-color: var(--vivora-corail);
+  border-color: var(--vivora-corail);
+  color: #fff;
+  font-family: 'Lexend', sans-serif;
+  font-weight: 500;
+  border-radius: 50px;
+  padding: 10px 28px;
+  transition: background-color 0.25s, border-color 0.25s, transform 0.15s;
+}
+.btn-vivora-primary:hover,
+.btn-vivora-primary:focus {
+  background-color: var(--vivora-corail-hover);
+  border-color: var(--vivora-corail-hover);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.btn-vivora-secondary {
+  background-color: var(--vivora-sarcelle);
+  border-color: var(--vivora-sarcelle);
+  color: #fff;
+  font-family: 'Lexend', sans-serif;
+  font-weight: 500;
+  border-radius: 50px;
+  padding: 10px 28px;
+  transition: background-color 0.25s, transform 0.15s;
+}
+.btn-vivora-secondary:hover,
+.btn-vivora-secondary:focus {
+  background-color: var(--vivora-vert-hover);
+  border-color: var(--vivora-vert-hover);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ── Section Hero (Medilab hero customisé) ──────────────────── */
+
+.card-evenement {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(18, 59, 58, 0.10);
+  transition: transform 0.25s, box-shadow 0.25s;
+  background-color: #fff;
+}
+.card-lieu:hover,
+.card-evenement:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 30px rgba(18, 59, 58, 0.18);
+}
+.card-lieu .card-title,
+.card-evenement .card-title {
+  font-family: 'Lexend', sans-serif;
+  color: var(--vivora-vert-profond);
+  font-size: 1.1rem;
+}
+.card-lieu .card-img-top,
+.card-evenement .card-img-top {
+  border-radius: 12px 12px 0 0;
+  height: 200px;
+  object-fit: cover;
+}
+
+/* ── Badges d'accessibilité ─────────────────────────────────── */
+.badge-accessibilite {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 50px;
+  margin: 2px;
+}
+.badge-oui {
+  background-color: var(--vivora-sarcelle-clair);
+  color: var(--vivora-vert-profond);
+  border: 1px solid var(--vivora-sarcelle);
+}
+.badge-non {
+  background-color: #fce8e3;
+  color: #9b3a28;
+  border: 1px solid #e07a5f;
+}
+.badge-oui .bi,
+.badge-non .bi {
+  font-size: 0.9rem;
+}
+
+/* ── Score d'accessibilité (barre de progression) ───────────── */
+.accessibilite-score .progress {
+  height: 10px;
+  border-radius: 50px;
+}
+.accessibilite-score .progress-bar {
+  background-color: var(--vivora-sarcelle);
+  border-radius: 50px;
+}
+
+/* ── Filtres (front liste lieux) ────────────────────────────── */
+.filtres-accessibilite .form-check-input:checked {
+  background-color: var(--vivora-sarcelle);
+  border-color: var(--vivora-sarcelle);
+}
+.filtres-accessibilite .btn-filter {
+  background-color: var(--vivora-vert-profond);
+  color: #fff;
+  border-radius: 50px;
+}
+.filtres-accessibilite .btn-filter:hover {
+  background-color: var(--vivora-sarcelle);
+}
+
+/* ── Formulaire inscription ─────────────────────────────────── */
+.form-inscription .form-control:focus,
+.form-inscription .form-select:focus {
+  border-color: var(--vivora-sarcelle);
+  box-shadow: 0 0 0 0.2rem rgba(31, 122, 114, 0.25);
+}
+
+/* ── Section titre de page ──────────────────────────────────── */
+
+/* Modes d'accessibilité du site (contraste fort) */
+html.contraste-fort .card-lieu, html.contraste-fort .card-evenement { background: #000; color: #fff; border: 2px solid #fff; }
+html.contraste-fort .card-lieu .card-title, html.contraste-fort .card-evenement .card-title { color: #ffe600; }
+html.contraste-fort .badge-oui { background: #000; color: #ffe600; border-color: #ffe600; }
+html.contraste-fort .badge-non { background: #000; color: #fff; border-color: #fff; }

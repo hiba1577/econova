@@ -1,0 +1,4 @@
+ALTER TABLE utilisateur
+    ADD COLUMN face_token VARCHAR(64) DEFAULT NULL,
+    ADD COLUMN face_actif TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN face_date_enregistrement DATETIME DEFAULT NULL;

@@ -76,8 +76,16 @@ function verifierChamp(champ) {
     }
   } else if (regle === 'montant') {
     var montant = parseFloat(valeur.replace(',', '.'));
-    if (!/^\d+([.,]\d{1,2})?$/.test(valeur) || isNaN(montant) || montant < 1 || montant > 10000) {
-      message = 'Le montant doit être compris entre 1 et 10000 DT.';
+    var montantMin = parseFloat(champ.dataset.min || '1');
+    var montantMax = parseFloat(champ.dataset.max || '10000');
+    if (!/^\d+([.,]\d{1,2})?$/.test(valeur) || isNaN(montant) || montant < montantMin || montant > montantMax) {
+      message = 'Le montant doit être compris entre ' + montantMin.toLocaleString('fr-FR') + ' et ' + montantMax.toLocaleString('fr-FR') + ' DT.';
+    }
+  } else if (regle === 'campagne') {
+    var choisie = champ.options[champ.selectedIndex];
+    var partenaire = document.getElementById(champ.dataset.champ);
+    if (valeur !== '' && partenaire && partenaire.value !== choisie.dataset.partenaire) {
+      message = 'Cette campagne appartient à un autre partenaire.';
     }
   } else if (regle === 'choix') {
     if (champ.type === 'radio') {
@@ -112,6 +120,13 @@ function verifierChamp(champ) {
     } else if (debut && dateValide(debut.value) && valeur <= debut.value) {
       message = 'La date de fin doit être après la date de début.';
     }
+  } else if (regle === 'dateapres') {
+    var avant = document.getElementById(champ.dataset.champ);
+    if (!dateValide(valeur)) {
+      message = 'Date invalide.';
+    } else if (avant && dateValide(avant.value) && valeur < avant.value) {
+      message = 'La date de fin doit être après la date de début.';
+    }
   } else if (regle === 'url') {
     try {
       var url = new URL(valeur);
@@ -132,6 +147,9 @@ function verifierChamp(champ) {
       message = 'Date invalide.';
     } else if (valeur < dateEnTexte(new Date())) {
       message = 'La date doit être aujourd\'hui ou plus tard.';
+    } else if (champ.dataset.apres && valeur < champ.dataset.apres) {
+      var morceaux = champ.dataset.apres.split('-');
+      message = 'Vous pourrez redonner votre sang à partir du ' + morceaux[2] + '/' + morceaux[1] + '/' + morceaux[0] + ' (3 mois après votre dernier don).';
     }
   } else if (regle === 'expiration') {
     var limite = new Date();
@@ -221,6 +239,25 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     form.querySelectorAll('[data-compteur]').forEach(initialiserCompteur);
+
+    // Choisir une campagne sélectionne son partenaire ; changer de partenaire retire la campagne
+    form.querySelectorAll('select[data-regle="campagne"]').forEach(function (selectCampagne) {
+      var partenaire = document.getElementById(selectCampagne.dataset.champ);
+      selectCampagne.addEventListener('change', function () {
+        var choisie = selectCampagne.options[selectCampagne.selectedIndex];
+        if (choisie.dataset.partenaire) {
+          partenaire.value = choisie.dataset.partenaire;
+          verifierChamp(partenaire);
+        }
+      });
+      partenaire.addEventListener('change', function () {
+        var choisie = selectCampagne.options[selectCampagne.selectedIndex];
+        if (choisie.dataset.partenaire && choisie.dataset.partenaire !== partenaire.value) {
+          selectCampagne.value = '';
+          verifierChamp(selectCampagne);
+        }
+      });
+    });
 
     champs.forEach(function (champ) {
       var evenement = (champ.type === 'file' || champ.tagName === 'SELECT' || champ.type === 'radio' || champ.type === 'checkbox') ? 'change' : 'blur';
