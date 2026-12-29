@@ -15,3 +15,4 @@ uploads/lieux-evenements/lieux/*
 uploads/lieux-evenements/evenements/*
 !uploads/lieux-evenements/lieux/.gitkeep
 !uploads/lieux-evenements/evenements/.gitkeep
+config-ai.php

@@ -15,6 +15,18 @@ $recherche = trim((string) ($_GET['q'] ?? ''));
 $niveau = in_array($_GET['niveau'] ?? '', ['bronze', 'argent', 'or'], true) ? $_GET['niveau'] : '';
 $partenaires = $partenaireController->readPartenairesActifs($type, $fauteuil, $recherche, $niveau);
 
+$assistantBesoin = '';
+$assistantResultats = [];
+$assistantMessage = '';
+$assistantErreur = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && array_key_exists('assistant_besoin', $_POST)) {
+    verifierFormulaire();
+    $assistantBesoin = is_string($_POST['assistant_besoin']) ? trim($_POST['assistant_besoin']) : '';
+    $assistant = $partenaireController->trouverMonPartenaire($assistantBesoin);
+    $assistantResultats = $assistant['resultats'] ?? [];
+    $assistantMessage = $assistant['message'] ?? '';
+    $assistantErreur = $assistant['erreur'] ?? '';
+}
 // Mettre en avant les partenaires adaptés aux besoins de l'utilisateur connecté
 $profil = false;
 $adaptes = [];
@@ -81,7 +93,41 @@ include __DIR__ . '/includes/header.php';
           </div>
         </form>
 
-        <?php if (estConnecte()): ?>
+                <section class="carte-partenaire p-4 mb-4" aria-labelledby="assistant-partenaires-titre">
+          <h2 class="h4" id="assistant-partenaires-titre">Trouver mon partenaire</h2>
+          <p class="mb-3">Décrivez votre besoin général pour recevoir jusqu’à trois suggestions. N’indiquez pas votre nom, vos coordonnées ni d’autres détails personnels.</p>
+          <form method="post" action="partenaires.php" class="row g-3 align-items-end">
+            <?= champJeton() ?>
+            <div class="col-12 col-md-9">
+              <label for="assistant-besoin" class="form-label">De quoi avez-vous besoin ?</label>
+              <textarea id="assistant-besoin" name="assistant_besoin" class="form-control" rows="3" minlength="3" maxlength="500" required><?= htmlspecialchars($assistantBesoin, ENT_QUOTES, 'UTF-8') ?></textarea>
+            </div>
+            <div class="col-12 col-md-3 d-grid">
+              <button type="submit" class="btn btn-vivora">Trouver mon partenaire</button>
+            </div>
+          </form>
+          <?php if ($assistantErreur !== ''): ?>
+            <p class="alert alert-warning mt-3 mb-0" role="status"><?= htmlspecialchars($assistantErreur, ENT_QUOTES, 'UTF-8') ?></p>
+          <?php elseif ($assistantMessage !== ''): ?>
+            <p class="alert alert-info mt-3 mb-0" role="status"><?= htmlspecialchars($assistantMessage, ENT_QUOTES, 'UTF-8') ?></p>
+          <?php endif; ?>
+          <?php if ($assistantResultats): ?>
+            <div class="row g-3 mt-1" aria-live="polite">
+              <?php foreach ($assistantResultats as $suggestion): $partenaireSuggere = $suggestion['partenaire']; ?>
+                <div class="col-12 col-md-4">
+                  <article class="border rounded p-3 h-100">
+                    <h3 class="h6 mb-2"><?= htmlspecialchars($partenaireSuggere['nom'], ENT_QUOTES, 'UTF-8') ?></h3>
+                    <p class="small mb-2"><?= htmlspecialchars($suggestion['raison'], ENT_QUOTES, 'UTF-8') ?></p>
+                    <a class="btn btn-outline-vivora btn-sm" href="partenaire-detail.php?id=<?= (int) $partenaireSuggere['id'] ?>">Voir la fiche</a>
+                  </article>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          <?php elseif ($assistantMessage !== '' && $assistantErreur === ''): ?>
+            <p class="mt-3 mb-0">Aucun partenaire actif ne correspond aux mots saisis.</p>
+          <?php endif; ?>
+        </section>
+<?php if (estConnecte()): ?>
           <div class="bandeau-besoins mb-4" role="status">
             <i class="bi bi-universal-access" aria-hidden="true"></i>
             <?php if (!$besoinsUtiles): ?>
