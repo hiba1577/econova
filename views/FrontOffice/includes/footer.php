@@ -58,6 +58,25 @@
 
   </footer>
 
+  <div class="assistant-vivora" id="assistant-vivora">
+    <button type="button" class="assistant-vivora-toggle" id="assistant-vivora-toggle" aria-expanded="false" aria-controls="assistant-vivora-panel">
+      <span aria-hidden="true">✦</span> Assistant Vivora
+    </button>
+    <section class="assistant-vivora-panel" id="assistant-vivora-panel" aria-labelledby="assistant-vivora-title" hidden>
+      <header class="assistant-vivora-header">
+        <div><h2 id="assistant-vivora-title">Assistant Vivora</h2><p>Une question sur les services du site ?</p></div>
+        <button type="button" class="assistant-vivora-close" aria-label="Fermer l’assistant">×</button>
+      </header>
+      <div class="assistant-vivora-messages" id="assistant-vivora-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+      <form id="assistant-vivora-form" class="assistant-vivora-form" action="assistant-api.php" method="post">
+        <?= champJeton() ?>
+        <label for="assistant-vivora-question">Votre question</label>
+        <textarea id="assistant-vivora-question" name="question" rows="3" maxlength="1000" required placeholder="Ex. Où trouver une activité accessible ?"></textarea>
+        <p class="assistant-vivora-privacy">N’indiquez pas de coordonnées ni d’informations personnelles.</p>
+        <button type="submit" class="btn btn-vivora">Envoyer</button>
+      </form>
+    </section>
+  </div>
   <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Remonter en haut de la page"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
 
   <div id="preloader"></div>
@@ -98,6 +117,7 @@
   <script src="assets/js/mot-de-passe.js"></script>
   <script src="assets/js/photo.js"></script>
 
+  <script src="assets/js/assistant-vivora.js"></script>
 </body>
 
 </html>

@@ -39,6 +39,7 @@ $articleController = $articleController ?? new ArticleController();
   <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
   <link href="assets/css/vivora.css" rel="stylesheet">
+  <link href="assets/css/assistant-vivora.css" rel="stylesheet">
   <script src="assets/js/accessibilite.js"></script>
 <?php foreach ($cssPage as $css): ?>
   <link href="<?= htmlspecialchars($css) ?>" rel="stylesheet">

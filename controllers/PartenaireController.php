@@ -249,6 +249,7 @@ class PartenaireController
         try {
             $recommandations = $this->recommanderAvecGemini($besoin, $partenaires);
         } catch (Throwable $e) {
+            $this->journaliserErreurGemini('exception_assistant', ['provider_code' => (int) $e->getCode()]);
             $recommandations = null;
         }
         if ($recommandations !== null) {
@@ -264,13 +265,23 @@ class PartenaireController
     private function recommanderAvecGemini(string $besoin, array $partenaires): ?array
     {
         $fichierConfiguration = __DIR__ . '/../config-ai.php';
-        if (!is_file($fichierConfiguration) || !function_exists('curl_init')) {
+        if (!is_file($fichierConfiguration)) {
+            $this->journaliserErreurGemini('configuration_absente');
+            return null;
+        }
+        if (!function_exists('curl_init')) {
+            $this->journaliserErreurGemini('extension_curl_absente');
             return null;
         }
         $configuration = require $fichierConfiguration;
         $cle = is_array($configuration) ? trim((string) ($configuration['gemini_api_key'] ?? '')) : '';
         $modele = is_array($configuration) ? trim((string) ($configuration['gemini_model'] ?? 'gemini-2.5-flash')) : 'gemini-2.5-flash';
-        if ($cle === '' || $modele === '') {
+        if ($cle === '') {
+            $this->journaliserErreurGemini('cle_api_absente');
+            return null;
+        }
+        if ($modele === '') {
+            $this->journaliserErreurGemini('modele_absent');
             return null;
         }
 
@@ -324,6 +335,7 @@ class PartenaireController
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($modele) . ':generateContent';
         $curl = curl_init($url);
         if ($curl === false) {
+            $this->journaliserErreurGemini('curl_initialisation_echouee');
             return null;
         }
         curl_setopt_array($curl, [
@@ -337,20 +349,44 @@ class PartenaireController
         ]);
         $reponse = curl_exec($curl);
         $statutHttp = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $codeCurl = (int) curl_errno($curl);
         curl_close($curl);
-        if (!is_string($reponse) || $statutHttp < 200 || $statutHttp >= 300) {
+        if (!is_string($reponse)) {
+            $this->journaliserErreurGemini('curl_requete_echouee', ['curl_errno' => $codeCurl]);
+            return null;
+        }
+        if ($statutHttp < 200 || $statutHttp >= 300) {
+            $corpsErreur = json_decode($reponse, true);
+            $erreurApi = is_array($corpsErreur) ? ($corpsErreur['error'] ?? []) : [];
+            $details = ['http_status' => $statutHttp];
+            if (isset($erreurApi['code']) && is_numeric($erreurApi['code'])) $details['provider_code'] = (int) $erreurApi['code'];
+            if (isset($erreurApi['status']) && is_string($erreurApi['status'])) $details['provider_status'] = substr($erreurApi['status'], 0, 60);
+            $this->journaliserErreurGemini('reponse_http_echouee', $details);
             return null;
         }
 
         $enveloppe = json_decode($reponse, true);
-        $texte = $enveloppe['candidates'][0]['content']['parts'][0]['text'] ?? null;
+        $texte = is_array($enveloppe) ? ($enveloppe['candidates'][0]['content']['parts'][0]['text'] ?? null) : null;
         if (!is_string($texte)) {
+            $this->journaliserErreurGemini('reponse_gemini_invalide', ['http_status' => $statutHttp]);
             return null;
         }
         $json = json_decode($texte, true);
-        return is_array($json) && isset($json['recommandations']) && is_array($json['recommandations'])
-            ? array_slice($json['recommandations'], 0, 3)
-            : null;
+        if (!is_array($json) || !isset($json['recommandations']) || !is_array($json['recommandations'])) {
+            $this->journaliserErreurGemini('json_gemini_invalide');
+            return null;
+        }
+        return array_slice($json['recommandations'], 0, 3);
+    }
+
+    private function journaliserErreurGemini(string $code, array $details = []): void
+    {
+        $journal = ['date' => date(DATE_ATOM), 'service' => 'partenaire', 'code' => $code];
+        foreach (['http_status', 'curl_errno', 'provider_code', 'provider_status'] as $champ) {
+            if (isset($details[$champ]) && is_scalar($details[$champ])) $journal[$champ] = $details[$champ];
+        }
+        $ligne = json_encode($journal, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if (is_string($ligne)) @error_log($ligne . PHP_EOL, 3, __DIR__ . '/../logs/assistant-ai.log');
     }
 
     private function associerRecommandations(array $recommandations, array $partenaires): array
