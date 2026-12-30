@@ -10,11 +10,12 @@
   var safeLinks={accueil:'index.php',partenaires:'partenaires.php',dons:'faire-don.php',campagnes:'campagnes.php',accessibilite:'mon-profil.php',activites:'activites.php',programme:'programme-semaine.php',rendezvous:'rendez-vous.php?c=professionnel',lieux:'lieux.php',evenements:'evenements.php',communaute:'articles.php'};
 
   function ouvrir(oui){panel.hidden=!oui;toggle.setAttribute('aria-expanded',oui?'true':'false');if(oui)question.focus();else toggle.focus();}
-  function afficher(texte,liens,classe){
+  function afficher(texte,liens,classe,debut){
     var bloc=document.createElement('div');bloc.className='assistant-vivora-message '+(classe||'assistant-vivora-answer');
     var p=document.createElement('p');p.textContent=texte;bloc.appendChild(p);
     if(Array.isArray(liens)&&liens.length){var ul=document.createElement('ul');liens.forEach(function(lien){if(!lien||!safeLinks[lien.id])return;var li=document.createElement('li');var a=document.createElement('a');a.href=safeLinks[lien.id];a.textContent=String(lien.label||'Ouvrir la page');li.appendChild(a);ul.appendChild(li);});if(ul.childNodes.length)bloc.appendChild(ul);}
-    messages.appendChild(bloc);messages.scrollTop=messages.scrollHeight;
+    messages.appendChild(bloc);
+    messages.scrollTop=debut?bloc.offsetTop-messages.offsetTop:messages.scrollHeight;
   }
   toggle.addEventListener('click',function(){ouvrir(panel.hidden);});
   if(close)close.addEventListener('click',function(){ouvrir(false);});
@@ -27,8 +28,8 @@
     bouton.disabled=true;bouton.textContent='Recherche…';
     fetch('assistant-api.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({question:texte,jeton:token?token.value:''}).toString()})
       .then(function(r){return r.json().then(function(data){return{ok:r.ok,data:data};});})
-      .then(function(result){afficher(result.data.reponse||'Je ne peux pas répondre pour le moment.',result.data.liens||[],result.ok?'assistant-vivora-answer':'assistant-vivora-error');question.value='';})
-      .catch(function(){afficher('Le service est momentanément indisponible. Consultez les pages utiles depuis le menu.',[{id:'partenaires',label:'Partenaires'},{id:'campagnes',label:'Campagnes'},{id:'communaute',label:'Communauté et articles'}],'assistant-vivora-error');})
+      .then(function(result){afficher(result.data.reponse||'Je ne peux pas répondre pour le moment.',result.data.liens||[],result.ok?'assistant-vivora-answer':'assistant-vivora-error',true);question.value='';})
+      .catch(function(){afficher('Le service est momentanément indisponible. Consultez les pages utiles depuis le menu.',[{id:'partenaires',label:'Partenaires'},{id:'campagnes',label:'Campagnes'},{id:'communaute',label:'Communauté et articles'}],'assistant-vivora-error',true);})
       .finally(function(){bouton.disabled=false;bouton.textContent='Envoyer';question.focus();});
   });
 })();
