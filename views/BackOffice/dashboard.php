@@ -12,6 +12,7 @@ require_once __DIR__ . '/../../controllers/ActiviteController.php';
 require_once __DIR__ . '/../../controllers/CategorieController.php';
 require_once __DIR__ . '/../../controllers/EvenementController.php';
 require_once __DIR__ . '/../../controllers/LieuController.php';
+require_once __DIR__ . '/../../controllers/AvisController.php';
 // End Module 5
 
 exigerAdmin();
@@ -47,6 +48,11 @@ $nbCategoriesActivites = (new CategorieController())->compterCategories();
 // Module 4 : lieux et événements
 $nbLieux = count(Lieu::trouverTous());
 $nbEvenements = count(Evenement::trouverTous());
+// Avis
+$avisController = new AvisController();
+$nbAvis = $avisController->compterTous();
+$nbAvisSignales = $avisController->compterSignales();
+$statsAvis = $avisController->moyenneGlobale();
 // End Module 5
 
 // Données des graphiques (Chart.js) : un graphique = des libellés et des valeurs
@@ -278,6 +284,29 @@ include __DIR__ . '/includes/header.php';
               <a href="commentaires-liste.php?filtre=signales" class="small-box-footer link-light link-underline-opacity-0">Modérer <i class="bi bi-arrow-right-circle"></i></a>
             </div>
           </div>
+          <!-- Avis -->
+          <div class="col-lg-3 col-md-6">
+            <div class="small-box text-bg-vivora">
+              <div class="inner"><h3><?= (int) $nbAvis ?></h3><p>Avis publiés</p></div>
+              <i class="small-box-icon bi bi-star-half"></i>
+              <a href="avis-liste.php" class="small-box-footer link-light link-underline-opacity-0">Voir les avis <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="small-box text-bg-info">
+              <div class="inner"><h3><?= $statsAvis['moyenne'] !== null ? htmlspecialchars(str_replace('.', ',', (string) $statsAvis['moyenne'])) : '—' ?> <sup class="fs-5">/5</sup></h3><p>Note moyenne des partenaires</p></div>
+              <i class="small-box-icon bi bi-star-fill"></i>
+              <a href="../FrontOffice/avis.php" class="small-box-footer link-light link-underline-opacity-0">Voir la page publique <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="small-box text-bg-danger">
+              <div class="inner"><h3><?= (int) $nbAvisSignales ?></h3><p>Avis signalés</p></div>
+              <i class="small-box-icon bi bi-flag"></i>
+              <a href="avis-liste.php?filtre=signales" class="small-box-footer link-light link-underline-opacity-0">Modérer <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <!-- /Avis -->
           <!-- /Module 5 -->
         </div>
 

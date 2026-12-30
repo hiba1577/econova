@@ -243,6 +243,23 @@ html.contraste-fort a {
   transition: none;
 }
 
+/* Logo sitename visible en contraste fort */
+html.contraste-fort .header .logo .sitename {
+  color: #ffd60a !important;
+}
+
+/* Liens de navigation visibles en contraste fort */
+html.contraste-fort .navmenu a,
+html.contraste-fort .navmenu a:hover,
+html.contraste-fort .navmenu .active {
+  color: #ffffff !important;
+}
+
+html.contraste-fort .navmenu .active,
+html.contraste-fort .navmenu a:hover {
+  color: #ffd60a !important;
+}
+
 html.contraste-fort .text-muted,
 html.contraste-fort .form-text,
 html.contraste-fort .small {
@@ -1257,6 +1274,8 @@ html.contraste-fort .liste-notifications .notification.non-lue {
 html.contraste-fort .pastille-notifications {
   background: #ffd60a;
   color: #000;
+}
+
 .saisie-mot-de-passe {
   position: relative;
 }

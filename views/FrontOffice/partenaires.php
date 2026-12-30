@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../session.php';
 require_once __DIR__ . '/../../controllers/PartenaireController.php';
 require_once __DIR__ . '/../../controllers/ProfilAccessibiliteController.php';
+require_once __DIR__ . '/../../controllers/AvisController.php';
 
 $types = ['association' => 'Associations', 'clinique' => 'Cliniques', 'pharmacie' => 'Pharmacies', 'sponsor' => 'Sponsors'];
 $type = $_GET['type'] ?? '';
@@ -31,6 +32,10 @@ if (estConnecte()) {
     });
 }
 $besoinsUtiles = $profil && ($profil['besoin_moteur'] || $profil['besoin_auditif']);
+
+// Notes moyennes laissées par les utilisateurs (avis)
+$avisController = new AvisController();
+$moyennesAvis = $avisController->moyennesPartenaires(array_column($partenaires, 'id'));
 
 $titre = 'Nos partenaires';
 $sousTitre = 'Associations, cliniques, pharmacies et sponsors engagés pour l\'inclusion';
@@ -121,6 +126,15 @@ include __DIR__ . '/includes/header.php';
                 <p class="mb-2">
                   <span class="etoiles" role="img" aria-label="Score d'accessibilité : <?= $score ?> sur 5"><?= $partenaireController->etoiles($score) ?></span>
                   <span class="small"><?= $score ?>/5 accessibilité</span>
+                </p>
+                <?php $moy = $moyennesAvis[(int) $p['id']] ?? ['moyenne' => null, 'nombre' => 0]; ?>
+                <p class="mb-2">
+                  <?php if ($moy['nombre'] > 0): ?>
+                    <span class="etoiles" role="img" aria-label="Note moyenne des avis : <?= $moy['moyenne'] ?> sur 5"><?= $avisController->etoiles($moy['moyenne']) ?></span>
+                    <span class="small"><?= htmlspecialchars(str_replace('.', ',', (string) $moy['moyenne'])) ?>/5 · <?= (int) $moy['nombre'] ?> avis</span>
+                  <?php else: ?>
+                    <span class="small text-muted">Aucun avis pour le moment</span>
+                  <?php endif; ?>
                 </p>
                 <p><?= htmlspecialchars(mb_strimwidth($p['description'] ?? '', 0, 140, '...')) ?></p>
                 <p class="small mb-3"><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= htmlspecialchars($p['adresse']) ?></p>

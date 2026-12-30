@@ -6,13 +6,20 @@ $cssPage = $cssPage ?? [];
 $groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout', 'par-besoin', 'journal'], true);
 $groupePartenariats = in_array($menu, ['partenaires', 'partenaire-ajout', 'publicites', 'publicite-ajout'], true);
 $groupeDons = in_array($menu, ['dons', 'dons-physiques', 'dons-partenaire', 'campagnes', 'campagne-ajout'], true);
-$groupeUtilisateurs = in_array($menu, ['utilisateurs', 'utilisateur-ajout', 'journal'], true);
 // Module 5
 $groupeCommunaute = in_array($menu, ['articles', 'commentaires', 'moderer-contenus', 'mots-interdits'], true);
 $groupeActivites = in_array($menu, ['activites', 'activite-ajout', 'categories', 'categorie-ajout', 'activites-categorie'], true);
 $groupeLieux = in_array($menu, ['le-dashboard', 'lieux', 'lieu-ajout', 'evenements', 'evenement-ajout', 'participations'], true);
+// Avis
+$groupeAvis = in_array($menu, ['avis', 'avis-signales'], true);
 require_once __DIR__ . '/../../../controllers/CommentaireController.php';
 $nbCommentairesSignales = (new CommentaireController())->compterSignales();
+// Avis
+require_once __DIR__ . '/../../../controllers/AvisController.php';
+$nbAvisSignales = (new AvisController())->compterSignales();
+// Assistant IA
+require_once __DIR__ . '/../../../controllers/AssistantController.php';
+$nbLogsAssistant = (new AssistantController())->compterLogs();
 // End Module 5
 ?>
 <!DOCTYPE html>
@@ -216,6 +223,43 @@ $nbCommentairesSignales = (new CommentaireController())->compterSignales();
             </ul>
           </li>
           <!-- /Module 5 -->
+
+          <!-- Avis -->
+          <li class="nav-header">AVIS</li>
+          <li class="nav-item <?= $groupeAvis ? 'menu-open' : '' ?>">
+            <a href="#" class="nav-link <?= $groupeAvis ? 'active' : '' ?>">
+              <i class="nav-icon bi bi-star-half" aria-hidden="true"></i>
+              <p>Avis utilisateurs <i class="nav-arrow bi bi-chevron-right" aria-hidden="true"></i></p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="avis-liste.php" class="nav-link <?= $menu === 'avis' ? 'active' : '' ?>"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Tous les avis</p></a>
+              </li>
+              <li class="nav-item">
+                <a href="avis-liste.php?filtre=signales" class="nav-link <?= $menu === 'avis-signales' ? 'active' : '' ?>">
+                  <i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>Avis signalés
+                  <?php if ($nbAvisSignales > 0): ?><span class="badge text-bg-danger float-end"><?= (int) $nbAvisSignales ?></span><?php endif; ?>
+                  </p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <!-- /Avis -->
+
+          <!-- Assistant IA -->
+          <li class="nav-header">ASSISTANT IA</li>
+          <li class="nav-item">
+            <a href="assistant-logs.php"
+               class="nav-link <?= $menu === 'assistant-logs' ? 'active' : '' ?>">
+              <i class="nav-icon bi bi-robot" aria-hidden="true"></i>
+              <p>Conversations Vivi
+                <?php if ($nbLogsAssistant > 0): ?>
+                  <span class="badge text-bg-vivora float-end"><?= (int) $nbLogsAssistant ?></span>
+                <?php endif; ?>
+              </p>
+            </a>
+          </li>
+          <!-- /Assistant IA -->
         </ul>
       </nav>
     </div>

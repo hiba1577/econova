@@ -214,7 +214,7 @@ include __DIR__ . '/includes/header.php';
           <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
             <div class="service-item position-relative">
               <div class="icon"><i class="fas fa-user-md" aria-hidden="true"></i></div>
-              <a href="#services" class="stretched-link"><h3>Rendez-vous</h3></a>
+              <a href="rendez-vous.php?c=professionnel" class="stretched-link"><h3>Rendez-vous</h3></a>
               <p>Des professionnels de santé dans des cabinets accessibles.</p>
             </div>
           </div>

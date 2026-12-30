@@ -681,3 +681,19 @@ CREATE TABLE IF NOT EXISTS rendez_vous (
     INDEX idx_rdv_pro_date (professionnel_id, date_rdv),
     INDEX idx_rdv_user_date (utilisateur_id, date_rdv)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Avis des utilisateurs sur les partenaires
+CREATE TABLE IF NOT EXISTS avis (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    partenaire_id INT NOT NULL,
+    utilisateur_id INT NOT NULL,
+    note TINYINT NOT NULL,
+    commentaire VARCHAR(1000) DEFAULT '',
+    date_avis DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    signale TINYINT NOT NULL DEFAULT 0,
+    statut VARCHAR(20) NOT NULL DEFAULT 'visible',
+    CONSTRAINT fk_avis_partenaire FOREIGN KEY (partenaire_id) REFERENCES partenaire (id) ON DELETE CASCADE,
+    CONSTRAINT fk_avis_utilisateur FOREIGN KEY (utilisateur_id) REFERENCES utilisateur (id) ON DELETE CASCADE,
+    CONSTRAINT chk_avis_note CHECK (note BETWEEN 1 AND 5),
+    UNIQUE KEY uniq_avis_partenaire_utilisateur (partenaire_id, utilisateur_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

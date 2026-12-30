@@ -105,6 +105,9 @@ $articleController = $articleController ?? new ArticleController();
             <!-- Module 5 -->
             <li><a href="articles.php" class="<?= $pageActive === 'communaute' ? 'active' : '' ?>">Communauté</a></li>
             <!-- /Module 5 -->
+            <!-- Avis -->
+            <li><a href="avis.php" class="<?= $pageActive === 'avis' ? 'active' : '' ?>">Avis</a></li>
+            <!-- /Avis -->
             <?php if ($connecte): ?>
               <li><a href="mes-dons.php" class="<?= $pageActive === 'dons' ? 'active' : '' ?>">Mes dons</a></li>
               <li><a href="mon-profil.php" class="<?= $pageActive === 'profil' ? 'active' : '' ?>">Mon profil</a></li>
@@ -127,7 +130,7 @@ $articleController = $articleController ?? new ArticleController();
         </nav>
 
         <?php if ($connecte): ?>
-          <a class="cta-btn d-none d-sm-block" href="partenaires.php">Faire un don</a>
+          <a class="cta-btn d-none d-sm-block" href="faire-don.php">Faire un don</a>
         <?php else: ?>
           <a class="cta-btn d-none d-sm-block" href="inscription.php">Créer un compte</a>
         <?php endif; ?>

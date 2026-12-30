@@ -21,9 +21,12 @@
           <ul>
             <li><a href="index.php">Accueil</a></li>
             <li><a href="partenaires.php">Partenaires</a></li>
+            <li><a href="avis.php">Avis des utilisateurs</a></li>
             <li><a href="inscription.php">Créer un compte</a></li>
             <li><a href="connexion.php">Connexion</a></li>
-            <li><a href="mon-profil.php">Mon profil</a></li>
+            <?php if (estConnecte()): ?>
+              <li><a href="mon-profil.php">Mon profil</a></li>
+            <?php endif; ?>
           </ul>
         </div>
 
@@ -32,7 +35,7 @@
           <ul>
             <li><a href="index.php#services">Profils et accessibilité</a></li>
             <li><a href="activites.php">Activités adaptées</a></li>
-            <li><a href="index.php#services">Rendez-vous</a></li>
+            <li><a href="rendez-vous.php?c=professionnel">Rendez-vous santé</a></li>
             <li><a href="lieux.php">Lieux et événements</a></li>
             <li><a href="articles.php">Conseils et communauté</a></li>
           </ul>
@@ -83,6 +86,264 @@
     </div>
   </div>
 
+  <!-- ── Assistant IA Vivi ──────────────────────────────── -->
+  <div class="vivi-widget" id="vivi-widget" role="complementary" aria-label="Assistant Vivora">
+
+    <!-- Bubble button -->
+    <button type="button"
+            id="vivi-bubble"
+            class="vivi-bubble"
+            aria-label="Ouvrir l'assistant Vivi"
+            aria-expanded="false"
+            aria-controls="vivi-fenetre">
+      <span aria-hidden="true">🤖</span>
+      <span id="vivi-badge" class="vivi-badge" hidden aria-label="Nouveau message">1</span>
+    </button>
+
+    <!-- Chat window -->
+    <div id="vivi-fenetre"
+         class="vivi-fenetre"
+         role="dialog"
+         aria-label="Assistant Vivi"
+         aria-modal="false"
+         hidden>
+
+      <!-- Header -->
+      <div class="vivi-header">
+        <span class="vivi-header__title">
+          <span aria-hidden="true">🤖</span> Vivi — Assistante Vivora
+        </span>
+        <div class="vivi-header__actions">
+          <button type="button" id="vivi-clear" class="vivi-btn-icon" aria-label="Effacer la conversation" title="Effacer">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="vivi-close" class="vivi-btn-icon" aria-label="Fermer l'assistant" title="Fermer">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="vivi-messages"
+           class="vivi-messages"
+           role="list"
+           aria-live="polite"
+           aria-label="Conversation avec Vivi"></div>
+
+      <!-- Input -->
+      <div class="vivi-saisie">
+        <label for="vivi-input" class="visually-hidden">Votre message à Vivi</label>
+        <input type="text"
+               id="vivi-input"
+               class="vivi-input"
+               placeholder="Posez votre question…"
+               maxlength="500"
+               autocomplete="off"
+               aria-label="Votre message">
+        <button type="button" id="vivi-send" class="vivi-send" aria-label="Envoyer">
+          <i class="bi bi-send" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- ── Fin Assistant IA Vivi ───────────────────────────── -->
+
+  <style>
+  /* ── Vivi widget ─────────────────────────────────────── */
+  .vivi-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99998;
+    font-family: var(--default-font, sans-serif);
+  }
+  .vivi-bubble {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    background: var(--vivora-principal, #1F7A72);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+    position: relative;
+    transition: transform .2s;
+  }
+  .vivi-bubble:hover { transform: scale(1.08); background: var(--vivora-fonce, #123B3A); }
+  .vivi-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #b02a37;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .vivi-fenetre {
+    position: absolute;
+    bottom: 68px;
+    right: 0;
+    width: 340px;
+    max-height: 480px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #d8e8e7;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(18,59,58,.18);
+    overflow: hidden;
+  }
+  @media (max-width: 400px) {
+    .vivi-fenetre { width: calc(100vw - 40px); right: 0; }
+  }
+  .vivi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--vivora-fonce, #123B3A);
+    color: #fff;
+  }
+  .vivi-header__title { font-size: .92rem; font-weight: 600; }
+  .vivi-header__actions { display: flex; gap: 4px; }
+  .vivi-btn-icon {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,.8);
+    font-size: 1rem;
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color .15s;
+  }
+  .vivi-btn-icon:hover { color: #fff; }
+  .vivi-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    background: #f7faf9;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    scroll-behavior: smooth;
+  }
+  .vivi-msg {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    max-width: 92%;
+  }
+  .vivi-msg--user  { align-self: flex-end; flex-direction: row-reverse; }
+  .vivi-msg--assistant { align-self: flex-start; }
+  .vivi-avatar { font-size: 18px; flex-shrink: 0; }
+  .vivi-bubble-msg {
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: .88rem;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .vivi-msg--assistant .vivi-bubble-msg {
+    background: #fff;
+    border: 1px solid #d8e8e7;
+    color: #1a1a1a;
+    border-bottom-left-radius: 4px;
+  }
+  .vivi-msg--user .vivi-bubble-msg {
+    background: var(--vivora-principal, #1F7A72);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .vivi-dots { display: inline-flex; gap: 3px; padding: 2px 0; }
+  .vivi-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--vivora-clair, #7FCFC2);
+    animation: vivi-dot 1.2s infinite ease-in-out;
+  }
+  .vivi-dots span:nth-child(2) { animation-delay: .2s; }
+  .vivi-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes vivi-dot { 0%,80%,100%{transform:scale(.6);opacity:.5} 40%{transform:scale(1);opacity:1} }
+  .vivi-saisie {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-top: 1px solid #e0ecea;
+    background: #fff;
+  }
+  .vivi-input {
+    flex: 1;
+    border: 1px solid #c8dbd9;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: .88rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .vivi-input:focus { border-color: var(--vivora-principal, #1F7A72); }
+  .vivi-send {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--vivora-principal, #1F7A72);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .2s;
+  }
+  .vivi-send:hover  { background: var(--vivora-fonce, #123B3A); }
+  .vivi-send:disabled,
+  .vivi-input:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* High-contrast mode overrides */
+  html.contraste-fort .vivi-bubble   { background: #ffd60a; color: #000; border-color: #000; }
+  html.contraste-fort .vivi-header   { background: #000; border-bottom: 2px solid #fff; }
+  html.contraste-fort .vivi-fenetre  { background: #000; border: 2px solid #fff; color: #fff; }
+  html.contraste-fort .vivi-messages { background: #000; }
+  html.contraste-fort .vivi-msg--assistant .vivi-bubble-msg { background: #111; border-color: #fff; color: #fff; }
+  html.contraste-fort .vivi-msg--user .vivi-bubble-msg      { background: #ffd60a; color: #000; }
+  html.contraste-fort .vivi-saisie   { background: #000; border-color: #fff; }
+  html.contraste-fort .vivi-input    { background: #000; color: #fff; border-color: #fff; }
+  html.contraste-fort .vivi-send     { background: #ffd60a; color: #000; }
+  html.contraste-fort .vivi-badge    { background: #ffd60a; color: #000; }
+
+  @media print { .vivi-widget { display: none !important; } }
+
+  /* ── Link buttons inside Vivi messages ──────────────── */
+  .vivi-lien {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 5px 12px;
+    background: var(--vivora-principal, #1F7A72);
+    color: #fff !important;
+    border-radius: 20px;
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background .2s;
+  }
+  .vivi-lien:hover { background: var(--vivora-fonce, #123B3A); color: #fff !important; }
+  html.contraste-fort .vivi-lien          { background: #ffd60a; color: #000 !important; }
+  html.contraste-fort .vivi-lien:hover    { background: #fff;    color: #000 !important; }
+
+  /* ── Push scroll-top button above Vivi bubble ───────── */
+  /* Medilab default: right:15px bottom:15px             */
+  /* Vivi bubble:    right:20px bottom:20px h=56px       */
+  /* So move scroll-top to bottom: 20 + 56 + 10 = 86px  */
+  .scroll-top { bottom: 86px !important; right: 20px !important; }
+  </style>
+
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="assets/vendor/aos/aos.js"></script>
   <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
@@ -97,6 +358,7 @@
   <script src="assets/js/carrousel.js"></script>
   <script src="assets/js/mot-de-passe.js"></script>
   <script src="assets/js/photo.js"></script>
+  <script src="assets/js/chat.js"></script>
 
 </body>
 
